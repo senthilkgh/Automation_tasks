@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MTech ECE Guide — Tamil Nadu & Kerala</title>
+<style>
+:root {
+  --bg: #e8f4fd;
+  --bg2: #ddeef9;
+  --bg3: #cfe4f5;
+  --card: rgba(255,255,255,0.82);
+  --card2: rgba(255,255,255,0.65);
+  --border: rgba(99,155,210,0.18);
+  --border2: rgba(99,155,210,0.38);
+  --text: #0d2340;
+  --text2: #3a5a7c;
+  --text3: #7096b8;
+  --blue: #1a6fc4;
+  --blue2: #1558a0;
+  --teal: #0693a4;
+  --teal2: #047a8a;
+  --amber: #b45309;
+  --amber2: #92400e;
+  --purple: #6d28d9;
+  --purple2: #5b21b6;
+  --red: #dc2626;
+  --green: #15803d;
+  --green2: #166534;
+  --pink: #be185d;
+  --gold: #b45309;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(160deg, #c9e8fb 0%, #ddf0f7 25%, #e4eeff 50%, #d6f0ea 75%, #cce4fb 100%);
+  background-attachment: fixed;
+  color: var(--text);
+  line-height: 1.6;
+  font-size: 15px;
+  min-height: 100vh;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(210,236,252,0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(99,155,210,0.25);
+  box-shadow: 0 2px 16px rgba(26,111,196,0.08);
+  padding: 0 20px;
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; gap: 6px;
+  flex-wrap: wrap; padding: 10px 0;
+}
+.nav-brand {
+  font-size: 14px; font-weight: 700;
+  color: var(--teal); margin-right: 12px;
+  white-space: nowrap;
+}
+.nav-link {
+  font-size: 12px; color: var(--text2); padding: 5px 10px;
+  border-radius: 20px; border: 1px solid transparent;
+  cursor: pointer; white-space: nowrap; transition: all 0.15s;
+}
+.nav-link:hover { color: var(--text); background: rgba(99,155,210,0.18); }
+.nav-link.active { color: var(--teal2); border-color: var(--teal); background: rgba(6,147,164,0.10); }
+
+/* LAYOUT */
+.page { max-width: 1200px; margin: 0 auto; padding: 0 20px 60px; }
+
+/* HERO */
+.hero {
+  background: linear-gradient(135deg, #1a6fc4 0%, #0693a4 40%, #1558a0 70%, #0d8a99 100%);
+  border-bottom: 1px solid rgba(99,155,210,0.3);
+  padding: 48px 20px 40px;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 700px 350px at 50% 120%, rgba(255,255,255,0.12), transparent);
+  pointer-events: none;
+}
+.hero-chip {
+  display: inline-block; font-size: 11px; font-weight: 600;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: #a8f0e8; background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.3);
+  padding: 4px 14px; border-radius: 20px; margin-bottom: 16px;
+}
+.hero h1 {
+  font-size: clamp(24px, 4vw, 42px);
+  font-weight: 700; line-height: 1.2;
+  background: linear-gradient(135deg, #ffffff, #b8e8f8);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 14px;
+}
+.hero-sub { font-size: 15px; color: rgba(255,255,255,0.82); max-width: 600px; margin: 0 auto 24px; }
+.hero-stats { display: flex; justify-content: center; gap: 32px; flex-wrap: wrap; margin-top: 8px; }
+.hstat { text-align: center; }
+.hstat-n { font-size: 26px; font-weight: 700; color: #a8f5e8; }
+.hstat-l { font-size: 11px; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.8px; }
+
+/* SECTION TITLES */
+.section { padding: 40px 0 20px; }
+.section-head {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 24px; padding-bottom: 12px;
+  border-bottom: 1px solid rgba(99,155,210,0.25);
+}
+.section-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.section-head h2 { font-size: 20px; font-weight: 600; color: var(--text); }
+.section-head p { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+/* CARDS */
+.card {
+  background: rgba(255,255,255,0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(99,155,210,0.22);
+  box-shadow: 0 2px 12px rgba(26,111,196,0.07);
+  border-radius: var(--radius); padding: 20px; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.card:hover { border-color: rgba(6,147,164,0.4); box-shadow: 0 4px 20px rgba(26,111,196,0.13); }
+.card-grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+/* COLLEGE CARDS */
+.college-card {
+  background: rgba(255,255,255,0.80);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(99,155,210,0.22);
+  box-shadow: 0 2px 12px rgba(26,111,196,0.07);
+  border-radius: var(--radius); padding: 18px 20px;
+  border-left: 3px solid transparent; transition: all 0.2s;
+}
+.college-card:hover { border-color: rgba(6,147,164,0.35); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(26,111,196,0.13); }
+.cc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.cc-name { font-size: 15px; font-weight: 600; color: var(--text); }
+.cc-loc { font-size: 12px; color: var(--text2); margin-top: 3px; }
+.badge {
+  font-size: 10px; font-weight: 600; padding: 3px 9px;
+  border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+}
+.badge-govt { background: rgba(6,147,164,0.10); color: #047a8a; border: 1px solid rgba(6,147,164,0.28); }
+.badge-central { background: rgba(26,111,196,0.10); color: #1558a0; border: 1px solid rgba(26,111,196,0.28); }
+.badge-pvt { background: rgba(109,40,217,0.08); color: #5b21b6; border: 1px solid rgba(109,40,217,0.22); }
+.badge-deemed { background: rgba(190,24,93,0.08); color: #9d174d; border: 1px solid rgba(190,24,93,0.22); }
+.nirf-tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: rgba(180,83,9,0.08); color: #92400e; border: 1px solid rgba(180,83,9,0.22); }
+.stars { color: var(--gold); font-size: 13px; margin-bottom: 10px; }
+.stars span { color: var(--text2); font-size: 12px; margin-left: 4px; }
+.meta-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 10px; }
+.meta-item .ml { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+.meta-item .mv { font-size: 13px; font-weight: 500; color: var(--text); }
+.highlight-tag {
+  display: inline-block; font-size: 11px; margin-top: 10px;
+  background: rgba(6,147,164,0.08); color: #047a8a;
+  border: 1px solid rgba(6,147,164,0.22); padding: 3px 10px;
+  border-radius: 6px;
+}
+.cc-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--blue); margin-top: 10px;
+  padding: 4px 10px; border: 1px solid rgba(26,111,196,0.25);
+  border-radius: 6px; background: rgba(26,111,196,0.06);
+  transition: all 0.15s;
+}
+.cc-link:hover { background: rgba(26,111,196,0.14); text-decoration: none; }
+
+/* BRANCH COMPARE TABLE */
+.branch-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.branch-table th {
+  text-align: left; padding: 10px 12px; font-size: 11px;
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+  color: #5a7fa0; background: rgba(210,236,252,0.7);
+  border-bottom: 1px solid rgba(99,155,210,0.25);
+}
+.branch-table td {
+  padding: 10px 12px; border-bottom: 1px solid rgba(99,155,210,0.18);
+  vertical-align: top; color: var(--text);
+}
+.branch-table tr:last-child td { border-bottom: none; }
+.branch-table tr:hover td { background: rgba(26,111,196,0.04); }
+.branch-name { font-weight: 600; color: var(--blue); }
+.avail { font-size: 11px; color: #047a8a; }
+.na { font-size: 11px; color: #7096b8; }
+
+/* FEE TABLE */
+.fee-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.fee-table th {
+  padding: 10px 12px; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.5px; color: #5a7fa0;
+  background: rgba(210,236,252,0.7); border-bottom: 1px solid rgba(99,155,210,0.25); text-align: left;
+}
+.fee-table td { padding: 10px 12px; border-bottom: 1px solid rgba(99,155,210,0.18); color: var(--text); }
+.fee-table tr:last-child td { border-bottom: none; }
+.fee-table tr:hover td { background: rgba(26,111,196,0.04); }
+.fee-low { color: #047a8a; font-weight: 600; }
+.fee-mid { color: #b45309; font-weight: 600; }
+.fee-high { color: #dc2626; font-weight: 600; }
+.net-fee { font-size: 11px; color: var(--text2); }
+
+/* TIMELINE */
+.timeline { position: relative; }
+.timeline::before {
+  content: ''; position: absolute; left: 22px; top: 0; bottom: 0;
+  width: 2px; background: linear-gradient(to bottom, #1a6fc4, #0693a4);
+}
+.tl-item { display: flex; gap: 20px; margin-bottom: 24px; position: relative; }
+.tl-dot {
+  width: 46px; height: 46px; flex-shrink: 0;
+  background: rgba(255,255,255,0.9); border: 2px solid #1a6fc4;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: #1558a0; z-index: 1;
+  box-shadow: 0 2px 8px rgba(26,111,196,0.15);
+}
+.tl-dot.active { background: #1a6fc4; color: white; border-color: #1558a0; }
+.tl-content {
+  flex: 1; background: rgba(255,255,255,0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(99,155,210,0.22);
+  box-shadow: 0 2px 10px rgba(26,111,196,0.07);
+  border-radius: var(--radius); padding: 14px 18px; margin-top: 4px;
+}
+.tl-month { font-size: 11px; font-weight: 700; color: #047a8a; text-transform: uppercase; letter-spacing: 1px; }
+.tl-title { font-size: 15px; font-weight: 600; color: var(--text); margin: 4px 0 6px; }
+.tl-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.tl-tasks { list-style: none; margin-top: 8px; }
+.tl-tasks li {
+  font-size: 12px; color: var(--text2); padding: 4px 0;
+  padding-left: 18px; position: relative; border-top: 1px solid rgba(99,155,210,0.18);
+}
+.tl-tasks li::before { content: '→'; position: absolute; left: 0; color: #0693a4; }
+.tl-chip {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  padding: 2px 8px; border-radius: 4px; margin-left: 6px;
+  background: rgba(180,83,9,0.08); color: #92400e;
+  border: 1px solid rgba(180,83,9,0.22);
+}
+
+/* GATE SUBJECTS */
+.subj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.subj-card {
+  background: rgba(255,255,255,0.75);
+  border: 1px solid rgba(99,155,210,0.22);
+  box-shadow: 0 1px 6px rgba(26,111,196,0.06);
+  border-radius: var(--radius-sm); padding: 14px;
+}
+.subj-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.subj-wt { font-size: 11px; color: var(--text2); margin-bottom: 8px; }
+.wt-bar { height: 4px; background: rgba(99,155,210,0.2); border-radius: 2px; overflow: hidden; }
+.wt-fill { height: 100%; border-radius: 2px; }
+
+/* ADMISSION STEPS */
+.step-track { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.step-card {
+  background: rgba(255,255,255,0.75);
+  border: 1px solid rgba(99,155,210,0.22);
+  box-shadow: 0 1px 8px rgba(26,111,196,0.06);
+  border-radius: var(--radius); padding: 16px; text-align: center;
+}
+.step-num {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; margin: 0 auto 10px;
+}
+.step-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.step-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+.track-label {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+  color: #1558a0; padding: 8px 0 10px; display: flex; align-items: center; gap: 8px;
+}
+.track-label::after { content: ''; flex: 1; height: 1px; background: rgba(99,155,210,0.3); }
+
+/* STIPEND BOX */
+.stipend-box {
+  background: rgba(6,147,164,0.06); border: 1px solid rgba(6,147,164,0.22);
+  border-radius: var(--radius); padding: 16px 20px;
+  display: flex; align-items: flex-start; gap: 14px; margin-top: 16px;
+}
+.stipend-icon { font-size: 28px; flex-shrink: 0; }
+.stipend-title { font-size: 14px; font-weight: 600; color: #047a8a; margin-bottom: 4px; }
+.stipend-desc { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+/* COLLAGE URL TABLE */
+.url-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.url-table th {
+  padding: 8px 12px; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; color: #5a7fa0;
+  background: rgba(210,236,252,0.7); border-bottom: 1px solid rgba(99,155,210,0.25); text-align: left;
+}
+.url-table td { padding: 9px 12px; border-bottom: 1px solid rgba(99,155,210,0.18); vertical-align: middle; }
+.url-table tr:last-child td { border-bottom: none; }
+.url-table a { font-size: 11px; color: var(--blue); }
+.url-name { font-weight: 600; color: var(--text); font-size: 13px; }
+.url-state { font-size: 11px; color: var(--text3); }
+.url-type-badge {
+  font-size: 10px; padding: 2px 7px; border-radius: 4px;
+  font-weight: 600;
+}
+
+/* COMPARISON GRID */
+.cmp-header { display: flex; gap: 2px; margin-bottom: 2px; }
+.cmp-cell {
+  flex: 1; background: rgba(210,236,252,0.6); border: 1px solid rgba(99,155,210,0.2);
+  padding: 10px 12px; font-size: 12px;
+}
+.cmp-cell.head { font-size: 13px; font-weight: 700; color: var(--blue); text-align: center; }
+.cmp-row { display: flex; gap: 2px; margin-bottom: 2px; }
+.cmp-row .cmp-cell:first-child { background: rgba(230,243,252,0.8); font-weight: 600; font-size: 11px; color: var(--text2); flex: 0.7; text-transform: uppercase; letter-spacing: 0.3px; }
+.cmp-row .cmp-cell { color: var(--text); font-size: 12px; }
+.yes { color: #047a8a; }
+.no { color: #7096b8; }
+.maybe { color: #b45309; }
+
+/* RESOURCE PILLS */
+.res-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.res-pill {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.75); border: 1px solid rgba(99,155,210,0.22);
+  border-radius: 8px; padding: 8px 14px; font-size: 12px; color: var(--text);
+  transition: border-color 0.15s; box-shadow: 0 1px 4px rgba(26,111,196,0.06);
+}
+.res-pill:hover { border-color: rgba(6,147,164,0.35); }
+.res-icon { font-size: 16px; }
+
+/* TABS */
+.tab-wrap { border-bottom: 1px solid rgba(99,155,210,0.25); margin-bottom: 24px; display: flex; gap: 4px; flex-wrap: wrap; }
+.tab-btn {
+  font-size: 13px; padding: 8px 16px; border: none; background: none;
+  color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent;
+  margin-bottom: -1px; transition: all 0.15s; border-radius: 6px 6px 0 0;
+}
+.tab-btn:hover { color: var(--text); background: rgba(26,111,196,0.06); }
+.tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; background: rgba(26,111,196,0.06); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* SCROLL TO TOP */
+#top-btn {
+  position: fixed; bottom: 24px; right: 24px;
+  background: #1a6fc4; color: white; border: none;
+  width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
+  font-size: 18px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(26,111,196,0.35); transition: transform 0.15s;
+  z-index: 99;
+}
+#top-btn:hover { transform: scale(1.1); }
+
+/* PRINT / UTILITY */
+.divider { height: 1px; background: rgba(99,155,210,0.2); margin: 8px 0; }
+.text-teal { color: #047a8a; }
+.text-amber { color: #b45309; }
+.text-red { color: #dc2626; }
+.text-blue { color: #1558a0; }
+.text-purple { color: #5b21b6; }
+.text-muted { color: var(--text2); }
+.fw-600 { font-weight: 600; }
+.fs-12 { font-size: 12px; }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.note-box {
+  background: rgba(180,83,9,0.06); border: 1px solid rgba(180,83,9,0.2);
+  border-radius: var(--radius-sm); padding: 10px 14px;
+  font-size: 12px; color: #92400e; line-height: 1.5; margin-top: 12px;
+}
+@media (max-width: 640px) {
+  .hero { padding: 32px 16px 28px; }
+  .page { padding: 0 12px 40px; }
+  .meta-row { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">📡 MTech ECE Guide</div>
+    <a class="nav-link active" href="#colleges-tn" onclick="setActive(this)">TN Colleges</a>
+    <a class="nav-link" href="#colleges-kl" onclick="setActive(this)">Kerala Colleges</a>
+    <a class="nav-link" href="#branches" onclick="setActive(this)">ECE Branches</a>
+    <a class="nav-link" href="#fees" onclick="setActive(this)">Fee Comparison</a>
+    <a class="nav-link" href="#gate-timeline" onclick="setActive(this)">GATE Timeline</a>
+    <a class="nav-link" href="#admission" onclick="setActive(this)">How to Apply</a>
+    <a class="nav-link" href="#resources" onclick="setActive(this)">Resources</a>
+    <a class="nav-link" href="#urls" onclick="setActive(this)">College URLs</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-chip">2026 – 27 Complete Reference</div>
+  <h1>MTech ECE / VLSI / Embedded Systems<br>Tamil Nadu & Kerala</h1>
+  <p class="hero-sub">Colleges · Fee structures · GATE prep timeline · Admission process · Direct access links — everything in one page.</p>
+  <div class="hero-stats">
+    <div class="hstat"><div class="hstat-n">16</div><div class="hstat-l">Top colleges</div></div>
+    <div class="hstat"><div class="hstat-n">8</div><div class="hstat-l">ECE specialisations</div></div>
+    <div class="hstat"><div class="hstat-n">₹70K</div><div class="hstat-l">Lowest MTech fee</div></div>
+    <div class="hstat"><div class="hstat-n">₹56L</div><div class="hstat-l">Highest placement</div></div>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- ═══ SECTION 1: TN COLLEGES ═══ -->
+<div class="section" id="colleges-tn">
+  <div class="section-head">
+    <div class="section-icon" style="background:rgba(79,142,247,0.12)">🏛️</div>
+    <div>
+      <h2>Top MTech Colleges — Tamil Nadu</h2>
+      <p>Ranked by NIRF 2025 · Government, aided & private institutions</p>
+    </div>
+  </div>
+  <div class="card-grid grid-2">
+
+    <!-- IIT Madras -->
+    <div class="college-card" style="border-left-color: var(--blue)">
+      <div class="cc-top">
+        <div>
+          <div class="cc-name">IIT Madras</div>
+          <div class="cc-loc">Adyar, Chennai</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span class="badge badge-central">Central Govt</span>
+          <span class="nirf-tag">NIRF #1 Engg</span>
+        </div>
+      </div>
+      <div class="stars">★★★★★ <span>5.0 / 5</span></div>
+      <div class="meta-row">
+        <div class="meta-item"><div class="ml">MTech Fee (total)</div><div class="mv">₹5.3 – 10 L</div></div>
+        <div class="meta-item"><div class="ml">GATE Stipend</div><div class="mv" style="color:var(--teal)">₹12,400/mo</div></div>
+        <div class="meta-item"><div class="ml">Avg pkg (CS)</div><div class="mv">₹29 LPA</div></div>
+        <div class="meta-item"><div class="ml">ECE / VLSI seats</div><div class="mv">~40 / dept</div></div>
+      </div>
+      <div class="meta-row" style="margin-top:6px">
+        <div class="meta-item"><div class="ml">VLSI / Micro-E</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Signal Processing</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Embedded Sys</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Comm Engg</div><div class="mv text-teal">✓ Available</div></div>
+      </div>
+      <div class="highlight-tag">26 MTech specialisations · IIT Madras Pravartak for industry programmes</div>
+      <a class="cc-link" href="https://mtechadm.iitm.ac.in" target="_blank">🔗 mtechadm.iitm.ac.in</a>
+    </div>
+
+    <!-- NIT Trichy -->
+    <div class="college-card" style="border-left-color: var(--teal)">
+      <div class="cc-top">
+        <div>
+          <div class="cc-name">NIT Trichy (NITT)</div>
+          <div class="cc-loc">Tiruchirappalli</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span class="badge badge-central">Central Govt</span>
+          <span class="nirf-tag">NIRF #9 Engg</span>
+        </div>
+      </div>
+      <div class="stars">★★★★★ <span>4.8 / 5</span></div>
+      <div class="meta-row">
+        <div class="meta-item"><div class="ml">MTech Fee (total)</div><div class="mv fee-low">₹2.4 L</div></div>
+        <div class="meta-item"><div class="ml">GATE Stipend</div><div class="mv" style="color:var(--teal)">₹12,400/mo</div></div>
+        <div class="meta-item"><div class="ml">Median MTech pkg</div><div class="mv">₹10 LPA</div></div>
+        <div class="meta-item"><div class="ml">Total MTech seats</div><div class="mv">658</div></div>
+      </div>
+      <div class="meta-row" style="margin-top:6px">
+        <div class="meta-item"><div class="ml">VLSI Design</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Comm Engg</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Embedded Sys</div><div class="mv text-amber">~ Limited</div></div>
+        <div class="meta-item"><div class="ml">Signal Processing</div><div class="mv text-teal">✓ Available</div></div>
+      </div>
+      <div class="highlight-tag">89% placement rate · Top: Google, BHEL, Tata, Flipkart</div>
+      <a class="cc-link" href="https://www.nitt.edu" target="_blank">🔗 nitt.edu</a>
+    </div>
+
+    <!-- Anna University -->
+    <div class="college-card" style="border-left-color: var(--amber)">
+      <div class="cc-top">
+        <div>
+          <div class="cc-name">Anna University (CEG / MIT / ACT)</div>
+          <div class="cc-loc">Chennai — Constituent colleges</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span class="badge badge-govt">State Govt</span>
+          <span class="nirf-tag">NIRF #14 Engg</span>
+        </div>
+      </div>
+      <div class="stars">★★★★☆ <span>4.3 / 5</span></div>
+      <div class="meta-row">
+        <div class="meta-item"><div class="ml">MTech Fee / yr</div><div class="mv fee-low">₹32K – 50K</div></div>
+        <div class="meta-item"><div class="ml">Highest pkg</div><div class="mv">₹40 LPA</div></div>
+        <div class="meta-item"><div class="ml">Admission</div><div class="mv">GATE / TANCET</div></div>
+        <div class="meta-item"><div class="ml">NAAC</div><div class="mv">A++</div></div>
+      </div>
+      <div class="meta-row" style="margin-top:6px">
+        <div class="meta-item"><div class="ml">VLSI Design</div><div class="mv text-teal">✓ CEG + MIT</div></div>
+        <div class="meta-item"><div class="ml">Embedded Sys</div><div class="mv text-teal">✓ MIT campus</div></div>
+        <div class="meta-item"><div class="ml">Applied Electronics</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Comm Engg</div><div class="mv text-teal">✓ Available</div></div>
+      </div>
+      <div class="highlight-tag">Very affordable for TN residents · Strong Chennai industry links</div>
+      <a class="cc-link" href="https://www.annauniv.edu" target="_blank">🔗 annauniv.edu</a>
+    </div>
+
+    <!-- VIT Vellore -->
+    <div class="college-card" style="border-left-color: var(--purple)">
+      <div class="cc-top">
+        <div>
+          <div class="cc-name">VIT Vellore</div>
+          <div class="cc-loc">Vellore — Deemed University</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span class="badge badge-deemed">Deemed / Private</span>
+          <span class="nirf-tag">NIRF #151–200</span>
+        </div>
+      </div>
+      <div class="stars">★★★★☆ <span>4.0 / 5</span></div>
+      <div class="meta-row">
+        <div class="meta-item"><div class="ml">MTech Fee (total)</div><div class="mv fee-mid">~₹4 – 6 L</div></div>
+        <div class="meta-item"><div class="ml">Highest pkg (2025)</div><div class="mv">₹1 Cr</div></div>
+        <div class="meta-item"><div class="ml">Avg pkg</div><div class="mv">₹9.9 LPA</div></div>
+        <div class="meta-item"><div class="ml">Admission</div><div class="mv">VITMEE / GATE</div></div>
+      </div>
+      <div class="meta-row" style="margin-top:6px">
+        <div class="meta-item"><div class="ml">VLSI Design</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Embedded Sys</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">IoT / Smart Sys</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">RF & Antenna</div><div class="mv text-amber">~ Limited</div></div>
+      </div>
+      <div class="highlight-tag">500+ intl MoUs · 75+ countries students · Zoho alumni</div>
+      <a class="cc-link" href="https://vit.ac.in/admissions/mtech" target="_blank">🔗 vit.ac.in/admissions/mtech</a>
+    </div>
+
+    <!-- SRM -->
+    <div class="college-card" style="border-left-color: var(--pink)">
+      <div class="cc-top">
+        <div>
+          <div class="cc-name">SRM Institute of Science & Technology</div>
+          <div class="cc-loc">Kattankulathur, Chennai</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span class="badge badge-deemed">Deemed / Private</span>
+          <span class="nirf-tag">NIRF #101–150</span>
+        </div>
+      </div>
+      <div class="stars">★★★★☆ <span>3.8 / 5</span></div>
+      <div class="meta-row">
+        <div class="meta-item"><div class="ml">MTech Fee (total)</div><div class="mv fee-mid">~₹3 – 5 L</div></div>
+        <div class="meta-item"><div class="ml">Top recruiters</div><div class="mv">TCS, Amazon, Zoho</div></div>
+        <div class="meta-item"><div class="ml">Placement rate</div><div class="mv">81 – 94%</div></div>
+        <div class="meta-item"><div class="ml">Admission</div><div class="mv">SRMJEEE-PG</div></div>
+      </div>
+      <div class="meta-row" style="margin-top:6px">
+        <div class="meta-item"><div class="ml">VLSI Design</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Embedded Sys</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Comm Systems</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Signal Processing</div><div class="mv text-teal">✓ Available</div></div>
+      </div>
+      <a class="cc-link" href="https://www.srmist.edu.in/program/m-tech/" target="_blank">🔗 srmist.edu.in/program/m-tech</a>
+    </div>
+
+    <!-- PSG -->
+    <div class="college-card" style="border-left-color: var(--green)">
+      <div class="cc-top">
+        <div>
+          <div class="cc-name">PSG College of Technology</div>
+          <div class="cc-loc">Coimbatore — Anna University affiliated</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span class="badge badge-pvt">Private Aided</span>
+        </div>
+      </div>
+      <div class="stars">★★★★☆ <span>4.0 / 5</span></div>
+      <div class="meta-row">
+        <div class="meta-item"><div class="ml">MTech Fee (total)</div><div class="mv fee-low">~₹1.5 – 3 L</div></div>
+        <div class="meta-item"><div class="ml">Admission</div><div class="mv">GATE / TANCET</div></div>
+        <div class="meta-item"><div class="ml">NAAC</div><div class="mv">A grade</div></div>
+        <div class="meta-item"><div class="ml">Location</div><div class="mv">CBE tech hub</div></div>
+      </div>
+      <div class="meta-row" style="margin-top:6px">
+        <div class="meta-item"><div class="ml">VLSI Design</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Applied Electronics</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Power Electronics</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Comm Engg</div><div class="mv text-teal">✓ Available</div></div>
+      </div>
+      <div class="highlight-tag">Strong alumni in Coimbatore industry · NAAC A</div>
+      <a class="cc-link" href="https://www.psgtech.edu" target="_blank">🔗 psgtech.edu</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ SECTION 2: KERALA COLLEGES ═══ -->
+<div class="section" id="colleges-kl">
+  <div class="section-head">
+    <div class="section-icon" style="background:rgba(34,211,165,0.12)">🌿</div>
+    <div>
+      <h2>Top MTech Colleges — Kerala</h2>
+      <p>IITs · NITs · ISRO-backed · State govt institutions</p>
+    </div>
+  </div>
+  <div class="card-grid grid-2">
+
+    <!-- NIT Calicut -->
+    <div class="college-card" style="border-left-color: var(--teal)">
+      <div class="cc-top">
+        <div>
+          <div class="cc-name">NIT Calicut (NITC)</div>
+          <div class="cc-loc">Kozhikode — 120-hectare campus</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span class="badge badge-central">Central Govt</span>
+          <span class="nirf-tag">NIRF #21 Engg</span>
+        </div>
+      </div>
+      <div class="stars">★★★★★ <span>4.8 / 5</span></div>
+      <div class="meta-row">
+        <div class="meta-item"><div class="ml">MTech Fee (total)</div><div class="mv fee-mid">₹5.98 L</div></div>
+        <div class="meta-item"><div class="ml">GATE Stipend</div><div class="mv" style="color:var(--teal)">₹12,400/mo</div></div>
+        <div class="meta-item"><div class="ml">Highest MTech pkg</div><div class="mv">₹56.6 LPA</div></div>
+        <div class="meta-item"><div class="ml">Median MTech pkg</div><div class="mv">₹17 LPA</div></div>
+      </div>
+      <div class="meta-row" style="margin-top:6px">
+        <div class="meta-item"><div class="ml">VLSI Design</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Micro-Electronics</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Signal Processing</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Comm Engg</div><div class="mv text-teal">✓ Available</div></div>
+      </div>
+      <div class="highlight-tag">530 MTech seats · 27 specialisations · 93% placement rate</div>
+      <a class="cc-link" href="https://www.nitc.ac.in/app/webroot/img/upload/PG_Admissions.pdf" target="_blank">🔗 nitc.ac.in — PG Admissions</a>
+    </div>
+
+    <!-- IIT Palakkad -->
+    <div class="college-card" style="border-left-color: var(--blue)">
+      <div class="cc-top">
+        <div>
+          <div class="cc-name">IIT Palakkad</div>
+          <div class="cc-loc">Palakkad — New-gen IIT (est. 2015)</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span class="badge badge-central">Central Govt</span>
+          <span class="nirf-tag">NIRF #64 Engg</span>
+        </div>
+      </div>
+      <div class="stars">★★★★★ <span>4.6 / 5</span></div>
+      <div class="meta-row">
+        <div class="meta-item"><div class="ml">MTech Fee (total)</div><div class="mv fee-low">₹70,080 !</div></div>
+        <div class="meta-item"><div class="ml">GATE Stipend</div><div class="mv" style="color:var(--teal)">₹12,400/mo</div></div>
+        <div class="meta-item"><div class="ml">Median pkg</div><div class="mv">₹13.93 LPA</div></div>
+        <div class="meta-item"><div class="ml">Admission</div><div class="mv">GATE + COAP</div></div>
+      </div>
+      <div class="meta-row" style="margin-top:6px">
+        <div class="meta-item"><div class="ml">VLSI Design</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Embedded Sys</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Microelectronics</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Comm Engg</div><div class="mv text-teal">✓ Available</div></div>
+      </div>
+      <div class="highlight-tag">IIT brand · Cheapest IIT MTech in India · Growing ranking</div>
+      <a class="cc-link" href="https://iitpkd.ac.in" target="_blank">🔗 iitpkd.ac.in</a>
+    </div>
+
+    <!-- IIST -->
+    <div class="college-card" style="border-left-color: var(--amber)">
+      <div class="cc-top">
+        <div>
+          <div class="cc-name">IIST Thiruvananthapuram</div>
+          <div class="cc-loc">Thiruvananthapuram — Dept. of Space / ISRO</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span class="badge badge-central">Central Govt</span>
+          <span class="nirf-tag">NIRF #30 Engg</span>
+        </div>
+      </div>
+      <div class="stars">★★★★★ <span>4.7 / 5</span></div>
+      <div class="meta-row">
+        <div class="meta-item"><div class="ml">MTech Fee (total)</div><div class="mv fee-low">~₹1.72 L</div></div>
+        <div class="meta-item"><div class="ml">Median pkg</div><div class="mv">₹11.64 LPA</div></div>
+        <div class="meta-item"><div class="ml">Focus area</div><div class="mv">Space / Aero</div></div>
+        <div class="meta-item"><div class="ml">Admission</div><div class="mv">GATE + COAP</div></div>
+      </div>
+      <div class="meta-row" style="margin-top:6px">
+        <div class="meta-item"><div class="ml">Avionics</div><div class="mv text-teal">✓ Flagship</div></div>
+        <div class="meta-item"><div class="ml">Embedded Sys</div><div class="mv text-teal">✓ Space-grade</div></div>
+        <div class="meta-item"><div class="ml">VLSI</div><div class="mv text-amber">~ Partial</div></div>
+        <div class="meta-item"><div class="ml">Signal / Radar</div><div class="mv text-teal">✓ ISRO focus</div></div>
+      </div>
+      <div class="highlight-tag">Only space-tech university · Direct ISRO placement pipeline</div>
+      <a class="cc-link" href="https://www.iist.ac.in" target="_blank">🔗 iist.ac.in</a>
+    </div>
+
+    <!-- CUSAT -->
+    <div class="college-card" style="border-left-color: var(--purple)">
+      <div class="cc-top">
+        <div>
+          <div class="cc-name">CUSAT — Cochin Univ of Science & Tech</div>
+          <div class="cc-loc">Kochi</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span class="badge badge-govt">State Govt</span>
+        </div>
+      </div>
+      <div class="stars">★★★★☆ <span>4.2 / 5</span></div>
+      <div class="meta-row">
+        <div class="meta-item"><div class="ml">MTech Fee (total)</div><div class="mv fee-low">~₹1 L</div></div>
+        <div class="meta-item"><div class="ml">Highest MTech pkg</div><div class="mv">₹52 LPA</div></div>
+        <div class="meta-item"><div class="ml">NAAC</div><div class="mv">A+</div></div>
+        <div class="meta-item"><div class="ml">Admission</div><div class="mv">GATE / CUCET</div></div>
+      </div>
+      <div class="meta-row" style="margin-top:6px">
+        <div class="meta-item"><div class="ml">VLSI Design</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Embedded Sys</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Signal Processing</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Comm Engg</div><div class="mv text-teal">✓ Available</div></div>
+      </div>
+      <div class="highlight-tag">NAAC A+ · Kochi Technopark recruitment · Great ROI</div>
+      <a class="cc-link" href="https://cusat.ac.in" target="_blank">🔗 cusat.ac.in</a>
+    </div>
+
+    <!-- CET -->
+    <div class="college-card" style="border-left-color: var(--green)">
+      <div class="cc-top">
+        <div>
+          <div class="cc-name">College of Engineering Trivandrum (CET)</div>
+          <div class="cc-loc">Thiruvananthapuram — KTU affiliated</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span class="badge badge-govt">State Govt</span>
+        </div>
+      </div>
+      <div class="stars">★★★★☆ <span>4.0 / 5</span></div>
+      <div class="meta-row">
+        <div class="meta-item"><div class="ml">MTech Fee / yr</div><div class="mv fee-low">~₹25K – 30K</div></div>
+        <div class="meta-item"><div class="ml">Admission</div><div class="mv">GATE / PGCET</div></div>
+        <div class="meta-item"><div class="ml">Est.</div><div class="mv">1939 (oldest)</div></div>
+        <div class="meta-item"><div class="ml">Location</div><div class="mv">TVM tech hub</div></div>
+      </div>
+      <div class="meta-row" style="margin-top:6px">
+        <div class="meta-item"><div class="ml">VLSI Design</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Embedded Sys</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Comm Engg</div><div class="mv text-teal">✓ Available</div></div>
+        <div class="meta-item"><div class="ml">Industrial Electronics</div><div class="mv text-teal">✓ Available</div></div>
+      </div>
+      <div class="highlight-tag">Oldest college in Kerala · Very low fees · Technopark proximity</div>
+      <a class="cc-link" href="https://cet.ac.in" target="_blank">🔗 cet.ac.in</a>
+    </div>
+
+    <!-- GEC campuses -->
+    <div class="college-card" style="border-left-color: var(--text3)">
+      <div class="cc-top">
+        <div>
+          <div class="cc-name">Govt. Engg Colleges — Thrissur / Kannur / Kozhikode</div>
+          <div class="cc-loc">Multiple locations — KTU affiliated</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span class="badge badge-govt">State Govt</span>
+        </div>
+      </div>
+      <div class="stars">★★★☆☆ <span>3.5 / 5</span></div>
+      <div class="meta-row">
+        <div class="meta-item"><div class="ml">MTech Fee (total)</div><div class="mv fee-low">₹20K – 50K</div></div>
+        <div class="meta-item"><div class="ml">Admission</div><div class="mv">GATE / PGCET</div></div>
+        <div class="meta-item"><div class="ml">Best for</div><div class="mv">Budget students</div></div>
+        <div class="meta-item"><div class="ml">Govt job prep</div><div class="mv text-teal">✓ Ideal</div></div>
+      </div>
+      <div class="meta-row" style="margin-top:6px">
+        <div class="meta-item"><div class="ml">VLSI / Electronics</div><div class="mv text-teal">✓ GEC Thrissur</div></div>
+        <div class="meta-item"><div class="ml">Embedded</div><div class="mv text-amber">~ Selected</div></div>
+        <div class="meta-item"><div class="ml">Comm Engg</div><div class="mv text-teal">✓ All campuses</div></div>
+        <div class="meta-item"><div class="ml">Power Electronics</div><div class="mv text-teal">✓ Available</div></div>
+      </div>
+      <div class="highlight-tag">Cheapest MTech in Kerala · Stipend covers full cost</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ SECTION 3: ECE BRANCHES COMPARISON ═══ -->
+<div class="section" id="branches">
+  <div class="section-head">
+    <div class="section-icon" style="background:rgba(167,139,250,0.12)">🔬</div>
+    <div>
+      <h2>ECE Branch Comparison — VLSI, Embedded & Related</h2>
+      <p>Availability, scope, salary trends, and which college excels at each specialisation</p>
+    </div>
+  </div>
+
+  <div class="tab-wrap">
+    <button class="tab-btn active" onclick="switchTab(this,'branch-overview')">Overview</button>
+    <button class="tab-btn" onclick="switchTab(this,'branch-detail')">Detailed Scope</button>
+    <button class="tab-btn" onclick="switchTab(this,'branch-college')">Best College per Branch</button>
+  </div>
+
+  <div id="branch-overview" class="tab-panel active">
+    <div style="overflow-x:auto">
+    <table class="branch-table">
+      <thead>
+        <tr>
+          <th>Branch / Specialisation</th>
+          <th>GATE paper</th>
+          <th>Avg pkg (LPA)</th>
+          <th>Top hiring sectors</th>
+          <th>IIT Madras</th>
+          <th>NIT Trichy</th>
+          <th>NIT Calicut</th>
+          <th>IIT Palakkad</th>
+          <th>Anna Univ</th>
+          <th>CUSAT</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="branch-name">VLSI Design</span></td>
+          <td>EC (Electronics)</td>
+          <td>₹12 – 22 LPA</td>
+          <td>Qualcomm, Intel, TI, Synopsys, Cadence, Samsung</td>
+          <td><span class="avail">✓ VLSI & Micro-E</span></td>
+          <td><span class="avail">✓ VLSI Sys Design</span></td>
+          <td><span class="avail">✓ Micro-E & VLSI</span></td>
+          <td><span class="avail">✓ EE dept</span></td>
+          <td><span class="avail">✓ CEG campus</span></td>
+          <td><span class="avail">✓ Available</span></td>
+        </tr>
+        <tr>
+          <td><span class="branch-name">Embedded Systems</span></td>
+          <td>EC / CS</td>
+          <td>₹8 – 18 LPA</td>
+          <td>Bosch, Tata Elxsi, KPIT, L&T, Honeywell, ISRO</td>
+          <td><span class="avail">✓ Embedded</span></td>
+          <td><span class="maybe">~ Within ECE</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="avail">✓ MIT campus</span></td>
+          <td><span class="avail">✓ Available</span></td>
+        </tr>
+        <tr>
+          <td><span class="branch-name">Signal & Image Processing</span></td>
+          <td>EC</td>
+          <td>₹10 – 20 LPA</td>
+          <td>DRDO, ISRO, Samsung R&D, Amdocs, TCS Research</td>
+          <td><span class="avail">✓ Signal Proc</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="avail">✓ Available</span></td>
+        </tr>
+        <tr>
+          <td><span class="branch-name">Communication Engg</span></td>
+          <td>EC</td>
+          <td>₹8 – 16 LPA</td>
+          <td>Airtel, Jio, Ericsson, Nokia, BSNL, ISRO</td>
+          <td><span class="avail">✓ Comm Engg</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="avail">✓ Available</span></td>
+        </tr>
+        <tr>
+          <td><span class="branch-name">RF & Microwave Engg</span></td>
+          <td>EC</td>
+          <td>₹10 – 18 LPA</td>
+          <td>DRDO, ISRO, Astra Microwave, HAL, CDOT</td>
+          <td><span class="avail">✓ Microwave</span></td>
+          <td><span class="na">— Limited</span></td>
+          <td><span class="maybe">~ Within ECE</span></td>
+          <td><span class="na">— Not sep.</span></td>
+          <td><span class="maybe">~ Selected</span></td>
+          <td><span class="na">— Limited</span></td>
+        </tr>
+        <tr>
+          <td><span class="branch-name">Power Electronics</span></td>
+          <td>EE</td>
+          <td>₹8 – 15 LPA</td>
+          <td>ABB, BHEL, Siemens, NTPC, L&T, EV startups</td>
+          <td><span class="avail">✓ Power Sys</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="avail">✓ Available</span></td>
+        </tr>
+        <tr>
+          <td><span class="branch-name">Nano Science & Technology</span></td>
+          <td>EC / PH</td>
+          <td>₹7 – 14 LPA</td>
+          <td>Research labs, Semiconductor fabs, IITs</td>
+          <td><span class="avail">✓ Nano Sci</span></td>
+          <td><span class="na">— Not offered</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="maybe">~ Research</span></td>
+          <td><span class="na">— Not offered</span></td>
+          <td><span class="na">— Not offered</span></td>
+        </tr>
+        <tr>
+          <td><span class="branch-name">IoT / Cyber-Physical Systems</span></td>
+          <td>CS / EC</td>
+          <td>₹9 – 17 LPA</td>
+          <td>Siemens, Bosch, Amazon IoT, WIPRO, TCS, Startups</td>
+          <td><span class="avail">✓ Within CS/EC</span></td>
+          <td><span class="maybe">~ Industrial Auto.</span></td>
+          <td><span class="maybe">~ Within ECE</span></td>
+          <td><span class="avail">✓ Available</span></td>
+          <td><span class="avail">✓ MIT/CEG</span></td>
+          <td><span class="maybe">~ Available</span></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div id="branch-detail" class="tab-panel">
+    <div class="card-grid grid-2">
+      <div class="card">
+        <div style="font-size:16px;font-weight:600;color:var(--purple);margin-bottom:8px">🔷 VLSI Design</div>
+        <p class="text-muted fs-12" style="margin-bottom:10px">Design of integrated circuits, SoC architecture, physical design, verification</p>
+        <div class="divider"></div>
+        <div class="mt-8"><span class="fw-600 fs-12 text-teal">Key skills:</span> <span class="fs-12 text-muted">Verilog/VHDL, Cadence/Synopsys tools, DFT, STA, RTL design, Layout</span></div>
+        <div class="mt-8"><span class="fw-600 fs-12 text-teal">GATE paper:</span> <span class="fs-12 text-muted">EC (Electronics & Communication Engineering)</span></div>
+        <div class="mt-8"><span class="fw-600 fs-12 text-amber">Hot demand 2025–30:</span> <span class="fs-12 text-muted">India Semiconductor Mission, ISMC fab in Dharmapuri (TN), TATA-PSMC fab</span></div>
+        <div class="mt-8"><span class="fw-600 fs-12">Salary range:</span> <span class="fs-12 text-muted">₹12 – 22 LPA fresh; ₹30+ with 5 yrs exp at Qualcomm / Intel</span></div>
+        <div class="mt-8"><span class="fw-600 fs-12 text-red">Caution:</span> <span class="fs-12 text-muted">Competitive GATE cutoffs; Cadence / Synopsys tool familiarity expected in interviews</span></div>
+      </div>
+      <div class="card">
+        <div style="font-size:16px;font-weight:600;color:var(--teal);margin-bottom:8px">🔷 Embedded Systems</div>
+        <p class="text-muted fs-12" style="margin-bottom:10px">Firmware, RTOS, microcontrollers, hardware-software co-design, safety-critical systems</p>
+        <div class="divider"></div>
+        <div class="mt-8"><span class="fw-600 fs-12 text-teal">Key skills:</span> <span class="fs-12 text-muted">C/C++, ARM Cortex, FreeRTOS, CAN/LIN/SPI/I2C protocols, AUTOSAR</span></div>
+        <div class="mt-8"><span class="fw-600 fs-12 text-teal">GATE paper:</span> <span class="fs-12 text-muted">EC or CS (both accepted at most colleges)</span></div>
+        <div class="mt-8"><span class="fw-600 fs-12 text-amber">Hot demand 2025–30:</span> <span class="fs-12 text-muted">EV ecosystem (Bosch, KPIT, Tata Elxsi), Aerospace (ISRO), Medical devices</span></div>
+        <div class="mt-8"><span class="fw-600 fs-12">Salary range:</span> <span class="fs-12 text-muted">₹8 – 18 LPA fresh; ₹25+ with AUTOSAR / functional safety exp</span></div>
+        <div class="mt-8"><span class="fw-600 fs-12 text-red">Note:</span> <span class="fs-12 text-muted">IIST is best for space-grade embedded; Tata Elxsi in TVM/Kochi recruits from CUSAT / CET heavily</span></div>
+      </div>
+      <div class="card">
+        <div style="font-size:16px;font-weight:600;color:var(--blue);margin-bottom:8px">🔷 Signal & Image Processing</div>
+        <p class="text-muted fs-12" style="margin-bottom:10px">DSP algorithms, image/video processing, radar systems, AI-assisted signal analysis</p>
+        <div class="divider"></div>
+        <div class="mt-8"><span class="fw-600 fs-12 text-teal">Key skills:</span> <span class="fs-12 text-muted">MATLAB, Python (NumPy/OpenCV), DSP processors, Wavelets, CNN for vision</span></div>
+        <div class="mt-8"><span class="fw-600 fs-12 text-teal">GATE paper:</span> <span class="fs-12 text-muted">EC</span></div>
+        <div class="mt-8"><span class="fw-600 fs-12 text-amber">Growing areas:</span> <span class="fs-12 text-muted">AI/ML in communications, 5G signal processing, autonomous vehicle perception</span></div>
+        <div class="mt-8"><span class="fw-600 fs-12">Salary range:</span> <span class="fs-12 text-muted">₹10 – 20 LPA; DRDO/ISRO roles at ₹8–14 LPA (govt security, stability)</span></div>
+      </div>
+      <div class="card">
+        <div style="font-size:16px;font-weight:600;color:var(--amber);margin-bottom:8px">🔷 RF & Microwave Engineering</div>
+        <p class="text-muted fs-12" style="margin-bottom:10px">Antenna design, radar systems, satellite communication, 5G RF front-end design</p>
+        <div class="divider"></div>
+        <div class="mt-8"><span class="fw-600 fs-12 text-teal">Key skills:</span> <span class="fs-12 text-muted">HFSS/CST simulation, S-parameters, LNA design, phased arrays, GaAs/GaN devices</span></div>
+        <div class="mt-8"><span class="fw-600 fs-12 text-teal">GATE paper:</span> <span class="fs-12 text-muted">EC</span></div>
+        <div class="mt-8"><span class="fw-600 fs-12 text-amber">Best at:</span> <span class="fs-12 text-muted">IIT Madras (best lab), IIST (space antenna), NIT Trichy (within ECE)</span></div>
+        <div class="mt-8"><span class="fw-600 fs-12">Salary range:</span> <span class="fs-12 text-muted">₹10 – 18 LPA; DRDO / Astra / HAL for defence applications</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="branch-college" class="tab-panel">
+    <div class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+      <div class="card">
+        <div class="text-purple fw-600" style="font-size:14px;margin-bottom:10px">🥇 Best for VLSI Design</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8">
+          <b style="color:var(--text)">1. IIT Madras</b> — Best labs, Cadence/Synopsys tie-ups, IITM Pravartak<br>
+          <b style="color:var(--text)">2. NIT Calicut</b> — Microelectronics dept, ₹20 LPA avg package<br>
+          <b style="color:var(--text)">3. NIT Trichy</b> — VLSI System Design, strong placements at Qualcomm/TI<br>
+          <b style="color:var(--text)">4. IIT Palakkad</b> — New but growing, very low cost<br>
+          <b style="color:var(--text)">5. Anna Univ (CEG)</b> — Affordable, good Chennai-based fab ecosystem
+        </div>
+      </div>
+      <div class="card">
+        <div class="text-teal fw-600" style="font-size:14px;margin-bottom:10px">🥇 Best for Embedded Systems</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8">
+          <b style="color:var(--text)">1. IIST Thiruvananthapuram</b> — Space-grade embedded, ISRO pipeline<br>
+          <b style="color:var(--text)">2. IIT Madras</b> — Broad embedded + IoT research<br>
+          <b style="color:var(--text)">3. CUSAT / CET Trivandrum</b> — Tata Elxsi / Kochi Technopark recruits<br>
+          <b style="color:var(--text)">4. VIT Vellore</b> — IoT + Embedded + industry MoUs<br>
+          <b style="color:var(--text)">5. Anna Univ (MIT campus)</b> — Dedicated embedded programmes
+        </div>
+      </div>
+      <div class="card">
+        <div class="text-amber fw-600" style="font-size:14px;margin-bottom:10px">🥇 Best for Signal Processing</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8">
+          <b style="color:var(--text)">1. IIT Madras</b> — DRDO-funded research, radar DSP labs<br>
+          <b style="color:var(--text)">2. IIST</b> — Space signal / radar processing<br>
+          <b style="color:var(--text)">3. NIT Trichy</b> — Strong DSP curriculum<br>
+          <b style="color:var(--text)">4. NIT Calicut</b> — Samsung R&D / DRDO collab<br>
+          <b style="color:var(--text)">5. CUSAT</b> — Marine-tech signal processing research
+        </div>
+      </div>
+      <div class="card">
+        <div class="text-blue fw-600" style="font-size:14px;margin-bottom:10px">🥇 Best for IoT / Cyber-Physical</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8">
+          <b style="color:var(--text)">1. IIT Palakkad</b> — Dedicated CPS/IoT track, smart manufacturing<br>
+          <b style="color:var(--text)">2. VIT Vellore</b> — IoT specialisation with MoU-based industry projects<br>
+          <b style="color:var(--text)">3. SRM Institute</b> — Dedicated IoT & smart systems labs<br>
+          <b style="color:var(--text)">4. Anna Univ (MIT)</b> — Smart tech curriculum<br>
+          <b style="color:var(--text)">5. NIT Trichy</b> — Industrial Automation specialisation (25 seats)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SECTION 4: FEE COMPARISON ═══ -->
+<div class="section" id="fees">
+  <div class="section-head">
+    <div class="section-icon" style="background:rgba(245,158,11,0.12)">💰</div>
+    <div>
+      <h2>Fee Structure Comparison</h2>
+      <p>Total 2-year MTech cost · Net cost after GATE stipend (₹12,400/month × 22 months = ₹2.73 L)</p>
+    </div>
+  </div>
+  <div style="overflow-x:auto">
+  <table class="fee-table">
+    <thead>
+      <tr>
+        <th>College</th><th>State</th><th>Type</th>
+        <th>Total MTech Fee</th><th>After GATE Stipend (net)</th>
+        <th>VLSI / ECE seats</th><th>Rating</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="url-name">IIT Palakkad</td>
+        <td>Kerala</td><td><span class="badge badge-central" style="font-size:10px">Central</span></td>
+        <td><span class="fee-low">₹70,080</span></td>
+        <td><span class="net-fee">🟢 Near-zero (stipend covers 3.8×)</span></td>
+        <td>~20 / dept</td><td>★★★★★</td>
+      </tr>
+      <tr>
+        <td class="url-name">GEC Thrissur / Kozhikode / Kannur</td>
+        <td>Kerala</td><td><span class="badge badge-govt" style="font-size:10px">State</span></td>
+        <td><span class="fee-low">₹20K – 50K</span></td>
+        <td><span class="net-fee">🟢 Completely free (surplus stipend)</span></td>
+        <td>~15–20</td><td>★★★☆☆</td>
+      </tr>
+      <tr>
+        <td class="url-name">IIST Thiruvananthapuram</td>
+        <td>Kerala</td><td><span class="badge badge-central" style="font-size:10px">Central</span></td>
+        <td><span class="fee-low">~₹1.72 L</span></td>
+        <td><span class="net-fee">🟢 Covered by stipend (net ~0)</span></td>
+        <td>~25 (Avionics / Embedded)</td><td>★★★★★</td>
+      </tr>
+      <tr>
+        <td class="url-name">Anna University (CEG / MIT)</td>
+        <td>Tamil Nadu</td><td><span class="badge badge-govt" style="font-size:10px">State</span></td>
+        <td><span class="fee-low">₹32K – 50K / yr</span></td>
+        <td><span class="net-fee">🟢 Near-zero for TN residents</span></td>
+        <td>25–35 / branch</td><td>★★★★☆</td>
+      </tr>
+      <tr>
+        <td class="url-name">CET Trivandrum</td>
+        <td>Kerala</td><td><span class="badge badge-govt" style="font-size:10px">State</span></td>
+        <td><span class="fee-low">~₹60K total</span></td>
+        <td><span class="net-fee">🟢 Free</span></td>
+        <td>~18 / branch</td><td>★★★★☆</td>
+      </tr>
+      <tr>
+        <td class="url-name">NIT Trichy</td>
+        <td>Tamil Nadu</td><td><span class="badge badge-central" style="font-size:10px">Central</span></td>
+        <td><span class="fee-low">₹2.4 L</span></td>
+        <td><span class="net-fee">🟡 Covered by stipend (₹0.3 L net)</span></td>
+        <td>35 (VLSI) + 25 (ECE subs)</td><td>★★★★★</td>
+      </tr>
+      <tr>
+        <td class="url-name">CUSAT Kochi</td>
+        <td>Kerala</td><td><span class="badge badge-govt" style="font-size:10px">State</span></td>
+        <td><span class="fee-low">~₹1 L</span></td>
+        <td><span class="net-fee">🟢 Low net cost</span></td>
+        <td>20–25 / branch</td><td>★★★★☆</td>
+      </tr>
+      <tr>
+        <td class="url-name">PSG College of Technology</td>
+        <td>Tamil Nadu</td><td><span class="badge badge-pvt" style="font-size:10px">Pvt Aided</span></td>
+        <td><span class="fee-low">~₹1.5 – 3 L</span></td>
+        <td><span class="net-fee">🟡 Low (GATE seats get stipend)</span></td>
+        <td>25 / branch</td><td>★★★★☆</td>
+      </tr>
+      <tr>
+        <td class="url-name">NIT Calicut</td>
+        <td>Kerala</td><td><span class="badge badge-central" style="font-size:10px">Central</span></td>
+        <td><span class="fee-mid">₹5.98 L</span></td>
+        <td><span class="net-fee">🟡 Partial offset (₹3.25 L net)</span></td>
+        <td>35 (Micro-E / VLSI)</td><td>★★★★★</td>
+      </tr>
+      <tr>
+        <td class="url-name">SRM Institute</td>
+        <td>Tamil Nadu</td><td><span class="badge badge-deemed" style="font-size:10px">Deemed</span></td>
+        <td><span class="fee-mid">~₹3 – 5 L</span></td>
+        <td><span class="net-fee">🟡 Partial (GATE seats only)</span></td>
+        <td>30 / branch</td><td>★★★★☆</td>
+      </tr>
+      <tr>
+        <td class="url-name">VIT Vellore</td>
+        <td>Tamil Nadu</td><td><span class="badge badge-deemed" style="font-size:10px">Deemed</span></td>
+        <td><span class="fee-mid">~₹4 – 6 L</span></td>
+        <td><span class="net-fee">🟡 Partial (GATE seats only)</span></td>
+        <td>35 (VLSI + Embedded)</td><td>★★★★☆</td>
+      </tr>
+      <tr>
+        <td class="url-name">IIT Madras</td>
+        <td>Tamil Nadu</td><td><span class="badge badge-central" style="font-size:10px">Central</span></td>
+        <td><span class="fee-high">₹5.3 – 10 L</span></td>
+        <td><span class="net-fee">🟡 Partial offset (₹2.5 – 7 L net)</span></td>
+        <td>~40 / dept</td><td>★★★★★</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="stipend-box">
+    <div class="stipend-icon">💡</div>
+    <div>
+      <div class="stipend-title">GATE Stipend — MHRD Rule</div>
+      <div class="stipend-desc">
+        All GATE-qualified students admitted to NITs, IITs, IISTs get <strong>₹12,400/month</strong> from MHRD for up to 22 months = <strong>₹2.73 L total</strong>. SC/ST students get additional tuition fee waiver at NITs. OBC-NCL with family income under ₹1L = full tuition remission. OBC-NCL ₹1L–₹5L = 2/3 fee remission. This stipend is paid directly to students and is not taxable.
+      </div>
+    </div>
+  </div>
+  <div class="note-box">⚠️ Fee figures are approximate for 2025–26. Always verify at the official institute website before applying. Management quota seats do NOT get GATE stipend.
+  </div>
+</div>
+
+<!-- ═══ SECTION 5: GATE TIMELINE ═══ -->
+<div class="section" id="gate-timeline">
+  <div class="section-head">
+    <div class="section-icon" style="background:rgba(79,142,247,0.12)">📅</div>
+    <div>
+      <h2>GATE Preparation Timeline — 12-Month Plan</h2>
+      <p>For ECE / VLSI / Embedded track · Targeting IITs / NITs for 2027 intake</p>
+    </div>
+  </div>
+  <div class="note-box" style="margin-bottom:20px">📌 GATE 2027 exam expected: <strong>Feb 2027</strong>. Start now (mid-2026). Registration opens ~Sep 2026 at goaps.iitkgp.ac.in</div>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot active">Jul</div>
+      <div class="tl-content">
+        <div class="tl-month">July – August 2026 <span class="tl-chip">Foundation</span></div>
+        <div class="tl-title">Baseline assessment & study plan</div>
+        <div class="tl-desc">Evaluate your strengths across all GATE EC paper topics. Set daily 2-hour study targets. Gather standard textbooks. Join a test series early.</div>
+        <ul class="tl-tasks">
+          <li>Solve last 3 years GATE EC papers (2024, 2025 if available) — identify weak areas</li>
+          <li>Gather: Sedra-Smith (Analog), Haykin (Signals), Razavi (Microelectronics), Comer (Digital)</li>
+          <li>Create a topic-priority matrix: weight (marks%) vs your current confidence</li>
+          <li>Start Engineering Mathematics — this is 15% of GATE marks, score guaranteed</li>
+          <li>Watch NPTEL lectures for weak subjects (free, IIT-quality)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">Sep</div>
+      <div class="tl-content">
+        <div class="tl-month">September 2026 <span class="tl-chip">Registration</span></div>
+        <div class="tl-title">GATE 2027 registration opens — apply immediately</div>
+        <div class="tl-desc">Registration at goaps.iitkgp.ac.in. Do not delay — exam centre options fill up fast in TN/Kerala. Fee: ~₹1,800 (Gen), ₹900 (SC/ST/PwD).</div>
+        <ul class="tl-tasks">
+          <li>Register for GATE 2027 (EC paper) as soon as portal opens</li>
+          <li>Choose exam city carefully (Chennai / Kochi / Coimbatore recommended)</li>
+          <li>Simultaneously register for TANCET 2027 if targeting Anna Univ / TN state colleges</li>
+          <li>Start VLSI / Digital Electronics deep dive: Boolean algebra, FFs, State machines, CMOS</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">Oct</div>
+      <div class="tl-content">
+        <div class="tl-month">October – November 2026 <span class="tl-chip">Core subjects</span></div>
+        <div class="tl-title">Heavy subject coverage — ECE core + VLSI/Embedded</div>
+        <div class="tl-desc">This is the most critical 2-month block. Cover all high-weight GATE EC topics without gap. Aim for 4–5 hours/day.</div>
+        <ul class="tl-tasks">
+          <li><strong>Networks:</strong> KVL/KCL, Thevenin, Two-port, Transients — 11% weight</li>
+          <li><strong>Signals & Systems:</strong> Fourier, Laplace, Z-transform, sampling — 9% weight</li>
+          <li><strong>Electronic Devices:</strong> BJT, MOSFET, diodes, biasing — 9% weight</li>
+          <li><strong>Analog Circuits:</strong> Op-amps, oscillators, filters, feedback — 11% weight</li>
+          <li><strong>Digital Circuits:</strong> Combinational + sequential, VHDL intro — 9% weight</li>
+          <li><strong>VLSI-specific:</strong> CMOS gates, dynamic logic, clocking, timing analysis</li>
+          <li><strong>Embedded-specific:</strong> Microprocessors (8085/8086/ARM basics), interfacing</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">Dec</div>
+      <div class="tl-content">
+        <div class="tl-month">December 2026 <span class="tl-chip">Communications + Control</span></div>
+        <div class="tl-title">Complete remaining GATE EC syllabus</div>
+        <div class="tl-desc">Cover communications (11%), electromagnetics (9%), and control systems (8%). These three together = 28% of marks — do not ignore.</div>
+        <ul class="tl-tasks">
+          <li><strong>Communications:</strong> AM/FM, sampling, PCM, digital modulation (BPSK/QPSK), BER</li>
+          <li><strong>Electromagnetics:</strong> Maxwell's equations, transmission lines, waveguides, antennas</li>
+          <li><strong>Control Systems:</strong> Bode plot, Routh-Hurwitz, Root locus, PID basics</li>
+          <li>Begin full-length mock tests (2 per week) — time management is critical</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">Jan</div>
+      <div class="tl-content">
+        <div class="tl-month">January 2027 <span class="tl-chip">Revision sprint</span></div>
+        <div class="tl-title">Rapid revision + test series intensification</div>
+        <div class="tl-desc">Stop new topics. Go wide-and-fast on everything. Do 4+ mock exams/week. Analyse every wrong answer immediately.</div>
+        <ul class="tl-tasks">
+          <li>Solve 4 full 3-hour mock tests per week (MADE Easy / ACE Academy / GATE official)</li>
+          <li>Revise Engineering Maths daily — easy marks: Linear Algebra, Calculus, Probability</li>
+          <li>Make a formula sheet for every subject — 1 page per subject max</li>
+          <li>Focus on previous years 2019–2026 question analysis (pattern repeats!)</li>
+          <li>Target score: 55+ for NITs, 65+ for IIT Palakkad, 75+ for IIT Madras</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">Feb</div>
+      <div class="tl-content">
+        <div class="tl-month">February 2027 <span class="tl-chip">Exam + aftermath</span></div>
+        <div class="tl-title">GATE 2027 exam — then COAP & CCMT registration</div>
+        <div class="tl-desc">Exam expected in first 2–3 weekends of Feb. Results by end of March. Move immediately to counselling registration.</div>
+        <ul class="tl-tasks">
+          <li>GATE exam — take both shifts if paper offered twice (better of two counts)</li>
+          <li>Check official answer key within 3 days and estimate score</li>
+          <li>Register at COAP portal (for IITs) as soon as it opens (~March–April)</li>
+          <li>Register at CCMT portal (for NITs) which opens ~May</li>
+          <li>Prepare documents: GATE scorecard, degree certificates, category cert, photos</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">Mar</div>
+      <div class="tl-content">
+        <div class="tl-month">March – July 2027 <span class="tl-chip">Counselling</span></div>
+        <div class="tl-title">COAP / CCMT / TANCET counselling — get your seat</div>
+        <div class="tl-desc">Multiple portals run in parallel. Fill choices wisely — more choices = better seat. Don't be too selective early on.</div>
+        <ul class="tl-tasks">
+          <li>COAP 2027 (IITs): 5 main + 5 additional rounds — accept & freeze or retain & wait</li>
+          <li>CCMT 2027 (NITs + IIITs): 3 rounds — fill 20+ preferences</li>
+          <li>TANCET 2027 counselling (DTE TN) — for Anna Univ / TN state colleges</li>
+          <li>Kerala PGCET counselling — for CUSAT, CET, GEC campuses</li>
+          <li>Deadline to report to allotted institute with original docs and fee payment</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-16">
+    <div class="section-head" style="padding-top:16px">
+      <div class="section-icon" style="background:rgba(167,139,250,0.12)">📊</div>
+      <div><h2>GATE EC Paper — Subject-wise Weightage</h2><p>Based on 2020–2025 analysis</p></div>
+    </div>
+    <div class="subj-grid">
+      <div class="subj-card">
+        <div class="subj-name">Analog Circuits</div>
+        <div class="subj-wt">~11 marks</div>
+        <div class="wt-bar"><div class="wt-fill" style="width:73%;background:var(--purple)"></div></div>
+      </div>
+      <div class="subj-card">
+        <div class="subj-name">Communications</div>
+        <div class="subj-wt">~11 marks</div>
+        <div class="wt-bar"><div class="wt-fill" style="width:73%;background:var(--blue)"></div></div>
+      </div>
+      <div class="subj-card">
+        <div class="subj-name">Network Theory</div>
+        <div class="subj-wt">~11 marks</div>
+        <div class="wt-bar"><div class="wt-fill" style="width:73%;background:var(--teal)"></div></div>
+      </div>
+      <div class="subj-card">
+        <div class="subj-name">Engineering Maths</div>
+        <div class="subj-wt">~15 marks</div>
+        <div class="wt-bar"><div class="wt-fill" style="width:100%;background:var(--green)"></div></div>
+      </div>
+      <div class="subj-card">
+        <div class="subj-name">Signals & Systems</div>
+        <div class="subj-wt">~9 marks</div>
+        <div class="wt-bar"><div class="wt-fill" style="width:60%;background:var(--amber)"></div></div>
+      </div>
+      <div class="subj-card">
+        <div class="subj-name">Digital Circuits</div>
+        <div class="subj-wt">~9 marks</div>
+        <div class="wt-bar"><div class="wt-fill" style="width:60%;background:var(--pink)"></div></div>
+      </div>
+      <div class="subj-card">
+        <div class="subj-name">Electronic Devices</div>
+        <div class="subj-wt">~9 marks</div>
+        <div class="wt-bar"><div class="wt-fill" style="width:60%;background:var(--red)"></div></div>
+      </div>
+      <div class="subj-card">
+        <div class="subj-name">Electromagnetics</div>
+        <div class="subj-wt">~9 marks</div>
+        <div class="wt-bar"><div class="wt-fill" style="width:60%;background:var(--teal2)"></div></div>
+      </div>
+      <div class="subj-card">
+        <div class="subj-name">Control Systems</div>
+        <div class="subj-wt">~8 marks</div>
+        <div class="wt-bar"><div class="wt-fill" style="width:53%;background:var(--amber2)"></div></div>
+      </div>
+      <div class="subj-card">
+        <div class="subj-name">Aptitude (GA)</div>
+        <div class="subj-wt">~15 marks</div>
+        <div class="wt-bar"><div class="wt-fill" style="width:100%;background:var(--blue2)"></div></div>
+      </div>
+    </div>
+    <div class="note-box mt-8">💡 Engineering Maths + General Aptitude = 30 marks (30% of total) — easiest to score. Never neglect these two.</div>
+  </div>
+</div>
+
+<!-- ═══ SECTION 6: HOW TO APPLY ═══ -->
+<div class="section" id="admission">
+  <div class="section-head">
+    <div class="section-icon" style="background:rgba(34,211,165,0.12)">🎓</div>
+    <div>
+      <h2>Admission Process — Step by Step</h2>
+      <p>Four parallel tracks · Apply all simultaneously to maximise chances</p>
+    </div>
+  </div>
+
+  <div class="track-label">Track A — IITs via COAP</div>
+  <div class="step-track">
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(79,142,247,0.15);color:var(--blue)">1</div>
+      <div class="step-title">Clear GATE</div>
+      <div class="step-desc">Register at goaps.iitkgp.ac.in. GATE EC paper. Valid score 3 years. Min 60% in BTech required.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(79,142,247,0.15);color:var(--blue)">2</div>
+      <div class="step-title">Register COAP</div>
+      <div class="step-desc">coap2027.iitr.ac.in (URL changes yearly). Get COAP ID — mandatory before applying to any IIT MTech.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(79,142,247,0.15);color:var(--blue)">3</div>
+      <div class="step-title">Apply to each IIT</div>
+      <div class="step-desc">IIT Madras: mtechadm.iitm.ac.in | IIT Palakkad: iitpkd.ac.in. Pay application fee per institute.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(79,142,247,0.15);color:var(--blue)">4</div>
+      <div class="step-title">COAP rounds</div>
+      <div class="step-desc">5 main + 5 additional rounds. Options: Accept & Freeze / Retain & Wait / Reject & Wait. Act within 3 days of each round result.</div>
+    </div>
+  </div>
+
+  <div class="track-label" style="margin-top:20px">Track B — NITs & IIITs via CCMT</div>
+  <div class="step-track">
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(34,211,165,0.15);color:var(--teal)">1</div>
+      <div class="step-title">GATE score ready</div>
+      <div class="step-desc">GATE 2025/2026/2027 scores accepted. Min 60% in BTech (55% SC/ST). CGPA 6.5 if CGPA-based.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(34,211,165,0.15);color:var(--teal)">2</div>
+      <div class="step-title">Register at CCMT</div>
+      <div class="step-desc">ccmt.admissions.nic.in — opens ~May each year. Pay non-refundable registration fee via UPI/debit card.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(34,211,165,0.15);color:var(--teal)">3</div>
+      <div class="step-title">Fill & lock choices</div>
+      <div class="step-desc">Add 20+ college-branch combinations. Rank by preference. Lock before deadline. More choices = better chance.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(34,211,165,0.15);color:var(--teal)">4</div>
+      <div class="step-title">3 allotment rounds</div>
+      <div class="step-desc">Seats by GATE rank. Accept within 72 hours and report to institute with original certificates + DD for fees.</div>
+    </div>
+  </div>
+
+  <div class="track-label" style="margin-top:20px">Track C — Tamil Nadu State (TANCET / CEETA-PG)</div>
+  <div class="step-track">
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(245,158,11,0.15);color:var(--amber)">1</div>
+      <div class="step-title">Register TANCET</div>
+      <div class="step-desc">tancet.annauniv.edu — ~March each year. Registration fee ₹1,000 (₹500 SC/ST). CEETA-PG for ME/MTech.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(245,158,11,0.15);color:var(--amber)">2</div>
+      <div class="step-title">Write exam</div>
+      <div class="step-desc">100-mark paper. 3-part: Maths + basic sciences + your ECE branch. No negative marking for part III.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(245,158,11,0.15);color:var(--amber)">3</div>
+      <div class="step-title">DTE counselling</div>
+      <div class="step-desc">Single-window online. Covers Anna Univ campuses, govt & aided TN colleges. TN domicile preferred in quota.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(245,158,11,0.15);color:var(--amber)">4</div>
+      <div class="step-title">Document verification</div>
+      <div class="step-desc">TANCET scorecard + hall ticket (mandatory). Community cert, BTech transcripts, TC. Pay fees to confirm seat.</div>
+    </div>
+  </div>
+
+  <div class="track-label" style="margin-top:20px">Track D — Kerala State (Kerala PGCET / KTU)</div>
+  <div class="step-track">
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(167,139,250,0.15);color:var(--purple)">1</div>
+      <div class="step-title">GATE or PGCET</div>
+      <div class="step-desc">Kerala PGCET by CEE Kerala (cee.kerala.gov.in). GATE score also accepted at most Kerala state colleges directly.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(167,139,250,0.15);color:var(--purple)">2</div>
+      <div class="step-title">Centralised allotment</div>
+      <div class="step-desc">Covers CET, CUSAT (own entrance CUCET), GEC Thrissur/Kannur/Kozhikode, NSS College of Engg Palakkad.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(167,139,250,0.15);color:var(--purple)">3</div>
+      <div class="step-title">Domicile docs</div>
+      <div class="step-desc">Kerala domicile for state quota (50% seats). Community certificate mandatory for reservation seats.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num" style="background:rgba(167,139,250,0.15);color:var(--purple)">4</div>
+      <div class="step-title">Report & confirm</div>
+      <div class="step-desc">Attend document verification at allotted college. Pay semester fees. Receive provisional admission letter.</div>
+    </div>
+  </div>
+
+  <div class="note-box mt-16">
+    ⚡ <strong>Pro strategy:</strong> Apply to ALL 4 tracks simultaneously. GATE scores are accepted everywhere. Registrations cost ₹500–₹1,800 each — cheap insurance. CCMT and TANCET run in parallel from May–July, so you won't miss either.
+  </div>
+</div>
+
+<!-- ═══ SECTION 7: RESOURCES ═══ -->
+<div class="section" id="resources">
+  <div class="section-head">
+    <div class="section-icon" style="background:rgba(34,211,165,0.12)">📚</div>
+    <div>
+      <h2>GATE Preparation Resources</h2>
+      <p>Books, portals, test series — curated for ECE / VLSI / Embedded track</p>
+    </div>
+  </div>
+  <div class="card-grid grid-2">
+    <div class="card">
+      <div class="fw-600" style="font-size:14px;margin-bottom:10px;color:var(--teal)">📗 Standard Textbooks</div>
+      <div style="font-size:13px;line-height:2;color:var(--text2)">
+        <div><span class="text-teal">Networks:</span> KVL Problems — Chakraborty / Hayt & Kemmerly</div>
+        <div><span class="text-teal">Signals:</span> Haykin & Van Veen — Signals & Systems</div>
+        <div><span class="text-teal">Analog:</span> Sedra & Smith — Microelectronic Circuits</div>
+        <div><span class="text-teal">Digital:</span> Morris Mano — Digital Design</div>
+        <div><span class="text-teal">VLSI:</span> Weste & Harris — CMOS VLSI Design</div>
+        <div><span class="text-teal">Embedded:</span> Mazidi — 8051 Microcontroller</div>
+        <div><span class="text-teal">Comm:</span> Lathi — Modern Digital & Analog Comm</div>
+        <div><span class="text-teal">EMT:</span> Hayt — Engineering Electromagnetics</div>
+        <div><span class="text-teal">Control:</span> Nagrath & Gopal — Control Systems</div>
+        <div><span class="text-teal">Maths:</span> B.S. Grewal — Higher Engineering Mathematics</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="fw-600" style="font-size:14px;margin-bottom:10px;color:var(--blue)">🌐 Online Resources & Test Series</div>
+      <div class="res-grid">
+        <div class="res-pill"><span class="res-icon">📺</span><div><div class="fw-600 fs-12">NPTEL IIT lectures</div><div style="font-size:11px;color:var(--text2)">nptel.ac.in — free, IIT faculty</div></div></div>
+        <div class="res-pill"><span class="res-icon">📝</span><div><div class="fw-600 fs-12">MADE Easy</div><div style="font-size:11px;color:var(--text2)">Test series + notes</div></div></div>
+        <div class="res-pill"><span class="res-icon">📝</span><div><div class="fw-600 fs-12">ACE Academy</div><div style="font-size:11px;color:var(--text2)">Online batch + test series</div></div></div>
+        <div class="res-pill"><span class="res-icon">🎯</span><div><div class="fw-600 fs-12">GateSmashers (YouTube)</div><div style="font-size:11px;color:var(--text2)">Digital circuits, CS topics</div></div></div>
+        <div class="res-pill"><span class="res-icon">🎯</span><div><div class="fw-600 fs-12">Kreatryx</div><div style="font-size:11px;color:var(--text2)">EC full-length mock tests</div></div></div>
+        <div class="res-pill"><span class="res-icon">📊</span><div><div class="fw-600 fs-12">Virtual GATE (IITs)</div><div style="font-size:11px;color:var(--text2)">gate.iitb.ac.in — practice</div></div></div>
+        <div class="res-pill"><span class="res-icon">🔬</span><div><div class="fw-600 fs-12">Coursera — VLSI CAD</div><div style="font-size:11px;color:var(--text2)">Univ of Illinois series</div></div></div>
+        <div class="res-pill"><span class="res-icon">💻</span><div><div class="fw-600 fs-12">edX VLSI / Embedded</div><div style="font-size:11px;color:var(--text2)">IIT Bombay / Kharagpur</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SECTION 8: COLLEGE URLs ═══ -->
+<div class="section" id="urls">
+  <div class="section-head">
+    <div class="section-icon" style="background:rgba(245,158,11,0.12)">🔗</div>
+    <div>
+      <h2>College & Portal Quick-Access URLs</h2>
+      <p>All official links — admissions portals, fee structures, brochures</p>
+    </div>
+  </div>
+  <div style="overflow-x:auto">
+  <table class="url-table">
+    <thead>
+      <tr><th>College / Portal</th><th>State</th><th>Type</th><th>Primary URL</th><th>MTech / Admissions Page</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><div class="url-name">IIT Madras</div><div class="url-state">Chennai</div></td>
+        <td>Tamil Nadu</td>
+        <td><span class="url-type-badge badge-central" style="font-size:10px;padding:2px 7px;border-radius:4px">Central</span></td>
+        <td><a href="https://www.iitm.ac.in" target="_blank">iitm.ac.in</a></td>
+        <td><a href="https://mtechadm.iitm.ac.in" target="_blank">mtechadm.iitm.ac.in</a></td>
+      </tr>
+      <tr>
+        <td><div class="url-name">NIT Trichy (NITT)</div><div class="url-state">Tiruchirappalli</div></td>
+        <td>Tamil Nadu</td>
+        <td><span class="url-type-badge badge-central" style="font-size:10px;padding:2px 7px;border-radius:4px">Central</span></td>
+        <td><a href="https://www.nitt.edu" target="_blank">nitt.edu</a></td>
+        <td><a href="https://www.nitt.edu/home/academics/admissions/pg/" target="_blank">nitt.edu/home/academics/admissions/pg</a></td>
+      </tr>
+      <tr>
+        <td><div class="url-name">Anna University</div><div class="url-state">Chennai (CEG / MIT / ACT)</div></td>
+        <td>Tamil Nadu</td>
+        <td><span class="url-type-badge badge-govt" style="font-size:10px;padding:2px 7px;border-radius:4px">State</span></td>
+        <td><a href="https://www.annauniv.edu" target="_blank">annauniv.edu</a></td>
+        <td><a href="https://www.annauniv.edu/admissions" target="_blank">annauniv.edu/admissions</a></td>
+      </tr>
+      <tr>
+        <td><div class="url-name">VIT Vellore</div><div class="url-state">Vellore</div></td>
+        <td>Tamil Nadu</td>
+        <td><span class="url-type-badge badge-deemed" style="font-size:10px;padding:2px 7px;border-radius:4px">Deemed</span></td>
+        <td><a href="https://vit.ac.in" target="_blank">vit.ac.in</a></td>
+        <td><a href="https://vit.ac.in/admissions/mtech" target="_blank">vit.ac.in/admissions/mtech</a></td>
+      </tr>
+      <tr>
+        <td><div class="url-name">SRM Institute</div><div class="url-state">Kattankulathur</div></td>
+        <td>Tamil Nadu</td>
+        <td><span class="url-type-badge badge-deemed" style="font-size:10px;padding:2px 7px;border-radius:4px">Deemed</span></td>
+        <td><a href="https://www.srmist.edu.in" target="_blank">srmist.edu.in</a></td>
+        <td><a href="https://www.srmist.edu.in/program/m-tech/" target="_blank">srmist.edu.in/program/m-tech</a></td>
+      </tr>
+      <tr>
+        <td><div class="url-name">PSG College of Technology</div><div class="url-state">Coimbatore</div></td>
+        <td>Tamil Nadu</td>
+        <td><span class="url-type-badge badge-pvt" style="font-size:10px;padding:2px 7px;border-radius:4px">Pvt Aided</span></td>
+        <td><a href="https://www.psgtech.edu" target="_blank">psgtech.edu</a></td>
+        <td><a href="https://www.psgtech.edu/admissions" target="_blank">psgtech.edu/admissions</a></td>
+      </tr>
+      <tr>
+        <td><div class="url-name">NIT Calicut (NITC)</div><div class="url-state">Kozhikode</div></td>
+        <td>Kerala</td>
+        <td><span class="url-type-badge badge-central" style="font-size:10px;padding:2px 7px;border-radius:4px">Central</span></td>
+        <td><a href="https://www.nitc.ac.in" target="_blank">nitc.ac.in</a></td>
+        <td><a href="https://www.nitc.ac.in/index.php/academics/pg-admissions" target="_blank">nitc.ac.in — PG Admissions</a></td>
+      </tr>
+      <tr>
+        <td><div class="url-name">IIT Palakkad</div><div class="url-state">Palakkad</div></td>
+        <td>Kerala</td>
+        <td><span class="url-type-badge badge-central" style="font-size:10px;padding:2px 7px;border-radius:4px">Central</span></td>
+        <td><a href="https://iitpkd.ac.in" target="_blank">iitpkd.ac.in</a></td>
+        <td><a href="https://iitpkd.ac.in/page/admissions" target="_blank">iitpkd.ac.in/page/admissions</a></td>
+      </tr>
+      <tr>
+        <td><div class="url-name">IIST Thiruvananthapuram</div><div class="url-state">Thiruvananthapuram (ISRO)</div></td>
+        <td>Kerala</td>
+        <td><span class="url-type-badge badge-central" style="font-size:10px;padding:2px 7px;border-radius:4px">Central</span></td>
+        <td><a href="https://www.iist.ac.in" target="_blank">iist.ac.in</a></td>
+        <td><a href="https://www.iist.ac.in/academics/admissions" target="_blank">iist.ac.in/academics/admissions</a></td>
+      </tr>
+      <tr>
+        <td><div class="url-name">CUSAT Kochi</div><div class="url-state">Kochi</div></td>
+        <td>Kerala</td>
+        <td><span class="url-type-badge badge-govt" style="font-size:10px;padding:2px 7px;border-radius:4px">State</span></td>
+        <td><a href="https://cusat.ac.in" target="_blank">cusat.ac.in</a></td>
+        <td><a href="https://admissions.cusat.ac.in" target="_blank">admissions.cusat.ac.in</a></td>
+      </tr>
+      <tr>
+        <td><div class="url-name">CET Trivandrum</div><div class="url-state">Thiruvananthapuram</div></td>
+        <td>Kerala</td>
+        <td><span class="url-type-badge badge-govt" style="font-size:10px;padding:2px 7px;border-radius:4px">State</span></td>
+        <td><a href="https://cet.ac.in" target="_blank">cet.ac.in</a></td>
+        <td><a href="https://cet.ac.in/admissions" target="_blank">cet.ac.in/admissions</a></td>
+      </tr>
+      <tr style="background:rgba(210,236,252,0.5)">
+        <td colspan="5" style="padding:8px 12px;font-size:12px;font-weight:700;color:#5a7fa0;letter-spacing:0.5px">ADMISSION PORTALS</td>
+      </tr>
+      <tr>
+        <td><div class="url-name">GATE GOAPS</div><div class="url-state">Registration portal</div></td>
+        <td>All India</td>
+        <td><span class="url-type-badge badge-central" style="font-size:10px;padding:2px 7px;border-radius:4px">Portal</span></td>
+        <td><a href="https://goaps.iitkgp.ac.in" target="_blank">goaps.iitkgp.ac.in</a></td>
+        <td>GATE 2027 registration (~Sep 2026)</td>
+      </tr>
+      <tr>
+        <td><div class="url-name">COAP (IIT counselling)</div><div class="url-state">Centralised offer acceptance</div></td>
+        <td>All IITs</td>
+        <td><span class="url-type-badge badge-central" style="font-size:10px;padding:2px 7px;border-radius:4px">Portal</span></td>
+        <td><a href="https://coap.iitd.ac.in" target="_blank">coap.iitd.ac.in</a></td>
+        <td>URL changes yearly (check GATE official site)</td>
+      </tr>
+      <tr>
+        <td><div class="url-name">CCMT (NIT counselling)</div><div class="url-state">NITs + IIITs + GFTIs</div></td>
+        <td>All NITs</td>
+        <td><span class="url-type-badge badge-central" style="font-size:10px;padding:2px 7px;border-radius:4px">Portal</span></td>
+        <td><a href="https://ccmt.admissions.nic.in" target="_blank">ccmt.admissions.nic.in</a></td>
+        <td>CCMT 2026 — Round 1 result out</td>
+      </tr>
+      <tr>
+        <td><div class="url-name">TANCET / CEETA-PG</div><div class="url-state">Anna University — TN ME/MTech</div></td>
+        <td>Tamil Nadu</td>
+        <td><span class="url-type-badge badge-govt" style="font-size:10px;padding:2px 7px;border-radius:4px">Portal</span></td>
+        <td><a href="https://tancet.annauniv.edu" target="_blank">tancet.annauniv.edu</a></td>
+        <td>CEETA-PG 2026 — counselling active</td>
+      </tr>
+      <tr>
+        <td><div class="url-name">CEE Kerala PGCET</div><div class="url-state">Kerala state MTech counselling</div></td>
+        <td>Kerala</td>
+        <td><span class="url-type-badge badge-govt" style="font-size:10px;padding:2px 7px;border-radius:4px">Portal</span></td>
+        <td><a href="https://cee.kerala.gov.in" target="_blank">cee.kerala.gov.in</a></td>
+        <td>Kerala PGCET — for state colleges</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note-box mt-16">
+    📌 This page was compiled in <strong>June 2026</strong>. Fees and seat counts are indicative — always verify at official institute portals before applying. NIRF rankings are from NIRF 2025 edition.
+  </div>
+</div>
+
+</div><!-- end .page -->
+
+<!-- SCROLL TOP -->
+<button id="top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">↑</button>
+
+<script>
+function switchTab(btn, panelId) {
+  const wrap = btn.closest('.tab-wrap') || btn.parentElement;
+  wrap.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const section = btn.closest('.section') || document.getElementById('branches');
+  section.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+}
+function setActive(el) {
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  el.classList.add('active');
+}
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.id;
+      document.querySelectorAll('.nav-link').forEach(l => {
+        if (l.getAttribute('href') === '#' + id) l.classList.add('active');
+        else l.classList.remove('active');
+      });
+    }
+  });
+}, { threshold: 0.2 });
+['colleges-tn','colleges-kl','branches','fees','gate-timeline','admission','resources','urls'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) observer.observe(el);
+});
+</script>
+</body>
+</html>
