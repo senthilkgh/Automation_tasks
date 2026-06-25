@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>India ITR Helper v2 - AY 2026-27 (FY 2025-26)</title>
+<!-- PDF.js CDN - can be replaced with local copy: https://mozilla.github.io/pdf.js/getting_started/ -->
+<!-- For fully offline use: download pdfjs-dist from https://github.com/mozilla/pdf.js/releases -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap');
+:root{
+  --navy:#0a2540;--navy2:#0d3260;--navy3:#1a4a8a;
+  --saffron:#ff9933;--saffron2:#e07b00;--saffron-light:#fff4e6;
+  --green:#138808;--green2:#0d6b06;--green-light:#e8f5e9;
+  --off:#f5f7fb;--border:#dde3ef;--text:#1a2540;--text2:#4a5568;--text3:#8a96a8;
+  --red:#c62828;--red-light:#ffeaea;--blue:#1565c0;--blue-light:#e3f2fd;
+  --shadow:0 2px 20px rgba(10,37,64,.10);--r:10px;--r2:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--off);color:var(--text);font-family:'Noto Sans',sans-serif;font-size:14px}
+#hdr{background:var(--navy);color:#fff}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-bottom:3px solid var(--saffron);flex-wrap:wrap;gap:10px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font-family:'Noto Serif',serif;font-size:19px;font-weight:700}
+.brand p{font-size:11px;color:rgba(255,255,255,.6);margin-top:2px}
+.hdr-badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge-ay{background:var(--saffron);color:var(--navy);font-weight:700;border-radius:20px;padding:4px 14px;font-size:12px}
+.badge-info{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:4px 12px;font-size:11px;color:rgba(255,255,255,.85)}
+.badge-new{background:#22c55e;color:#fff;border-radius:20px;padding:3px 10px;font-size:10px;font-weight:700}
+#steps-bar{background:var(--navy2);padding:0 28px;overflow-x:auto}
+.steps{display:flex;gap:0;min-width:max-content}
+.stp{display:flex;align-items:center;gap:7px;padding:11px 18px 11px 0;cursor:pointer;opacity:.45;transition:opacity .2s;font-size:12px;color:#fff;white-space:nowrap}
+.stp.active{opacity:1}.stp.done{opacity:.7}
+.stp-n{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.stp.active .stp-n{background:var(--saffron);border-color:var(--saffron);color:var(--navy)}
+.stp.done .stp-n{background:var(--green);border-color:var(--green);color:#fff}
+.stp-sep{color:rgba(255,255,255,.25);font-size:10px;padding-right:18px}
+#app{max-width:920px;margin:0 auto;padding:24px 18px 60px}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r2);padding:26px;margin-bottom:18px;box-shadow:var(--shadow)}
+.ch{display:flex;align-items:flex-start;gap:13px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid var(--off)}
+.ci{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.ci-s{background:var(--saffron-light)}.ci-b{background:var(--blue-light)}.ci-g{background:var(--green-light)}.ci-r{background:var(--red-light)}
+.ch-t h2{font-size:15px;font-weight:700;color:var(--navy);font-family:'Noto Serif',serif}
+.ch-t p{font-size:12px;color:var(--text3);margin-top:3px;line-height:1.5}
+.fg{display:grid;gap:14px}.fg2{grid-template-columns:1fr 1fr}.fg3{grid-template-columns:1fr 1fr 1fr}
+.fg label{font-size:11.5px;font-weight:600;color:var(--text2);display:block;margin-bottom:4px}
+.fg label .tip{font-weight:400;color:var(--text3);font-size:11px}
+input,select,textarea{border:1.5px solid var(--border);border-radius:8px;padding:8px 11px;font-size:13px;font-family:'Noto Sans',sans-serif;color:var(--text);background:#fff;width:100%;transition:border .15s}
+input:focus,select:focus{outline:none;border-color:var(--navy3);box-shadow:0 0 0 3px rgba(26,74,138,.1)}
+input.err{border-color:var(--red)!important;background:var(--red-light)}
+input.ok{border-color:var(--green)!important}
+.rw{position:relative}.rw::before{content:'Rs.';position:absolute;left:7px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:10px;pointer-events:none}.rw input{padding-left:28px}
+.sub{font-size:11.5px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.06em;margin:18px 0 10px;padding-bottom:5px;border-bottom:1px dashed var(--border)}
+.dr{display:grid;grid-template-columns:1fr auto 155px;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--off)}
+.dr:last-child{border-bottom:none}
+.dr-i h4{font-size:12.5px;font-weight:600}.dr-i p{font-size:11px;color:var(--text3);margin-top:2px;line-height:1.5}
+.lim{font-size:10.5px;font-weight:700;color:var(--blue);background:var(--blue-light);padding:2px 8px;border-radius:12px;white-space:nowrap;align-self:start;margin-top:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:8px;border:none;font-size:13.5px;font-weight:600;cursor:pointer;font-family:'Noto Sans',sans-serif;transition:all .15s}
+.btn-navy{background:var(--navy);color:#fff}.btn-navy:hover{background:var(--navy2)}
+.btn-saf{background:var(--saffron);color:var(--navy)}.btn-saf:hover{background:var(--saffron2);color:#fff}
+.btn-grn{background:var(--green);color:#fff}.btn-grn:hover{background:var(--green2)}
+.btn-out{background:#fff;border:1.5px solid var(--border);color:var(--text)}.btn-out:hover{border-color:var(--navy3);color:var(--navy)}
+.btn-red{background:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.nav-btns{display:flex;justify-content:space-between;margin-top:22px;flex-wrap:wrap;gap:10px}
+.regime-wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.rc{border-radius:var(--r2);padding:20px;border:2px solid transparent;position:relative}
+.rc-old{background:#e3f0fd;border-color:#90caf9}.rc-new{background:var(--saffron-light);border-color:#ffcc80}
+.rc-best{border-color:var(--green);box-shadow:0 0 0 3px rgba(19,136,8,.15)}
+.rc-rec{position:absolute;top:10px;right:10px;background:var(--green);color:#fff;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px}
+.rc h3{font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:10px;font-family:'Noto Serif',serif}
+.rc-tax{font-size:26px;font-weight:700;color:var(--navy);margin:8px 0 3px}.rc-sub{font-size:11px;color:var(--text3)}
+.sl-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.sl-row:last-child{border-bottom:none;font-weight:700;font-size:12.5px;padding-top:7px}
+.ib{border-radius:8px;padding:11px 14px;font-size:12px;line-height:1.6;margin-bottom:12px;display:flex;gap:9px}
+.ib-ico{font-size:15px;flex-shrink:0;margin-top:1px}
+.ib-blue{background:var(--blue-light);border-left:3px solid var(--blue)}
+.ib-grn{background:var(--green-light);border-left:3px solid var(--green)}
+.ib-org{background:var(--saffron-light);border-left:3px solid var(--saffron)}
+.ib-red{background:var(--red-light);border-left:3px solid var(--red)}
+.sum-box{background:var(--navy);color:#fff;border-radius:var(--r2);padding:22px;margin-bottom:14px}
+.sum-box h3{font-family:'Noto Serif',serif;font-size:15px;margin-bottom:14px;color:var(--saffron)}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:12.5px}
+.sr:last-child{border-bottom:none;font-size:14.5px;font-weight:700;padding-top:11px;color:var(--saffron)}
+.sl{color:rgba(255,255,255,.75)}.sv{font-weight:600}
+.sv-g{color:#86efac}.sv-r{color:#fca5a5}.sv-y{color:var(--saffron)}
+.ct{width:100%;border-collapse:collapse;font-size:12.5px}
+.ct th{background:var(--off);padding:9px 11px;text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);border-bottom:2px solid var(--border)}
+.ct td{padding:9px 11px;border-bottom:1px solid var(--off);vertical-align:top}
+.ct tr:last-child td{border-bottom:none;font-weight:700;background:rgba(10,37,64,.04)}
+.tr{text-align:right;font-variant-numeric:tabular-nums}
+.tg{color:var(--green);font-weight:600}.trd{color:var(--red);font-weight:600}
+.ts{background:var(--off)!important;font-weight:700;font-size:10.5px;text-transform:uppercase;color:var(--text3)}
+.tabs{display:flex;background:var(--off);border-radius:9px;padding:3px;margin-bottom:16px;gap:3px}
+.tab{flex:1;padding:8px;text-align:center;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text3);transition:all .15s}
+.tab.active{background:#fff;color:var(--navy);box-shadow:var(--shadow)}
+.rfbox{border-radius:12px;padding:18px;text-align:center;margin-top:14px}
+.rfbox-g{background:var(--green-light);border:2px solid var(--green)}
+.rfbox-r{background:var(--red-light);border:2px solid var(--red)}
+.hl-box{background:linear-gradient(135deg,var(--saffron-light),#fff);border:1px solid #ffcc80;border-radius:11px;padding:14px 18px;margin:14px 0}
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:18px}
+.kpi{border-radius:10px;padding:13px 14px;text-align:center}
+.kpi-lbl{font-size:10.5px;font-weight:700;margin-bottom:4px}.kpi-val{font-size:17px;font-weight:700;color:var(--navy)}
+.ck-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.ck-row input[type=checkbox]{width:15px;height:15px;accent-color:var(--navy);cursor:pointer}
+.ck-row label{font-size:13px;cursor:pointer}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.anim{animation:up .25s ease}
+.tag{display:inline-block;padding:2px 7px;border-radius:11px;font-size:10.5px;font-weight:600}
+.tag-c{background:#e8eaf6;color:#3f51b5}.tag-d{background:#fce4ec;color:#c62828}
+.tag-o{background:#f3e5f5;color:#6a1b9a}.tag-h{background:#e0f2f1;color:#00695c}
+.nl{display:inline-block;background:#22c55e;color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;vertical-align:middle;margin-left:4px}
+
+/* ── Form 16 Upload Zone ── */
+#f16-zone{border:2.5px dashed var(--border);border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--off);position:relative}
+#f16-zone:hover,#f16-zone.drag{border-color:var(--navy3);background:var(--blue-light)}
+#f16-zone.loaded{border-color:var(--green);background:var(--green-light)}
+#f16-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.f16-icon{font-size:36px;margin-bottom:8px}
+.f16-lbl{font-weight:700;font-size:14px;color:var(--navy)}
+.f16-sub{font-size:11.5px;color:var(--text3);margin-top:4px}
+#f16-progress{display:none;margin-top:10px}
+.progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;background:var(--green);border-radius:3px;transition:width .3s}
+#f16-result{display:none;margin-top:14px;border-radius:10px;padding:14px;background:var(--green-light);border:1px solid var(--green)}
+#f16-result h4{font-size:13px;font-weight:700;color:var(--green);margin-bottom:8px}
+.extracted-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}
+.ef-row{display:flex;justify-content:space-between;padding:4px 8px;background:#fff;border-radius:5px}
+.ef-k{color:var(--text3)}.ef-v{font-weight:600;color:var(--navy)}
+
+/* ── Session banner ── */
+#session-bar{background:linear-gradient(90deg,#0a2540,#1a4a8a);color:#fff;padding:8px 28px;font-size:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+#session-bar.hidden{display:none}
+.sess-btns{display:flex;gap:6px}
+
+/* ── Saved sessions panel ── */
+#sessions-panel{position:fixed;right:0;top:0;bottom:0;width:320px;background:#fff;box-shadow:-4px 0 24px rgba(0,0,0,.15);z-index:1000;transform:translateX(100%);transition:transform .3s;overflow-y:auto;padding:20px}
+#sessions-panel.open{transform:none}
+.sess-item{border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;cursor:pointer;transition:border .15s}
+.sess-item:hover{border-color:var(--navy3)}
+.sess-item h4{font-size:13px;font-weight:700}.sess-item p{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── Backend status pill ── */
+#be-status{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+#be-status.online{background:#d1fae5;color:#065f46}
+#be-status.offline{background:#fee2e2;color:#991b1b}
+.be-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+
+/* ── PAN status ── */
+.pan-status{font-size:11px;margin-top:4px;min-height:16px}
+.pan-ok{color:var(--green);font-weight:600}
+.pan-err{color:var(--red);font-weight:600}
+
+@media print{#steps-bar,.nav-btns,.no-print,#session-bar,#sessions-panel{display:none!important}.card{box-shadow:none;break-inside:avoid}body{background:#fff}}
+@media(max-width:620px){.fg2,.fg3{grid-template-columns:1fr}.regime-wrap{grid-template-columns:1fr}.kpi-strip{grid-template-columns:1fr 1fr}.hdr-top{padding:12px 14px}#app{padding:14px 10px 40px}.dr{grid-template-columns:1fr}.extracted-fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- Sessions slide-in panel -->
+<div id="sessions-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <h3 style="font-size:15px;color:var(--navy)">Saved Sessions</h3>
+    <button class="btn btn-out" onclick="toggleSessions()" style="padding:5px 12px;font-size:12px">✕ Close</button>
+  </div>
+  <div id="sessions-list"><p style="color:var(--text3);font-size:12px">Loading…</p></div>
+</div>
+
+<div id="hdr">
+  <div class="hdr-top">
+    <div class="brand">
+      <div style="font-size:30px">&#127988;</div>
+      <div><h1>Income Tax Return Helper v2</h1>
+        <p>Form 16 Auto-Fill · Old &amp; New Regime · Budget 2025 · Local Storage</p>
+      </div>
+    </div>
+    <div class="hdr-badges">
+      <span class="badge-ay">AY 2026-27</span>
+      <span class="badge-info">FY 2025-26</span>
+      <span class="badge-info">Budget 2025</span>
+      <span class="badge-new">v2</span>
+      <span id="be-status" class="offline"><span class="be-dot"></span><span id="be-txt">Offline mode</span></span>
+    </div>
+  </div>
+  <div id="session-bar" class="hidden">
+    <span id="sess-info">No session loaded</span>
+    <div class="sess-btns">
+      <button class="btn btn-out no-print" onclick="saveSession()" style="padding:4px 12px;font-size:11px;background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3)">💾 Save</button>
+      <button class="btn btn-out no-print" onclick="toggleSessions()" style="padding:4px 12px;font-size:11px;background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3)">📂 Sessions</button>
+    </div>
+  </div>
+  <div id="steps-bar">
+    <div class="steps">
+      <div class="stp active" onclick="goStep(1)" id="s1"><div class="stp-n">1</div><span>Personal</span></div>
+      <div class="stp-sep">›</div>
+      <div class="stp" onclick="goStep(2)" id="s2"><div class="stp-n">2</div><span>Form 16 / Salary</span></div>
+      <div class="stp-sep">›</div>
+      <div class="stp" onclick="goStep(3)" id="s3"><div class="stp-n">3</div><span>Other Income</span></div>
+      <div class="stp-sep">›</div>
+      <div class="stp" onclick="goStep(4)" id="s4"><div class="stp-n">4</div><span>Deductions</span></div>
+      <div class="stp-sep">›</div>
+      <div class="stp" onclick="goStep(5)" id="s5"><div class="stp-n">5</div><span>Tax Computation</span></div>
+      <div class="stp-sep">›</div>
+      <div class="stp" onclick="goStep(6)" id="s6"><div class="stp-n">6</div><span>Summary &amp; Export</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="app"><div id="sc"></div></div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  GLOBAL STATE
+// ════════════════════════════════════════════════════════════
+const D = {};
+let step = 1, comp = {}, backendOnline = false;
+const API = 'http://localhost:5050/api';
+
+// ── Helpers ─────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const v = id => $(id)?.value || '';
+const n = id => parseFloat($(id)?.value) || 0;
+const cb = id => $(id)?.checked || false;
+const fmt = x => 'Rs. ' + (Math.round(x) || 0).toLocaleString('en-IN');
+const fmtN = x => (Math.round(x) || 0).toLocaleString('en-IN');
+const today2 = () => new Date().toLocaleDateString('en-IN');
+
+// ── PAN validation (FIX: always uppercase before test) ────────
+function validatePAN(raw) {
+  const pan = (raw || '').toUpperCase().trim();
+  return /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan);
+}
+
+// ── Backend health check ─────────────────────────────────────
+async function checkBackend() {
+  try {
+    const r = await fetch(API + '/health', {signal: AbortSignal.timeout(1500)});
+    backendOnline = r.ok;
+  } catch { backendOnline = false; }
+  const el = $('be-status'), txt = $('be-txt');
+  if (backendOnline) {
+    el.className = 'online'; txt.textContent = 'Backend connected';
+    $('session-bar').classList.remove('hidden');
+  } else {
+    el.className = 'offline'; txt.textContent = 'Offline mode';
+    $('session-bar').classList.add('hidden');
+  }
+}
+
+// ── Steps nav ────────────────────────────────────────────────
+function goStep(ns) {
+  collectStep(); step = ns;
+  document.querySelectorAll('.stp').forEach((el, i) => {
+    const sn = [1,null,2,null,3,null,4,null,5,null,6][i];
+    if (!sn) return;
+    el.classList.toggle('active', sn === ns);
+    el.classList.toggle('done', sn < ns);
+  });
+  const r = [null, s1, s2, s3, s4, s5, s6][ns];
+  $('sc').innerHTML = ''; r && r();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+function next() { if (valStep()) goStep(step + 1); }
+function prev() { goStep(step - 1); }
+
+// ── Step validation ───────────────────────────────────────────
+function valStep() {
+  if (step === 1) {
+    const panEl = $('pan');
+    const raw = panEl ? panEl.value : '';
+    if (!validatePAN(raw)) {
+      panEl && panEl.classList.add('err');
+      showToast('Enter a valid PAN — format: ABCDE1234F', 'error');
+      panEl && panEl.focus();
+      return false;
+    }
+    // auto-uppercase on proceed
+    if (panEl) panEl.value = panEl.value.toUpperCase().trim();
+    if (!v('fname')) {
+      showToast('Full name is required', 'error');
+      $('fname') && $('fname').focus();
+      return false;
+    }
+  }
+  return true;
+}
+
+// ── Collect step into D ──────────────────────────────────────
+function collectStep() {
+  const ids = [
+    'fname','pan','dob','email','mobile','addr','agecat','resident',
+    'empName','empTAN','empPAN','tdsAmt','advTax','selfTax',
+    'gross','basic','hraRec','ltaRec','specAllow','othAllow','profTax','perqs',
+    'hraRent','hraMetro','hraExempt','ltaExempt','othExempt',
+    'savInt','fdInt','rdInt','rentalInc','munTax','hlInt24b','propType',
+    'stcg111a','stcgOth','ltcg112a','ltcgOth','divInc','famPension','othInc',
+    'lic','ppf','epf','elss','nsc','scss','sukanya','tuit','hlPrin',
+    'fd5yr','stamps','nps80c','nps1b','selfMed','parMed','parSenior',
+    'preventive','educLoan','don100','don50','disU','disDep'
+  ];
+  ids.forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    D[id] = el.type === 'checkbox' ? el.checked : el.value;
+  });
+}
+
+// ── Populate form fields from D ──────────────────────────────
+function populateFromD() {
+  Object.keys(D).forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = !!D[id];
+    else el.value = D[id] || '';
+  });
+}
+
+// ── Toast notifications ──────────────────────────────────────
+function showToast(msg, type = 'info') {
+  const colors = {info:'#1565c0',success:'#138808',error:'#c62828',warn:'#e07b00'};
+  const t = document.createElement('div');
+  t.style.cssText = `position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:${colors[type]||colors.info};color:#fff;padding:10px 20px;border-radius:8px;
+    font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.3);
+    max-width:90vw;text-align:center;`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// ── Session: save / load ─────────────────────────────────────
+async function saveSession() {
+  if (!backendOnline) { showToast('Backend not running — data not saved to DB', 'warn'); return; }
+  collectStep();
+  try {
+    const r = await fetch(API + '/sessions', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(D)
+    });
+    const j = await r.json();
+    if (j.ok) showToast(`Session saved (ID: ${j.session_id})`, 'success');
+    else showToast('Save failed', 'error');
+    updateSessionInfo();
+  } catch { showToast('Could not reach backend', 'error'); }
+}
+
+function updateSessionInfo() {
+  const name = D.fname || 'Unknown';
+  const pan  = D.pan  || '—';
+  $('sess-info').textContent = `${name} | PAN: ${pan} | AY 2026-27`;
+}
+
+async function toggleSessions() {
+  const panel = $('sessions-panel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open') && backendOnline) {
+    const r = await fetch(API + '/sessions');
+    const rows = await r.json();
+    const lst = $('sessions-list');
+    if (!rows.length) { lst.innerHTML = '<p style="color:var(--text3);font-size:12px">No saved sessions.</p>'; return; }
+    lst.innerHTML = rows.map(s =>
+      `<div class="sess-item" onclick="loadSession(${s.id})">
+        <h4>${s.full_name || 'Unknown'}</h4>
+        <p>PAN: ${s.pan} | AY: ${s.ay} | ${s.updated_at?.substring(0,16)||''}</p>
+        <p style="color:${s.status==='draft'?'#e07b00':'var(--green)'}">● ${s.status}</p>
+      </div>`
+    ).join('');
+  }
+}
+
+async function loadSession(id) {
+  if (!backendOnline) return;
+  const r = await fetch(`${API}/sessions/${id}`);
+  const j = await r.json();
+  if (j.data) {
+    Object.assign(D, j.data);
+    showToast(`Loaded: ${j.full_name || j.pan}`, 'success');
+    $('sessions-panel').classList.remove('open');
+    goStep(1);
+    updateSessionInfo();
+  }
+}
+
+// ── Backup / Restore ─────────────────────────────────────────
+function downloadBackup() {
+  if (!backendOnline) {
+    // Offline: export D as JSON
+    const blob = new Blob([JSON.stringify(D, null, 2)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `itr_offline_backup_${Date.now()}.json`; a.click();
+    return;
+  }
+  window.open(API + '/backup', '_blank');
+}
+
+async function restoreFromFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const text = await file.text();
+  try {
+    const j = JSON.parse(text);
+    if (backendOnline) {
+      const r = await fetch(API + '/restore', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body: text
+      });
+      const res = await r.json();
+      if (res.ok) showToast(`Restored ${res.restored} session(s)`, 'success');
+    } else {
+      // offline: just load first session into D
+      const data = j.sessions?.[0]?.data || j;
+      Object.assign(D, data);
+      showToast('Loaded from backup (offline)', 'success');
+      goStep(1);
+    }
+  } catch { showToast('Invalid backup file', 'error'); }
+}
+
+// ════════════════════════════════════════════════════════════
+//  FORM 16 PDF EXTRACTOR (client-side via backend or PDF.js)
+// ════════════════════════════════════════════════════════════
+async function handleForm16Upload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (!file.name.toLowerCase().endsWith('.pdf')) {
+    showToast('Please upload a PDF file', 'error'); return;
+  }
+
+  const zone = $('f16-zone');
+  const prog = $('f16-progress');
+  const res  = $('f16-result');
+  zone.classList.add('drag');
+  prog.style.display = 'block';
+  prog.innerHTML = '<div style="font-size:12px;color:var(--navy)">📄 Reading PDF…</div><div class="progress-bar"><div class="progress-fill" id="pbar" style="width:30%"></div></div>';
+  res.style.display = 'none';
+
+  let fields = null;
+
+  if (backendOnline) {
+    // Use Python backend for best extraction quality
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      $('pbar').style.width = '60%';
+      const r = await fetch(API + '/extract-form16', {method:'POST', body: fd});
+      const j = await r.json();
+      if (j.ok) { fields = j.fields; $('pbar').style.width = '100%'; }
+      else showToast(j.error || 'Extraction failed', 'error');
+    } catch { showToast('Backend error during extraction', 'error'); }
+  } else {
+    // Client-side fallback: read PDF as text via FileReader + basic parse
+    fields = await extractForm16ClientSide(file, prog);
+  }
+
+  zone.classList.remove('drag');
+
+  if (fields) {
+    applyForm16Fields(fields);
+    zone.classList.add('loaded');
+    showExtractedResult(fields, res);
+    showToast('Form 16 data applied! Review and adjust as needed.', 'success');
+  }
+  prog.style.display = 'none';
+}
+
+function applyForm16Fields(fields) {
+  // Map extracted fields to D and any visible form inputs
+  const map = {
+    fname:'fname', pan:'pan', empName:'empName', empTAN:'empTAN', empPAN:'empPAN',
+    tdsAmt:'tdsAmt', gross:'gross', basic:'basic', hraRec:'hraRec',
+    ltaRec:'ltaRec', specAllow:'specAllow', othAllow:'othAllow',
+    profTax:'profTax', perqs:'perqs', hraExempt:'hraExempt',
+    ltaExempt:'ltaExempt', epf:'epf', lic:'lic', ppf:'ppf',
+    nps80c:'nps80c', nps1b:'nps1b', selfMed:'selfMed'
+  };
+  Object.keys(map).forEach(fk => {
+    if (fields[fk] !== undefined && fields[fk] !== '' && fields[fk] !== 0) {
+      D[map[fk]] = fields[fk];
+      const el = $(map[fk]);
+      if (el) el.value = fields[fk];
+    }
+  });
+  updateSessionInfo();
+}
+
+function showExtractedResult(fields, el) {
+  const show = [
+    ['Employee Name', fields.fname],
+    ['PAN', fields.pan],
+    ['Employer', fields.empName],
+    ['Employer TAN', fields.empTAN],
+    ['TDS Deducted', fields.tdsAmt ? fmt(fields.tdsAmt) : '—'],
+    ['Gross Salary', fields.gross ? fmt(fields.gross) : '—'],
+    ['Basic', fields.basic ? fmt(fields.basic) : '—'],
+    ['HRA Received', fields.hraRec ? fmt(fields.hraRec) : '—'],
+    ['EPF (Employee)', fields.epf ? fmt(fields.epf) : '—'],
+    ['Pages read', fields._pages_read || '—'],
+  ].filter(([,v]) => v && v !== '—' && v !== 'Rs. 0');
+
+  el.innerHTML = `<h4>✅ Fields extracted from Form 16 (${fields._pages_read || '?'} pages)</h4>
+    <div class="extracted-fields">${show.map(([k,v]) =>
+      `<div class="ef-row"><span class="ef-k">${k}</span><span class="ef-v">${v}</span></div>`
+    ).join('')}</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:8px">
+      ⚠️ Auto-fill is best-effort. Always review extracted values before proceeding.
+      ${fields._error ? '<br><strong style="color:var(--red)">Error: ' + fields._error + '</strong>' : ''}
+    </div>`;
+  el.style.display = 'block';
+}
+
+// Client-side PDF text extractor (fallback, no backend needed)
+// Uses PDF.js if available, otherwise binary text scan
+async function extractForm16ClientSide(file, prog) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        // Try to load PDF.js if available
+        if (window.pdfjsLib) {
+          const pdf = await window.pdfjsLib.getDocument({data: e.target.result}).promise;
+          let text = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            text += content.items.map(s => s.str).join(' ') + '\n';
+          }
+          resolve(clientParse(text, pdf.numPages));
+        } else {
+          // Fallback: scan binary for readable text patterns
+          const arr = new Uint8Array(e.target.result);
+          let text = '';
+          for (let i = 0; i < arr.length; i++) {
+            if (arr[i] >= 32 && arr[i] < 127) text += String.fromCharCode(arr[i]);
+            else if (arr[i] === 10 || arr[i] === 13) text += '\n';
+          }
+          resolve(clientParse(text, 0));
+        }
+      } catch(err) {
+        resolve({_error: err.message, _pages_read: 0});
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+function clientParse(text, pages) {
+  const num = s => parseFloat((s||'').replace(/[,\s]/g,'')) || 0;
+  const find = (pat, txt) => { const m = txt.match(pat); return m ? m[1]?.trim() : ''; };
+  return {
+    fname:     find(/Name\s*of\s*(?:the\s*)?[Ee]mployee[:\s]+([^\n]+)/, text),
+    pan:       find(/PAN\s*of\s*(?:the\s*)?[Ee]mployee[:\s]+([A-Z]{5}\d{4}[A-Z])/, text),
+    empName:   find(/Name\s*of\s*(?:the\s*)?[Ee]mployer[:\s]+([^\n]+)/, text),
+    empTAN:    find(/TAN[:\s]+([A-Z]{4}\d{5}[A-Z])/, text),
+    empPAN:    find(/PAN\s*of\s*(?:the\s*)?[Ee]mployer[:\s]+([A-Z]{5}\d{4}[A-Z])/, text),
+    tdsAmt:    num(find(/Total\s*tax\s*deducted[:\s]+([\d,]+)/, text)),
+    gross:     num(find(/Gross\s*[Ss]alary[:\s]+([\d,]+)/, text)),
+    basic:     num(find(/Basic\s*(?:[Ss]alary|[Pp]ay)[:\s]+([\d,]+)/, text)),
+    hraRec:    num(find(/HRA[:\s]+([\d,]+)/, text)),
+    epf:       num(find(/(?:PF|Provident\s*Fund)\s*(?:[Cc]ontribution)?[:\s]+([\d,]+)/, text)),
+    _pages_read: pages,
+    _raw_lines: text.split('\n').slice(0, 60),
+  };
+}
+
+// ════════════════════════════════════════════════════════════
+//  STEP 1 — Personal Info
+// ════════════════════════════════════════════════════════════
+function s1() {
+  $('sc').innerHTML = `<div class="anim">
+  <div class="card">
+    <div class="ch"><div class="ci ci-s">👤</div><div class="ch-t">
+      <h2>Personal Information</h2>
+      <p>AY 2026-27 covers income earned Apr 2025–Mar 2026 (FY 2025-26). Due date: 31 July 2026.</p>
+    </div></div>
+    <div class="ib ib-blue"><div class="ib-ico">📅</div>
+      <div><strong>You are filing for AY 2026-27 (FY 2025-26).</strong>
+      Budget 2025: New regime basic exemption Rs.4 lakh, 87A rebate Rs.60,000 (income ≤ Rs.12 lakh = zero tax).</div>
+    </div>
+    <div class="fg fg2">
+      <div>
+        <label>Full Name (as on PAN) <span style="color:red">*</span></label>
+        <input id="fname" value="${D.fname||''}" placeholder="RAMESH KUMAR"
+          style="text-transform:uppercase"
+          oninput="this.value=this.value.toUpperCase()"/>
+      </div>
+      <div>
+        <label>PAN Number <span style="color:red">*</span></label>
+        <input id="pan" value="${(D.pan||'').toUpperCase()}" placeholder="ABCDE1234F"
+          maxlength="10" style="text-transform:uppercase;letter-spacing:2px"
+          oninput="this.value=this.value.toUpperCase();checkPAN(this)"/>
+        <div class="pan-status" id="pan-status">
+          ${D.pan ? (validatePAN(D.pan) ? '<span class="pan-ok">✓ Valid PAN</span>' : '<span class="pan-err">✗ Invalid format</span>') : ''}
+        </div>
+      </div>
+      <div><label>Date of Birth</label>
+        <input id="dob" value="${D.dob||''}" placeholder="DD/MM/YYYY"/></div>
+      <div><label>Mobile</label>
+        <input id="mobile" value="${D.mobile||''}" placeholder="9876543210"/></div>
+      <div><label>Email</label>
+        <input id="email" value="${D.email||''}" placeholder="name@email.com"/></div>
+      <div><label>Residential Status</label><select id="resident">
+        <option value="resident" ${(!D.resident||D.resident==='resident')?'selected':''}>Resident Indian</option>
+        <option value="nri" ${D.resident==='nri'?'selected':''}>NRI</option>
+        <option value="rnor" ${D.resident==='rnor'?'selected':''}>RNOR</option>
+      </select></div>
+      <div><label>Age Category <span class="tip">(affects old regime slabs and 80TTB)</span></label>
+        <select id="agecat">
+          <option value="below60" ${(!D.agecat||D.agecat==='below60')?'selected':''}>Below 60 years</option>
+          <option value="60to80" ${D.agecat==='60to80'?'selected':''}>Senior Citizen (60–79)</option>
+          <option value="above80" ${D.agecat==='above80'?'selected':''}>Super Senior (80+)</option>
+        </select>
+      </div>
+      <div><label>ITR Form</label><select id="itrform">
+        <option>ITR-1 (Sahaj) — Salary + 1 HP + Other Sources</option>
+        <option>ITR-2 — Capital Gains / Multiple HP</option>
+      </select></div>
+    </div>
+    <div style="margin-top:12px">
+      <label style="font-size:11.5px;font-weight:600;color:var(--text2);display:block;margin-bottom:4px">Address</label>
+      <input id="addr" value="${D.addr||''}" placeholder="House, Street, City, State - PIN"/>
+    </div>
+    <div class="nav-btns no-print">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-out" onclick="downloadBackup()">⬇ Backup Data</button>
+        <label class="btn btn-out" style="cursor:pointer">
+          ⬆ Restore Backup
+          <input type="file" accept=".json" style="display:none" onchange="restoreFromFile(this)"/>
+        </label>
+      </div>
+      <button class="btn btn-navy" onclick="next()">Next: Form 16 →</button>
+    </div>
+  </div></div>`;
+}
+
+function checkPAN(el) {
+  const st = $('pan-status');
+  if (!el.value) { st.innerHTML = ''; el.classList.remove('err','ok'); return; }
+  if (validatePAN(el.value)) {
+    el.classList.remove('err'); el.classList.add('ok');
+    st.innerHTML = '<span class="pan-ok">✓ Valid PAN</span>';
+  } else {
+    el.classList.remove('ok'); el.classList.add('err');
+    st.innerHTML = '<span class="pan-err">✗ Format: AAAAA9999A (5 letters, 4 digits, 1 letter)</span>';
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+//  STEP 2 — Form 16 / Salary
+// ════════════════════════════════════════════════════════════
+function s2() {
+  $('sc').innerHTML = `<div class="anim"><div class="card">
+    <div class="ch"><div class="ci ci-s">📄</div><div class="ch-t">
+      <h2>Form 16 — Upload &amp; Salary Details</h2>
+      <p>Upload your Form 16 PDF for auto-fill, or enter manually from Part A &amp; Part B.</p>
+    </div></div>
+
+    <!-- FORM 16 UPLOAD ZONE -->
+    <div class="sub">Auto-Fill from Form 16 PDF <span class="tag tag-h">Recommended</span></div>
+    <div id="f16-zone"
+      ondragover="event.preventDefault();this.classList.add('drag')"
+      ondragleave="this.classList.remove('drag')"
+      ondrop="event.preventDefault();this.classList.remove('drag');$('f16-input').files=event.dataTransfer.files;handleForm16Upload($('f16-input'))">
+      <input type="file" id="f16-input" accept=".pdf" onchange="handleForm16Upload(this)"/>
+      <div class="f16-icon">📋</div>
+      <div class="f16-lbl">Drop Form 16 PDF here or click to browse</div>
+      <div class="f16-sub">Supports Form 16 Part A and Part B · Max 20 MB · PDF only<br>
+        <strong>${backendOnline ? '✅ Python backend active — full extraction quality' : '⚠ Backend offline — client-side extraction (limited accuracy)'}</strong>
+      </div>
+    </div>
+    <div id="f16-progress"></div>
+    <div id="f16-result"></div>
+
+    <div class="sub" style="margin-top:20px">Part A — Employer &amp; TDS Details</div>
+    <div class="fg fg3">
+      <div><label>Employer Name</label><input id="empName" value="${D.empName||''}" placeholder="ABC Pvt Ltd"/></div>
+      <div><label>Employer TAN</label><input id="empTAN" value="${D.empTAN||''}" placeholder="MUMB12345A" maxlength="10" style="text-transform:uppercase"/></div>
+      <div><label>Employer PAN</label><input id="empPAN" value="${D.empPAN||''}" placeholder="AABCA1234Z" maxlength="10" style="text-transform:uppercase"/></div>
+      <div><label>Total TDS Deducted (Form 16 / 26AS)</label><div class="rw"><input type="number" id="tdsAmt" value="${D.tdsAmt||0}" oninput="liveS2()"/></div></div>
+      <div><label>Advance Tax Paid</label><div class="rw"><input type="number" id="advTax" value="${D.advTax||0}"/></div></div>
+      <div><label>Self Assessment Tax Paid</label><div class="rw"><input type="number" id="selfTax" value="${D.selfTax||0}"/></div></div>
+    </div>
+    <div class="sub">Part B — Salary Breakup</div>
+    <div class="ib ib-org"><div class="ib-ico">💡</div>
+      <div>New regime standard deduction: <strong>Rs.75,000</strong>. Old regime: Rs.50,000.</div>
+    </div>
+    <div class="fg fg2">
+      <div><label>Gross Salary (before deductions) *</label><div class="rw"><input type="number" id="gross" value="${D.gross||0}" oninput="liveS2()"/></div></div>
+      <div><label>Basic Salary</label><div class="rw"><input type="number" id="basic" value="${D.basic||0}" oninput="calcHRA()"/></div></div>
+      <div><label>HRA Received</label><div class="rw"><input type="number" id="hraRec" value="${D.hraRec||0}" oninput="calcHRA()"/></div></div>
+      <div><label>LTA Received</label><div class="rw"><input type="number" id="ltaRec" value="${D.ltaRec||0}"/></div></div>
+      <div><label>Special Allowance</label><div class="rw"><input type="number" id="specAllow" value="${D.specAllow||0}"/></div></div>
+      <div><label>Other Allowances</label><div class="rw"><input type="number" id="othAllow" value="${D.othAllow||0}"/></div></div>
+      <div><label>Professional Tax Paid</label><div class="rw"><input type="number" id="profTax" value="${D.profTax||0}"/></div></div>
+      <div><label>Perquisites / Bonus</label><div class="rw"><input type="number" id="perqs" value="${D.perqs||0}"/></div></div>
+    </div>
+    <div class="sub">HRA Exemption <span class="tag tag-h">Section 10(13A)</span></div>
+    <div class="fg fg3">
+      <div><label>Annual Rent Paid</label><div class="rw"><input type="number" id="hraRent" value="${D.hraRent||0}" oninput="calcHRA()"/></div></div>
+      <div><label>City Type</label><select id="hraMetro" onchange="calcHRA()">
+        <option value="1" ${(!D.hraMetro||D.hraMetro==='1')?'selected':''}>Metro (Delhi/Mumbai/Kolkata/Chennai) — 50%</option>
+        <option value="0" ${D.hraMetro==='0'?'selected':''}>Non-Metro — 40%</option>
+      </select></div>
+      <div><label>HRA Exemption (auto-calculated)</label>
+        <div class="rw"><input type="number" id="hraExempt" value="${D.hraExempt||0}" style="background:#f8f9fa"/></div>
+        <div id="hra-br" style="font-size:10.5px;color:var(--green);margin-top:3px"></div>
+      </div>
+      <div><label>LTA Exemption</label><div class="rw"><input type="number" id="ltaExempt" value="${D.ltaExempt||0}"/></div></div>
+      <div><label>Other Exemptions u/s 10</label><div class="rw"><input type="number" id="othExempt" value="${D.othExempt||0}"/></div></div>
+    </div>
+    <div id="s2-prev"></div>
+    <div class="nav-btns">
+      <button class="btn btn-out" onclick="prev()">← Previous</button>
+      <button class="btn btn-navy" onclick="next()">Next: Other Income →</button>
+    </div>
+  </div></div>`;
+  calcHRA(); liveS2();
+}
+
+function calcHRA() {
+  const basic=n('basic'),hraRec=n('hraRec'),rent=n('hraRent');
+  const metro = $('hraMetro')?.value === '1';
+  const a=hraRec, b=basic*(metro?.5:.4), c=Math.max(0,rent-.1*basic);
+  const ex = hraRec>0&&rent>0 ? Math.min(a,b,c) : 0;
+  const el = $('hraExempt');
+  if (el) { el.value = Math.round(ex); D.hraExempt = ex; }
+  const br = $('hra-br');
+  if (br&&hraRec>0) br.innerHTML = `Min of: HRA ${fmt(a)} | ${metro?50:40}% Basic ${fmt(b)} | Rent-10%Basic ${fmt(c)} = <strong>${fmt(ex)}</strong>`;
+  liveS2();
+}
+function liveS2() {
+  const gross=n('gross'),hE=n('hraExempt')||0,lE=n('ltaExempt')||0,oE=n('othExempt')||0;
+  const totEx=hE+lE+oE, netSal=Math.max(0,gross-totEx);
+  const el=$('s2-prev');
+  if(el) el.innerHTML=`<div class="hl-box"><div style="font-size:11px;font-weight:700;color:var(--navy);margin-bottom:8px">SALARY PREVIEW</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><div style="font-size:10.5px;color:var(--text3)">Gross Salary</div><div style="font-weight:700">${fmt(gross)}</div></div><div><div style="font-size:10.5px;color:var(--text3)">Exemptions u/s 10</div><div style="font-weight:700;color:var(--green)">- ${fmt(totEx)}</div></div><div><div style="font-size:10.5px;color:var(--text3)">Net (before Std Ded)</div><div style="font-weight:700">${fmt(netSal)}</div></div></div></div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  STEP 3 — Other Income
+// ════════════════════════════════════════════════════════════
+function s3() {
+  $('sc').innerHTML = `<div class="anim"><div class="card">
+    <div class="ch"><div class="ci ci-b">💰</div><div class="ch-t">
+      <h2>Other Sources of Income</h2><p>Enter 0 if not applicable.</p>
+    </div></div>
+    <div class="sub">Interest Income <span class="tag tag-o">Schedule OS</span></div>
+    <div class="fg fg3">
+      <div><label>Savings Account Interest <span class="tip">(80TTA: up to Rs.10,000 deductible)</span></label><div class="rw"><input type="number" id="savInt" value="${D.savInt||0}"/></div></div>
+      <div><label>Fixed Deposit Interest</label><div class="rw"><input type="number" id="fdInt" value="${D.fdInt||0}"/></div></div>
+      <div><label>RD / Other Bank Interest</label><div class="rw"><input type="number" id="rdInt" value="${D.rdInt||0}"/></div></div>
+    </div>
+    <div class="sub">House Property <span class="tag tag-h">Schedule HP</span></div>
+    <div class="ib ib-org"><div class="ib-ico">🏠</div>
+      <div><strong>New regime: 24(b) deduction NOT allowed.</strong> Self-Occupied: Interest u/s 24(b) up to Rs.2,00,000 (old regime only). Rented: Rent − Municipal Tax − 30% Std Ded − Loan Interest.</div>
+    </div>
+    <div class="fg fg2">
+      <div><label>Property Type</label><select id="propType" onchange="prevHP()">
+        <option value="self" ${(!D.propType||D.propType==='self')?'selected':''}>Self-Occupied</option>
+        <option value="rented" ${D.propType==='rented'?'selected':''}>Rented Out</option>
+      </select></div>
+      <div><label>Home Loan Interest Paid u/s 24(b)</label><div class="rw"><input type="number" id="hlInt24b" value="${D.hlInt24b||0}" oninput="prevHP()"/></div></div>
+      <div><label>Annual Rent Received (if rented)</label><div class="rw"><input type="number" id="rentalInc" value="${D.rentalInc||0}" oninput="prevHP()"/></div></div>
+      <div><label>Municipal Tax Paid</label><div class="rw"><input type="number" id="munTax" value="${D.munTax||0}" oninput="prevHP()"/></div></div>
+    </div>
+    <div id="hp-prev"></div>
+    <div class="sub">Capital Gains <span class="tag tag-o">Budget 2024 rates apply</span></div>
+    <div class="ib ib-blue"><div class="ib-ico">📈</div><div>
+      <strong>STCG 111A</strong> (equity/MF &lt;12m, STT paid): <strong>20%</strong> |
+      <strong>LTCG 112A</strong> (equity/MF &gt;12m): <strong>12.5%</strong> above Rs.1,25,000 |
+      <strong>LTCG Other</strong>: <strong>12.5%</strong> without indexation |
+      <strong>87A rebate does NOT apply on capital gains.</strong>
+    </div></div>
+    <div class="fg fg2">
+      <div><label>STCG u/s 111A — Equity / MF (20%)</label><div class="rw"><input type="number" id="stcg111a" value="${D.stcg111a||0}"/></div></div>
+      <div><label>STCG Other — Debt / Property (slab rate)</label><div class="rw"><input type="number" id="stcgOth" value="${D.stcgOth||0}"/></div></div>
+      <div><label>LTCG u/s 112A — Equity / MF (12.5%)</label><div class="rw"><input type="number" id="ltcg112a" value="${D.ltcg112a||0}"/></div></div>
+      <div><label>LTCG Other — Debt / Gold / Property (12.5%)</label><div class="rw"><input type="number" id="ltcgOth" value="${D.ltcgOth||0}"/></div></div>
+    </div>
+    <div class="sub">Other Income</div>
+    <div class="fg fg3">
+      <div><label>Dividend Income</label><div class="rw"><input type="number" id="divInc" value="${D.divInc||0}"/></div></div>
+      <div><label>Family Pension <span class="tip">(1/3 or Rs.25,000 exempt)</span></label><div class="rw"><input type="number" id="famPension" value="${D.famPension||0}"/></div></div>
+      <div><label>Other Income (freelance etc.)</label><div class="rw"><input type="number" id="othInc" value="${D.othInc||0}"/></div></div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-out" onclick="prev()">← Previous</button>
+      <button class="btn btn-navy" onclick="next()">Next: Deductions →</button>
+    </div>
+  </div></div>`;
+  prevHP();
+}
+
+function prevHP() {
+  const pt = v('propType') || 'self';
+  const rent=n('rentalInc'),mt=n('munTax'),hli=Math.min(n('hlInt24b'),200000);
+  let hpI=0, note='';
+  if(pt==='rented'){const nav=rent-mt;const sd=nav*.3;hpI=nav-sd-hli;note='NAV '+fmt(nav)+' | 30% Std Ded −'+fmt(sd)+' | Loan Int −'+fmt(hli)+' = HP Income: <strong>'+fmt(hpI)+'</strong>';}
+  else{hpI=-hli;note='Self-Occupied HP Loss (max Rs.2L, old regime only): <strong style="color:var(--red)">−'+fmt(Math.abs(hpI))+'</strong>. NOT allowed in new regime.';}
+  const el=$('hp-prev');
+  if(el&&note) el.innerHTML='<div class="ib ib-grn" style="margin-top:8px"><div class="ib-ico">🏠</div><div>'+note+'</div></div>';
+}
+
+// ════════════════════════════════════════════════════════════
+//  STEP 4 — Deductions
+// ════════════════════════════════════════════════════════════
+function s4() {
+  const items80c=[
+    {id:'lic',n:'LIC Premium',d:'Life insurance premium for self, spouse, children.'},
+    {id:'ppf',n:'PPF — Public Provident Fund',d:'15-year lock-in. EEE (exempt-exempt-exempt).'},
+    {id:'epf',n:'Employee PF Contribution',d:'Your share of PF deducted from salary (from Form 16).'},
+    {id:'elss',n:'ELSS Mutual Funds',d:'3-year lock-in equity fund.'},
+    {id:'nsc',n:'NSC — National Savings Certificate',d:'Post office 5-year instrument.'},
+    {id:'scss',n:'SCSS — Senior Citizens Savings',d:'For 60+ years, 5-year term.'},
+    {id:'sukanya',n:'Sukanya Samriddhi Yojana',d:'For girl child below 10 years. EEE.'},
+    {id:'tuit',n:'Tuition Fees (up to 2 children)',d:'Full-time education in India only.'},
+    {id:'hlPrin',n:'Home Loan Principal Repayment',d:'Principal EMI portion. Not to sell within 5 years.'},
+    {id:'fd5yr',n:'5-Year Tax Saving FD',d:'Scheduled bank FD with 5-year lock-in.'},
+    {id:'stamps',n:'Stamp Duty / Registration Charges',d:'On house purchase, only in year of payment.'},
+    {id:'nps80c',n:'NPS Tier 1 — Employee Contribution (within 80C)',d:'Within the Rs.1.5L 80C cap.'},
+  ];
+  $('sc').innerHTML=`<div class="anim"><div class="card">
+    <div class="ch"><div class="ci ci-g">🔖</div><div class="ch-t">
+      <h2>Deductions — Chapter VI-A (Old Regime Only)</h2>
+      <p>These apply ONLY under the Old Tax Regime. New regime does not allow these deductions.</p>
+    </div></div>
+    <div class="ib ib-red"><div class="ib-ico">⚠</div>
+      <div>Enter actual amounts paid/invested. System auto-caps at legal limits. Keep all receipts.</div>
+    </div>
+    <div class="sub">Section 80C — Investments &amp; Payments <span class="tag tag-c">Max Rs.1,50,000</span>
+      <span id="c80-used" style="float:right;font-size:12px;font-weight:600;color:var(--navy)"></span>
+    </div>
+    ${items80c.map(it=>`<div class="dr"><div class="dr-i"><h4>${it.n}</h4><p>${it.d}</p></div><span class="lim">Part of Rs.1.5L</span><div class="rw"><input type="number" id="${it.id}" value="${D[it.id]||0}" oninput="calcDed()"/></div></div>`).join('')}
+    <div class="sub">Section 80CCD(1B) — Additional NPS <span class="tag tag-c">Max Rs.50,000</span></div>
+    <div class="dr">
+      <div class="dr-i"><h4>NPS Tier 1 — Additional Self-Contribution</h4><p>Extra deduction up to Rs.50,000 over the Rs.1.5L 80C limit.</p></div>
+      <span class="lim">Up to Rs.50,000</span>
+      <div class="rw"><input type="number" id="nps1b" value="${D.nps1b||0}" oninput="calcDed()"/></div>
+    </div>
+    <div class="sub">Section 80D — Health Insurance <span class="tag tag-d">Medical</span></div>
+    <div class="dr">
+      <div class="dr-i"><h4>Self / Spouse / Children — Medical Insurance</h4><p>Rs.25,000 (Rs.50,000 if you are senior citizen). Includes preventive health checkup up to Rs.5,000.</p></div>
+      <span class="lim">Rs.25,000 / Rs.50,000</span>
+      <div class="rw"><input type="number" id="selfMed" value="${D.selfMed||0}" oninput="calcDed()"/></div>
+    </div>
+    <div class="dr">
+      <div class="dr-i"><h4>Parents — Medical Insurance Premium</h4><p>Rs.25,000 for parents (Rs.50,000 if senior citizens).</p>
+        <div style="display:flex;align-items:center;gap:7px;margin-top:6px">
+          <input type="checkbox" id="parSenior" ${D.parSenior?'checked':''} style="width:15px;height:15px;accent-color:var(--navy)"/>
+          <label for="parSenior" style="font-size:12px;cursor:pointer">Parents are Senior Citizens (60+)</label>
+        </div>
+      </div>
+      <span class="lim">Rs.25,000 / Rs.50,000</span>
+      <div class="rw"><input type="number" id="parMed" value="${D.parMed||0}" oninput="calcDed()"/></div>
+    </div>
+    <div class="dr">
+      <div class="dr-i"><h4>Preventive Health Checkup (within 80D)</h4><p>Up to Rs.5,000 within the 80D total limit.</p></div>
+      <span class="lim">Up to Rs.5,000</span>
+      <div class="rw"><input type="number" id="preventive" value="${D.preventive||0}" oninput="calcDed()"/></div>
+    </div>
+    <div class="sub">Section 80E — Education Loan <span class="tag tag-o">No Upper Limit</span></div>
+    <div class="dr">
+      <div class="dr-i"><h4>Interest on Education Loan</h4><p>No upper limit. Deductible for 8 years from start of repayment.</p></div>
+      <span class="lim">No limit</span>
+      <div class="rw"><input type="number" id="educLoan" value="${D.educLoan||0}" oninput="calcDed()"/></div>
+    </div>
+    <div class="sub">Section 80G — Donations</div>
+    <div class="dr">
+      <div class="dr-i"><h4>Donations — 100% Deductible</h4><p>PM Relief Fund, PM CARES, National Defence Fund etc.</p></div>
+      <span class="lim">100% of donation</span>
+      <div class="rw"><input type="number" id="don100" value="${D.don100||0}" oninput="calcDed()"/></div>
+    </div>
+    <div class="dr">
+      <div class="dr-i"><h4>Donations — 50% Deductible</h4><p>Approved charitable organisations under 80G.</p></div>
+      <span class="lim">50% of donation</span>
+      <div class="rw"><input type="number" id="don50" value="${D.don50||0}" oninput="calcDed()"/></div>
+    </div>
+    <div class="sub">Section 80TTA / 80TTB — Savings Interest</div>
+    <div class="dr">
+      <div class="dr-i"><h4>Savings Bank Interest Deduction</h4>
+        <p>80TTA (below 60): Up to Rs.10,000. 80TTB (Senior Citizens): Up to Rs.50,000 on all bank interest.</p>
+      </div>
+      <span class="lim">Auto-applied</span>
+      <div style="color:var(--green);font-weight:600;font-size:12px;padding-top:8px" id="tta-auto">Auto from Step 3</div>
+    </div>
+    <div class="sub">Section 80U / 80DD — Disability</div>
+    <div class="dr">
+      <div class="dr-i"><h4>80U — Self Disability</h4><p>Fixed: Rs.75,000 (disability) or Rs.1,25,000 (severe).</p></div>
+      <span class="lim">Fixed</span>
+      <div><select id="disU" onchange="calcDed()">
+        <option value="0" ${(!D.disU||D.disU==='0')?'selected':''}>Not Applicable</option>
+        <option value="75000" ${D.disU==='75000'?'selected':''}>Disability (Rs.75,000)</option>
+        <option value="125000" ${D.disU==='125000'?'selected':''}>Severe Disability (Rs.1,25,000)</option>
+      </select></div>
+    </div>
+    <div class="dr">
+      <div class="dr-i"><h4>80DD — Dependent with Disability</h4><p>Fixed: Rs.75,000 or Rs.1,25,000 (severe) for maintenance of disabled dependent.</p></div>
+      <span class="lim">Fixed</span>
+      <div><select id="disDep" onchange="calcDed()">
+        <option value="0" ${(!D.disDep||D.disDep==='0')?'selected':''}>Not Applicable</option>
+        <option value="75000" ${D.disDep==='75000'?'selected':''}>Disability (Rs.75,000)</option>
+        <option value="125000" ${D.disDep==='125000'?'selected':''}>Severe Disability (Rs.1,25,000)</option>
+      </select></div>
+    </div>
+    <div id="ded-total"></div>
+    <div class="nav-btns">
+      <button class="btn btn-out" onclick="prev()">← Previous</button>
+      <button class="btn btn-navy" onclick="next()">Next: Tax Computation →</button>
+    </div>
+  </div></div>`;
+  calcDed();
+}
+
+function calcDed() {
+  const ids80c=['lic','ppf','epf','elss','nsc','scss','sukanya','tuit','hlPrin','fd5yr','stamps','nps80c'];
+  const g80c = ids80c.reduce((s,id) => s+(n(id)||0), 0);
+  const sec80c = Math.min(g80c, 150000);
+  const nps1b = Math.min(n('nps1b')||0, 50000);
+  const age = D.agecat || 'below60';
+  const sMax = age!=='below60' ? 50000 : 25000;
+  const pMax = cb('parSenior') ? 50000 : 25000;
+  const sM=Math.min(n('selfMed')||0,sMax), pM=Math.min(n('parMed')||0,pMax), prv=Math.min(n('preventive')||0,5000);
+  const sec80d = sM+pM+prv;
+  const sec80e = n('educLoan')||0;
+  const sec80g = n('don100')+(n('don50')*.5);
+  const savI=n('savInt')||0, fdI=n('fdInt')||0;
+  const tta = age==='below60' ? Math.min(savI,10000) : 0;
+  const ttb = age!=='below60' ? Math.min(savI+fdI,50000) : 0;
+  const sec80tta = Math.max(tta,ttb);
+  const sec80u = parseFloat($('disU')?.value)||0;
+  const sec80dd = parseFloat($('disDep')?.value)||0;
+  const total = sec80c+nps1b+sec80d+sec80e+sec80g+sec80tta+sec80u+sec80dd;
+  const el=$('ded-total');
+  if(el) el.innerHTML=`<div class="sum-box"><h3>Deduction Summary (Old Regime Only)</h3>
+    <div class="sr"><span class="sl">80C (${fmt(g80c)} capped at Rs.1.5L)</span><span class="sv sv-g">${fmt(sec80c)}</span></div>
+    <div class="sr"><span class="sl">80CCD(1B) NPS Additional</span><span class="sv sv-g">${fmt(nps1b)}</span></div>
+    <div class="sr"><span class="sl">80D Health Insurance</span><span class="sv sv-g">${fmt(sec80d)}</span></div>
+    <div class="sr"><span class="sl">80E Education Loan</span><span class="sv sv-g">${fmt(sec80e)}</span></div>
+    <div class="sr"><span class="sl">80G Donations</span><span class="sv sv-g">${fmt(sec80g)}</span></div>
+    <div class="sr"><span class="sl">80TTA/TTB — ${age==='below60'?'Savings Interest max Rs.10,000':'Senior: all bank interest max Rs.50,000'}</span><span class="sv sv-g">${fmt(sec80tta)}</span></div>
+    <div class="sr"><span class="sl">80U / 80DD Disability</span><span class="sv sv-g">${fmt(sec80u+sec80dd)}</span></div>
+    <div class="sr"><span class="sl" style="font-size:14px;font-weight:700">Total Deductions</span><span class="sv sv-y" style="font-size:18px">${fmt(total)}</span></div>
+  </div>`;
+  const cu=$('c80-used'); if(cu) cu.innerHTML='Used: '+fmt(g80c)+' / Rs.1,50,000';
+  D._80c=sec80c;D._nps1b=nps1b;D._80d=sec80d;D._80e=sec80e;
+  D._80g=sec80g;D._80tta=sec80tta;D._80dis=sec80u+sec80dd;D._totalDed=total;
+  return {sec80c,nps1b,sec80d,sec80e,sec80g,sec80tta,sec80u,sec80dd,total};
+}
+
+// ════════════════════════════════════════════════════════════
+//  TAX ENGINE — Budget 2025 / AY 2026-27
+// ════════════════════════════════════════════════════════════
+function computeTax() {
+  collectStep();
+  const ded = calcDed();
+  const age = D.agecat || 'below60';
+  const gross = n('gross');
+  const hE=n('hraExempt')||0, lE=n('ltaExempt')||0, oE=n('othExempt')||0;
+  const totEx = hE+lE+oE;
+  const profT = Math.min(n('profTax')||0, 2500);
+  const netSal = Math.max(0, gross-totEx);
+  const pt = D.propType||'self';
+  const hlI = Math.min(n('hlInt24b')||0, 200000);
+  const rent=n('rentalInc')||0, mt=n('munTax')||0;
+  let hpI = 0;
+  if(pt==='rented'){const nav=rent-mt; hpI=nav-nav*.3-hlI;} else {hpI=-hlI;}
+  const savI=n('savInt')||0,fdI=n('fdInt')||0,rdI=n('rdInt')||0;
+  const divI=n('divInc')||0, fp=n('famPension')||0, fpEx=Math.min(fp/3,25000), othI=n('othInc')||0;
+  const stcg111a=n('stcg111a')||0,stcgO=n('stcgOth')||0,ltcg112a=n('ltcg112a')||0,ltcgO=n('ltcgOth')||0;
+  const otherOS = savI+fdI+rdI+divI+(fp-fpEx)+othI;
+
+  // OLD REGIME
+  const stdOld=50000;
+  const oldSal = Math.max(0, netSal-profT-stdOld);
+  const oldGross = oldSal+Math.max(0,hpI)+otherOS+stcgO;
+  const oldTax = Math.max(0, oldGross-ded.total);
+  function oldSlab(inc,ag){
+    if(ag==='above80'){if(inc>1000000)return 100000*0+(500000*.20)+(inc-1000000)*.30;if(inc>500000)return(inc-500000)*.20;return 0;}
+    if(ag==='60to80'){if(inc>1000000)return(200000*.05)+(500000*.20)+(inc-1000000)*.30;if(inc>500000)return(200000*.05)+(inc-500000)*.20;if(inc>300000)return(inc-300000)*.05;return 0;}
+    if(inc>1000000)return 12500+100000+(inc-1000000)*.30;if(inc>500000)return 12500+(inc-500000)*.20;if(inc>250000)return(inc-250000)*.05;return 0;
+  }
+  const oldBase = oldSlab(oldTax, age);
+  const old87A = oldTax<=500000 ? Math.min(oldBase,12500) : 0;
+  const oldAfter = Math.max(0, oldBase-old87A);
+  const oldSTCG=stcg111a*.20, oldLTCG=Math.max(0,ltcg112a-125000)*.125, oldLTCGo=ltcgO*.125;
+  const oldTBC = oldAfter+oldSTCG+oldLTCG+oldLTCGo;
+  const oldSurPct = oldTBC>50000000?.37:oldTBC>20000000?.25:oldTBC>10000000?.15:oldTBC>5000000?.10:0;
+  const oldSur=oldTBC*oldSurPct, oldCess=(oldTBC+oldSur)*.04, oldTotal=oldTBC+oldSur+oldCess;
+
+  // NEW REGIME — Budget 2025
+  const stdNew=75000;
+  const newSal = Math.max(0, netSal-profT-stdNew);
+  const newGross = newSal+otherOS+stcgO;
+  const newTax = Math.max(0, newGross);
+  function newSlab(inc){
+    if(inc<=400000)return 0;
+    if(inc<=800000)return(inc-400000)*.05;
+    if(inc<=1200000)return 20000+(inc-800000)*.10;
+    if(inc<=1600000)return 60000+(inc-1200000)*.15;
+    if(inc<=2000000)return 120000+(inc-1600000)*.20;
+    if(inc<=2400000)return 200000+(inc-2000000)*.25;
+    return 300000+(inc-2400000)*.30;
+  }
+  const newBase = newSlab(newTax);
+  const new87A = newTax<=1200000 ? Math.min(newBase,60000) : 0;
+  const newAfterPre = Math.max(0, newBase-new87A);
+  const margRel = newTax>1200000 && newAfterPre>(newTax-1200000) ? newAfterPre-(newTax-1200000) : 0;
+  const newAfter = Math.max(0, newAfterPre-margRel);
+  const newSTCG=stcg111a*.20, newLTCG=Math.max(0,ltcg112a-125000)*.125, newLTCGo=ltcgO*.125;
+  const newTBC = newAfter+newSTCG+newLTCG+newLTCGo;
+  const newSurPct = newTBC>50000000?.25:newTBC>20000000?.25:newTBC>10000000?.15:newTBC>5000000?.10:0;
+  const newSur=newTBC*newSurPct, newCess=(newTBC+newSur)*.04, newTotal=newTBC+newSur+newCess;
+
+  const tdsD=n('tdsAmt')||0, advT=n('advTax')||0, selfT=n('selfTax')||0;
+  const totPaid=tdsD+advT+selfT;
+  return{age,gross,netSal,totEx,profT,hpI,otherOS,stcg111a,stcgO,ltcg112a,ltcgO,
+    stdOld,stdNew,oldSal,newSal,oldGross,newGross,oldTax,newTax,
+    oldBase,newBase,old87A,new87A,margRel,oldAfter,newAfter,
+    oldSTCG,newSTCG,oldLTCG,newLTCG,oldLTCGo,newLTCGo,
+    oldSur,newSur,oldCess,newCess,oldTotal,newTotal,
+    totPaid,oldBal:totPaid-oldTotal,newBal:totPaid-newTotal,
+    sec80c:ded.sec80c,nps1b:ded.nps1b,sec80d:ded.sec80d,sec80e:ded.sec80e,
+    sec80g:ded.sec80g,sec80tta:ded.sec80tta,totalDed:ded.total};
+}
+
+// ════════════════════════════════════════════════════════════
+//  STEP 5 — Tax Computation
+// ════════════════════════════════════════════════════════════
+function s5() {
+  collectStep(); const c=computeTax(); comp=c;
+  const rec = c.oldTotal<=c.newTotal ? 'old' : 'new';
+  function slabRows(inc,regime,age){
+    let rows='';
+    if(regime==='old'){
+      const bands=age==='above80'?[[500000,0,'Nil'],[1000000,.20,'20%'],[1/0,.30,'30%']]:
+                  age==='60to80'?[[300000,0,'Nil'],[500000,.05,'5%'],[1000000,.20,'20%'],[1/0,.30,'30%']]:
+                  [[250000,0,'Nil'],[500000,.05,'5%'],[1000000,.20,'20%'],[1/0,.30,'30%']];
+      let prev=0;bands.forEach(([upto,rate,lbl])=>{if(inc>prev){const band=Math.min(inc,upto)-prev;const t=band*rate;rows+='<div class="sl-row"><span>'+fmtN(prev+1)+' – '+(upto===1/0?'above':fmtN(upto))+'</span><span>'+lbl+'</span><span>'+fmt(t)+'</span></div>';prev=upto;}});
+    } else {
+      const bands=[[400000,0,'Nil'],[800000,.05,'5%'],[1200000,.10,'10%'],[1600000,.15,'15%'],[2000000,.20,'20%'],[2400000,.25,'25%'],[1/0,.30,'30%']];
+      let prev=0;bands.forEach(([upto,rate,lbl])=>{if(inc>prev){const band=Math.min(inc,upto)-prev;const t=band*rate;rows+='<div class="sl-row"><span>'+fmtN(prev+1)+' – '+(upto===1/0?'above':fmtN(upto))+'</span><span>'+lbl+'</span><span>'+fmt(t)+'</span></div>';prev=upto;}});
+    }
+    return rows;
+  }
+  $('sc').innerHTML=`<div class="anim">
+  <div class="card">
+    <div class="ch"><div class="ci ci-s">⚖</div><div class="ch-t">
+      <h2>Tax Computation — AY 2026-27 (FY 2025-26)</h2>
+      <p>Budget 2025: New regime Rs.12 lakh effective tax-free (87A rebate Rs.60,000). Due: 31 July 2026.</p>
+    </div></div>
+    <div class="regime-wrap">
+      <div class="rc rc-old ${rec==='old'?'rc-best':''}">
+        ${rec==='old'?'<div class="rc-rec">RECOMMENDED</div>':''}
+        <h3>Old Tax Regime</h3>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:10px">All deductions | Std Ded Rs.50,000 | 87A up to Rs.5L</div>
+        <div class="sl-row" style="font-size:11px"><span>Taxable Income</span><span></span><span style="font-weight:700">${fmt(c.oldTax)}</span></div>
+        ${slabRows(c.oldTax,'old',c.age)}
+        ${c.old87A>0?'<div class="sl-row" style="color:var(--green)"><span>87A Rebate</span><span></span><span>− '+fmt(c.old87A)+'</span></div>':''}
+        ${c.oldSTCG>0?'<div class="sl-row"><span>STCG @20%</span><span></span><span>'+fmt(c.oldSTCG)+'</span></div>':''}
+        ${c.oldLTCG>0?'<div class="sl-row"><span>LTCG @12.5%</span><span></span><span>'+fmt(c.oldLTCG)+'</span></div>':''}
+        ${c.oldSur>0?'<div class="sl-row"><span>Surcharge</span><span></span><span>'+fmt(c.oldSur)+'</span></div>':''}
+        <div class="sl-row"><span>H&amp;E Cess @4%</span><span></span><span>${fmt(c.oldCess)}</span></div>
+        <div class="rc-tax">${fmt(c.oldTotal)}</div><div class="rc-sub">Total Tax Liability</div>
+      </div>
+      <div class="rc rc-new ${rec==='new'?'rc-best':''}">
+        ${rec==='new'?'<div class="rc-rec">RECOMMENDED</div>':''}
+        <h3>New Regime (Default) <span class="nl">Budget 2025</span></h3>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Std Ded Rs.75,000 | 87A up to Rs.12L = Zero Tax</div>
+        <div class="sl-row" style="font-size:11px"><span>Taxable Income</span><span></span><span style="font-weight:700">${fmt(c.newTax)}</span></div>
+        ${slabRows(c.newTax,'new',c.age)}
+        ${c.new87A>0?'<div class="sl-row" style="color:var(--green)"><span>87A Rebate (income ≤ Rs.12L)</span><span></span><span>− '+fmt(c.new87A)+'</span></div>':''}
+        ${c.margRel>0?'<div class="sl-row" style="color:var(--green)"><span>Marginal Relief</span><span></span><span>− '+fmt(c.margRel)+'</span></div>':''}
+        ${c.newSTCG>0?'<div class="sl-row"><span>STCG @20%</span><span></span><span>'+fmt(c.newSTCG)+'</span></div>':''}
+        ${c.newLTCG>0?'<div class="sl-row"><span>LTCG @12.5%</span><span></span><span>'+fmt(c.newLTCG)+'</span></div>':''}
+        ${c.newSur>0?'<div class="sl-row"><span>Surcharge (max 25%)</span><span></span><span>'+fmt(c.newSur)+'</span></div>':''}
+        <div class="sl-row"><span>H&amp;E Cess @4%</span><span></span><span>${fmt(c.newCess)}</span></div>
+        <div class="rc-tax">${fmt(c.newTotal)}</div><div class="rc-sub">Total Tax Liability</div>
+      </div>
+    </div>
+    <div class="ib ${rec==='old'?'ib-blue':'ib-grn'}" style="margin-top:14px"><div class="ib-ico">💡</div>
+      <div><strong>${rec==='old'?'Old Regime saves more':'New Regime saves more'}</strong> by <strong>${fmt(Math.abs(c.oldTotal-c.newTotal))}</strong>.
+      ${rec==='old'?'Your deductions of '+fmt(c.totalDed)+' make old regime beneficial. File Form 10-IEA before filing ITR.':'Budget 2025 slabs make new regime more beneficial. It is the default — no extra step needed.'}</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ci ci-b">📊</div><div class="ch-t"><h2>Detailed Computation</h2></div></div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('old',this)">Old Regime</div>
+      <div class="tab" onclick="switchTab('new',this)">New Regime (Budget 2025)</div>
+    </div>
+    <div id="comp-det">${compDet(c,'old')}</div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ci ci-g">💳</div><div class="ch-t"><h2>Tax Paid vs Liability</h2></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <table class="ct"><tr><th>Tax Paid</th><th class="tr">Amount</th></tr>
+        <tr><td>TDS (Form 16 / 26AS)</td><td class="tr">${fmt(n('tdsAmt'))}</td></tr>
+        <tr><td>Advance Tax</td><td class="tr">${fmt(n('advTax'))}</td></tr>
+        <tr><td>Self Assessment Tax</td><td class="tr">${fmt(n('selfTax'))}</td></tr>
+        <tr><td><strong>Total Paid</strong></td><td class="tr"><strong>${fmt(c.totPaid)}</strong></td></tr>
+      </table>
+      <table class="ct"><tr><th>Regime</th><th class="tr">Tax Due</th><th class="tr">Balance</th></tr>
+        <tr><td>Old Regime</td><td class="tr">${fmt(c.oldTotal)}</td><td class="tr ${c.oldBal>=0?'tg':'trd'}">${c.oldBal>=0?'Refund ':'Pay '}${fmt(Math.abs(c.oldBal))}</td></tr>
+        <tr><td>New Regime</td><td class="tr">${fmt(c.newTotal)}</td><td class="tr ${c.newBal>=0?'tg':'trd'}">${c.newBal>=0?'Refund ':'Pay '}${fmt(Math.abs(c.newBal))}</td></tr>
+      </table>
+    </div>
+    ${rfBox(c,rec)}
+  </div>
+  <div class="nav-btns">
+    <button class="btn btn-out" onclick="prev()">← Previous</button>
+    <button class="btn btn-navy" onclick="next()">Next: Summary →</button>
+  </div></div>`;
+}
+
+function switchTab(r,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  $('comp-det').innerHTML=compDet(comp,r);
+}
+
+function compDet(c,r){
+  const io=r==='old';
+  return `<table class="ct">
+    <tr class="ts"><td colspan="2">INCOME (${io?'Old Regime':'New Regime — Budget 2025'})</td></tr>
+    <tr><td>Gross Salary</td><td class="tr">${fmt(c.gross)}</td></tr>
+    <tr><td>Less: Exemptions u/s 10 (HRA/LTA etc.)</td><td class="tr trd">− ${fmt(c.totEx)}</td></tr>
+    <tr><td>Less: Standard Deduction (Rs.${io?'50,000':'75,000'})</td><td class="tr trd">− ${fmt(io?c.stdOld:c.stdNew)}</td></tr>
+    <tr><td>Less: Professional Tax</td><td class="tr trd">− ${fmt(c.profT)}</td></tr>
+    <tr><td><strong>Income from Salary</strong></td><td class="tr"><strong>${fmt(io?c.oldSal:c.newSal)}</strong></td></tr>
+    <tr><td>Income from House Property</td><td class="tr ${io&&c.hpI<0?'trd':''}">${io?(c.hpI<0?'− ':'')+fmt(Math.abs(c.hpI)):'Nil (not allowed in new regime)'}</td></tr>
+    <tr><td>Income from Other Sources</td><td class="tr">${fmt(c.otherOS)}</td></tr>
+    ${c.stcgO>0?'<tr><td>STCG Other (slab rate)</td><td class="tr">'+fmt(c.stcgO)+'</td></tr>':''}
+    <tr class="ts"><td colspan="2">DEDUCTIONS ${io?'Chapter VI-A':'Not Applicable in New Regime'}</td></tr>
+    ${io?`<tr><td>80C — Investments</td><td class="tr tg">− ${fmt(c.sec80c)}</td></tr>`
+        +(c.nps1b>0?`<tr><td>80CCD(1B) NPS Additional</td><td class="tr tg">− ${fmt(c.nps1b)}</td></tr>`:'')
+        +(c.sec80d>0?`<tr><td>80D Health Insurance</td><td class="tr tg">− ${fmt(c.sec80d)}</td></tr>`:'')
+        +(c.sec80e>0?`<tr><td>80E Education Loan</td><td class="tr tg">− ${fmt(c.sec80e)}</td></tr>`:'')
+        +(c.sec80g>0?`<tr><td>80G Donations</td><td class="tr tg">− ${fmt(c.sec80g)}</td></tr>`:'')
+        +(c.sec80tta>0?`<tr><td>80TTA/TTB</td><td class="tr tg">− ${fmt(c.sec80tta)}</td></tr>`:'')
+        +`<tr><td><strong>Total Deductions</strong></td><td class="tr tg"><strong>− ${fmt(c.totalDed)}</strong></td></tr>`
+     :'<tr><td colspan="2" style="color:var(--text3);font-style:italic;padding:10px 11px">No Chapter VI-A deductions in new regime</td></tr>'}
+    <tr class="ts"><td colspan="2">TAXABLE INCOME AND TAX</td></tr>
+    <tr><td><strong>Taxable Income (slab rate)</strong></td><td class="tr" style="font-weight:700;font-size:14px">${fmt(io?c.oldTax:c.newTax)}</td></tr>
+    <tr><td>Tax on Slab Income</td><td class="tr">${fmt(io?c.oldBase:c.newBase)}</td></tr>
+    ${(io?c.old87A:c.new87A)>0?`<tr><td>Less: Rebate u/s 87A</td><td class="tr tg">− ${fmt(io?c.old87A:c.new87A)}</td></tr>`:''}
+    ${!io&&c.margRel>0?`<tr><td>Less: Marginal Relief</td><td class="tr tg">− ${fmt(c.margRel)}</td></tr>`:''}
+    ${(io?c.oldSTCG:c.newSTCG)>0?`<tr><td>STCG Tax @20%</td><td class="tr">${fmt(io?c.oldSTCG:c.newSTCG)}</td></tr>`:''}
+    ${(io?c.oldLTCG:c.newLTCG)>0?`<tr><td>LTCG Tax @12.5%</td><td class="tr">${fmt(io?c.oldLTCG:c.newLTCG)}</td></tr>`:''}
+    ${(io?c.oldSur:c.newSur)>0?`<tr><td>Surcharge</td><td class="tr">${fmt(io?c.oldSur:c.newSur)}</td></tr>`:''}
+    <tr><td>Health &amp; Education Cess @4%</td><td class="tr">${fmt(io?c.oldCess:c.newCess)}</td></tr>
+    <tr><td><strong>Total Tax Liability</strong></td><td class="tr trd" style="font-size:15px;font-weight:700">${fmt(io?c.oldTotal:c.newTotal)}</td></tr>
+  </table>`;
+}
+
+function rfBox(c,rec){
+  const bal = rec==='old' ? c.oldBal : c.newBal;
+  if(bal>0) return `<div class="rfbox rfbox-g"><div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:6px">REFUND EXPECTED (${rec.toUpperCase()} Regime)</div><div style="font-size:28px;font-weight:700;color:var(--green)">${fmt(bal)}</div><div style="font-size:11px;color:var(--text2);margin-top:5px">File ITR before 31 July 2026 to claim your refund.</div></div>`;
+  if(bal<0) return `<div class="rfbox rfbox-r"><div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:6px">TAX STILL DUE</div><div style="font-size:28px;font-weight:700;color:var(--red)">${fmt(Math.abs(bal))}</div><div style="font-size:11px;color:var(--text2);margin-top:5px">Pay via Challan 280 before filing to avoid interest u/s 234B/234C.</div></div>`;
+  return `<div class="rfbox rfbox-g"><div style="font-size:14px;font-weight:700;color:var(--green)">Tax fully settled — no refund, no balance payable.</div></div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  STEP 6 — Summary & Export
+// ════════════════════════════════════════════════════════════
+function s6() {
+  collectStep(); const c=computeTax();
+  const rec=c.oldTotal<=c.newTotal?'old':'new';
+  const recN=rec==='old'?'Old Tax Regime':'New Tax Regime (Default — Budget 2025)';
+  const recT=rec==='old'?c.oldTotal:c.newTotal;
+  const recTax=rec==='old'?c.oldTax:c.newTax;
+  const bal=rec==='old'?c.oldBal:c.newBal;
+  const nm=D.fname||'Taxpayer', pan=D.pan||'XXXXXXXXXX';
+
+  $('sc').innerHTML=`<div class="anim"><div class="card">
+    <div class="ch"><div class="ci ci-s">📋</div><div class="ch-t">
+      <h2>ITR Computation Summary — AY 2026-27</h2>
+      <p>Print, download JSON, or save to local database for your records before filing on incometax.gov.in</p>
+    </div></div>
+    <div style="background:var(--navy);color:#fff;border-radius:12px;padding:18px 22px;margin-bottom:18px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
+        <div><div style="font-size:10px;color:rgba(255,255,255,.45)">INCOME TAX COMPUTATION — BUDGET 2025 — AY 2026-27</div>
+          <div style="font-size:19px;font-weight:700;font-family:'Noto Serif',serif">${nm.toUpperCase()}</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.65);margin-top:3px">PAN: ${pan} | AY 2026-27 | FY 2025-26 | Due: 31 July 2026</div></div>
+        <div style="text-align:right"><div style="font-size:10px;color:rgba(255,255,255,.45)">RECOMMENDED REGIME</div>
+          <div style="font-size:15px;font-weight:700;color:var(--saffron);margin-top:3px">${recN}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.45);margin-top:2px">Generated: ${today2()}</div></div>
+      </div>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi" style="background:var(--blue-light)"><div class="kpi-lbl" style="color:var(--blue)">GROSS SALARY</div><div class="kpi-val">${fmt(c.gross)}</div></div>
+      <div class="kpi" style="background:var(--saffron-light)"><div class="kpi-lbl" style="color:var(--saffron2)">TAXABLE INCOME</div><div class="kpi-val">${fmt(recTax)}</div></div>
+      <div class="kpi" style="background:var(--green-light)"><div class="kpi-lbl" style="color:var(--green)">TOTAL DEDUCTIONS</div><div class="kpi-val">${fmt(c.totalDed)}</div></div>
+      <div class="kpi" style="background:${bal>=0?'var(--green-light)':'var(--red-light)'}">
+        <div class="kpi-lbl" style="color:${bal>=0?'var(--green)':'var(--red)'}">${bal>=0?'REFUND DUE':'TAX DUE'}</div>
+        <div class="kpi-val" style="color:${bal>=0?'var(--green)':'var(--red)'}">${fmt(Math.abs(bal))}</div>
+      </div>
+    </div>
+    <table class="ct" style="margin-bottom:18px">
+      <tr class="ts"><td colspan="2">INCOME (${recN})</td></tr>
+      <tr><td>Gross Salary</td><td class="tr">${fmt(c.gross)}</td></tr>
+      <tr><td>Less: Exemptions u/s 10</td><td class="tr trd">− ${fmt(c.totEx)}</td></tr>
+      <tr><td>Less: Standard Deduction Rs.${rec==='old'?'50,000':'75,000'}</td><td class="tr trd">− ${fmt(rec==='old'?c.stdOld:c.stdNew)}</td></tr>
+      <tr><td>Less: Professional Tax</td><td class="tr trd">− ${fmt(c.profT)}</td></tr>
+      <tr><td><strong>Income from Salary</strong></td><td class="tr"><strong>${fmt(rec==='old'?c.oldSal:c.newSal)}</strong></td></tr>
+      <tr><td>Income from House Property</td><td class="tr ${rec==='old'&&c.hpI<0?'trd':''}">${rec==='old'?(c.hpI<0?'− ':'')+fmt(Math.abs(c.hpI)):'Nil (new regime)'}</td></tr>
+      <tr><td>Income from Other Sources</td><td class="tr">${fmt(c.otherOS)}</td></tr>
+      <tr class="ts"><td colspan="2">DEDUCTIONS (${rec==='old'?'Chapter VI-A':'Not Applicable in New Regime'})</td></tr>
+      ${rec==='old'?`
+        <tr><td>80C</td><td class="tr tg">− ${fmt(c.sec80c)}</td></tr>
+        ${c.nps1b>0?`<tr><td>80CCD(1B) NPS</td><td class="tr tg">− ${fmt(c.nps1b)}</td></tr>`:''}
+        ${c.sec80d>0?`<tr><td>80D Health Insurance</td><td class="tr tg">− ${fmt(c.sec80d)}</td></tr>`:''}
+        ${c.sec80e>0?`<tr><td>80E Education Loan</td><td class="tr tg">− ${fmt(c.sec80e)}</td></tr>`:''}
+        <tr><td><strong>Total Deductions</strong></td><td class="tr tg"><strong>− ${fmt(c.totalDed)}</strong></td></tr>`
+      :'<tr><td colspan="2" style="color:var(--text3);font-style:italic">No deductions in new regime</td></tr>'}
+      <tr class="ts"><td colspan="2">TAX COMPUTATION</td></tr>
+      <tr><td><strong>Taxable Income</strong></td><td class="tr" style="font-weight:700;font-size:14px">${fmt(recTax)}</td></tr>
+      <tr><td>Tax on Slab</td><td class="tr">${fmt(rec==='old'?c.oldBase:c.newBase)}</td></tr>
+      ${(rec==='old'?c.old87A:c.new87A)>0?`<tr><td>Less: 87A Rebate</td><td class="tr tg">− ${fmt(rec==='old'?c.old87A:c.new87A)}</td></tr>`:''}
+      ${rec==='new'&&c.margRel>0?`<tr><td>Less: Marginal Relief</td><td class="tr tg">− ${fmt(c.margRel)}</td></tr>`:''}
+      <tr><td>H&amp;E Cess @4%</td><td class="tr">${fmt(rec==='old'?c.oldCess:c.newCess)}</td></tr>
+      <tr><td><strong>Total Tax Liability</strong></td><td class="tr trd" style="font-size:15px;font-weight:700">${fmt(recT)}</td></tr>
+      <tr class="ts"><td colspan="2">TAX PAID AND BALANCE</td></tr>
+      <tr><td>TDS Deducted</td><td class="tr tg">${fmt(n('tdsAmt'))}</td></tr>
+      ${n('advTax')>0?`<tr><td>Advance Tax</td><td class="tr tg">${fmt(n('advTax'))}</td></tr>`:''}
+      <tr><td><strong>Total Tax Paid</strong></td><td class="tr tg"><strong>${fmt(c.totPaid)}</strong></td></tr>
+      <tr><td style="font-size:14px"><strong>${bal>=0?'REFUND DUE':'BALANCE TAX PAYABLE'}</strong></td>
+        <td class="tr ${bal>=0?'tg':'trd'}" style="font-size:17px;font-weight:700">${fmt(Math.abs(bal))}</td></tr>
+    </table>
+    <div class="ib ib-org"><div class="ib-ico">📌</div>
+      <div><strong>New Regime key facts:</strong> Std Ded Rs.75,000 · Basic exemption Rs.4L · 87A rebate Rs.60,000 up to Rs.12L taxable income · Salaried: Rs.12.75L effectively zero tax · 87A NOT on STCG/LTCG · Max surcharge 25% · Default regime — no action needed · To opt old regime: file Form 10-IEA.</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px" class="no-print">
+      <button class="btn btn-navy" onclick="window.print()">🖨 Print Report</button>
+      <button class="btn btn-grn" onclick="dlJSON()">⬇ Download JSON</button>
+      <button class="btn btn-saf" onclick="saveSession()">💾 Save to DB</button>
+      <button class="btn btn-out" onclick="downloadBackup()">⬇ Backup All</button>
+      <button class="btn btn-out" onclick="goStep(1)">↺ Edit / Start Over</button>
+    </div>
+    <div class="sub" style="margin-top:20px">Filing Checklist — AY 2026-27</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      ${['Form 16 (Part A and Part B) from employer','26AS and AIS downloaded from IT portal','PAN linked to Aadhaar and active','Bank account pre-validated on IT portal','TDS cross-verified with 26AS','Investment proofs for 80C (LIC/PPF/ELSS)','Rent receipts if HRA exemption claimed','Home loan certificate from bank for 24(b)','Capital gains statement from broker/CAMS','Form 10-IEA filed if opting for old regime','ITR form selected correctly (ITR-1 or ITR-2)','Filing before 31 July 2026 (no late fee)'].map(i=>'<div class="ck-row"><input type="checkbox"/><label>'+i+'</label></div>').join('')}
+    </div>
+    <div class="ib ib-red" style="margin-top:18px"><div class="ib-ico">⚠</div>
+      <div><strong>Disclaimer:</strong> Self-help computation tool based on Budget 2025. Always verify on <a href="https://www.incometax.gov.in" target="_blank" style="color:var(--navy)">incometax.gov.in</a>. This does not file ITR. Consult a CA for complex situations.</div>
+    </div>
+    <div class="nav-btns"><button class="btn btn-out" onclick="prev()">← Previous</button></div>
+  </div></div>`;
+}
+
+function dlJSON() {
+  collectStep(); const c=computeTax();
+  const rec=c.oldTotal<=c.newTotal?'old':'new';
+  const json={
+    metadata:{tool:"India ITR Helper v2",version:"AY2026-27",budget:"Budget 2025",generatedOn:new Date().toISOString(),assessmentYear:"2026-27",financialYear:"2025-26",dueDate:"31-Jul-2026"},
+    taxpayer:{name:D.fname,pan:D.pan,dob:D.dob,email:D.email,mobile:D.mobile,address:D.addr,residentialStatus:D.resident,ageCategory:D.agecat},
+    employer:{name:D.empName,tan:D.empTAN,pan:D.empPAN},
+    salary:{grossSalary:c.gross,exemptionsU10:{hra:n('hraExempt'),lta:n('ltaExempt'),other:n('othExempt'),total:c.totEx},professionalTax:c.profT,standardDeduction:{oldRegime:50000,newRegime:75000},netSalary:{oldRegime:c.oldSal,newRegime:c.newSal}},
+    houseProperty:{type:D.propType,annualRent:n('rentalInc'),municipalTax:n('munTax'),loanInterest24b:n('hlInt24b'),hpIncome:{oldRegime:c.hpI,newRegime:0}},
+    capitalGains:{stcg111a:{amount:c.stcg111a,rate:"20%"},ltcg112a:{amount:c.ltcg112a,exemption:125000,rate:"12.5%"},note:"87A not applicable on capital gains"},
+    deductions_OldRegimeOnly:{sec80C:{items:{lic:n('lic'),ppf:n('ppf'),epf:n('epf'),elss:n('elss')},limit:150000,allowed:c.sec80c},sec80D:{allowed:c.sec80d},totalDeductions:c.totalDed},
+    taxComputation:{oldRegime:{taxableIncome:c.oldTax,slabTax:c.oldBase,rebate87A:c.old87A,cess:c.oldCess,total:c.oldTotal},newRegime_Budget2025:{taxableIncome:c.newTax,slabTax:c.newBase,rebate87A:c.new87A,marginalRelief:c.margRel,cess:c.newCess,total:c.newTotal}},
+    recommendation:{regime:rec,taxSaving:Math.abs(c.oldTotal-c.newTotal),balance:{recommended:{amount:rec==='old'?c.oldBal:c.newBal,type:(rec==='old'?c.oldBal:c.newBal)>=0?'Refund':'Due'}}},
+    rawInputs: D
+  };
+  const blob=new Blob([JSON.stringify(json,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`ITR_${(D.fname||'Taxpayer').replace(/\s+/g,'_')}_AY2026-27.json`;a.click();
+}
+
+// ════════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════════
+checkBackend();
+setInterval(checkBackend, 30000);  // re-check every 30s
+goStep(1);
+</script>
+</body>
+</html>
