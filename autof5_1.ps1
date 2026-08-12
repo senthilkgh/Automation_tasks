@@ -5,7 +5,7 @@
 #  Stop anytime with: Ctrl+C
 # ============================================================
 
-$IntervalSeconds = 60
+$IntervalSeconds = 180
 
 Add-Type -TypeDefinition @"
 using System;
