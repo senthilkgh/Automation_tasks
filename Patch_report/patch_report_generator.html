@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Customer Success – Linux & AIX | Hybrid Cloud Enablement - Patch Report Generator</title>
+<script src="xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Arial,sans-serif;font-size:13px;color:#1a1a1a;background:#fff;padding:20px;}
+h2{font-size:18px;font-weight:700;margin-bottom:2px;}
+.sub{font-size:12px;color:#888;margin-bottom:16px;}
+.navbar{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;position:sticky;top:0;background:#fff;padding:8px 0;z-index:10;border-bottom:1px solid #eee;}
+.navlink{padding:6px 14px;border:1px solid #ccc;border-radius:6px;background:#fff;cursor:pointer;font-size:12px;color:#3b5bdb;text-decoration:none;}
+.navlink:hover{background:#e8eeff;}
+.section{margin-bottom:28px;padding-top:6px;}
+.section-title{font-size:15px;font-weight:700;color:#1a1a1a;margin-bottom:4px;padding-bottom:8px;border-bottom:2px solid #e8eeff;display:flex;align-items:center;gap:8px;}
+.section-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#3b5bdb;color:#fff;font-size:12px;font-weight:700;flex-shrink:0;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+.ubox{border:2px dashed #ccc;border-radius:8px;padding:20px 14px;text-align:center;cursor:pointer;background:#fafafa;}
+.ubox:hover{background:#f0f4ff;}
+.ubox input[type=file]{display:none;}
+.cmap{font-size:11px;color:#555;margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;line-height:2.4;}
+.rbox{background:#f7f7f7;border-radius:8px;padding:14px;margin-bottom:14px;}
+.tbox{background:#fff;border:1px solid #ddd;border-radius:8px;padding:14px;margin-bottom:14px;}
+.rcards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.rc{padding:9px 12px;border-radius:6px;font-size:12px;line-height:1.5;}
+.rc strong{display:block;margin-bottom:2px;font-size:13px;}
+.rc span{color:#555;}
+.pbox{background:#f0f4ff;border:1px solid #3b5bdb;border-radius:8px;padding:14px;margin-top:14px;}
+.pbar-wrap{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+.pbar-track{flex:1;background:#dde;border-radius:999px;height:16px;overflow:hidden;border:1px solid #aab;}
+.pbar-fill{height:100%;border-radius:999px;background:#3b5bdb;width:0%;transition:width 0.3s;}
+.pbar-lbl{font-size:12px;font-weight:700;min-width:140px;text-align:right;color:#333;}
+.pbar-status{font-size:12px;color:#444;margin:0;}
+.toolbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center;}
+.toolbar input,.toolbar select{padding:5px 8px;border:1px solid #ccc;border-radius:6px;font-size:13px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;padding:7px 8px;font-size:11px;color:#555;border-bottom:1px solid #ddd;font-weight:700;white-space:nowrap;background:#fff;}
+td{padding:5px 8px;border-bottom:1px solid #eee;vertical-align:middle;}
+.rmanual{background:#fffbea;}
+.rsel{background:#eef3ff!important;}
+.banner{padding:9px 14px;border-radius:6px;margin-bottom:12px;font-size:13px;}
+.ban-w{background:#fff3cd;border:1px solid #ffc107;color:#856404;}
+.ban-ok{background:#d4edda;border:1px solid #28a745;color:#155724;}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px;}
+.mc{background:#f7f7f7;border-radius:8px;padding:12px 14px;}
+.mc .lb{font-size:11px;color:#666;margin-bottom:4px;}
+.mc .vl{font-size:20px;font-weight:700;}
+.brow{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+.blbl{min-width:200px;font-size:13px;}
+.btrk{flex:1;background:#eee;border-radius:4px;height:16px;overflow:hidden;}
+.bfil{height:100%;border-radius:4px;}
+.bcnt{min-width:80px;text-align:right;font-size:12px;color:#666;}
+.btnp{padding:7px 16px;border:1px solid #3b5bdb;border-radius:6px;background:#3b5bdb;color:#fff;font-weight:700;font-size:13px;cursor:pointer;}
+.btnp:disabled{opacity:0.5;cursor:not-allowed;}
+.btns{padding:7px 16px;border:1px solid #ccc;border-radius:6px;background:#f0f0f0;font-weight:600;font-size:13px;cursor:pointer;}
+.btnsm{padding:4px 10px;border:1px solid #ccc;border-radius:5px;background:#f0f0f0;font-size:12px;cursor:pointer;}
+.btngrn{padding:7px 14px;border:1px solid #198754;border-radius:6px;background:#198754;color:#fff;font-weight:700;font-size:12px;cursor:pointer;}
+.btnblue{padding:7px 14px;border:1px solid #006064;border-radius:6px;background:#006064;color:#fff;font-weight:700;font-size:12px;cursor:pointer;}
+.smsel{padding:5px 8px;border:1px solid #ccc;border-radius:4px;font-size:12px;}
+.sminp{padding:5px 8px;border:1px solid #ccc;border-radius:4px;font-size:12px;}
+.notebox{background:#e8f0fe;border-left:4px solid #3b5bdb;padding:10px 14px;border-radius:4px;font-size:12px;margin-bottom:14px;line-height:1.6;}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;}
+.b-green{background:#d4edda;color:#155724;}
+.b-amber{background:#fff3cd;color:#856404;}
+.b-red{background:#f8d7da;color:#721c24;}
+.b-gray{background:#e2e3e5;color:#383d41;}
+.author-footer{margin-top:28px;padding:10px 16px;background:#f0f4ff;border:1px solid #c5d0f5;border-radius:8px;font-size:11px;color:#555;display:flex;align-items:center;gap:8px;}
+.author-footer span.af-label{font-weight:700;color:#3b5bdb;}
+.fld-row{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.fld-row label{font-size:12px;font-weight:700;color:#333;}
+.envrow{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid #eee;font-size:12px;}
+.envrow code{flex:1;}
+.nfb{background:#1e1e1e;color:#d4d4d4;padding:12px;border-radius:8px;font-family:Consolas,monospace;font-size:12px;white-space:pre;overflow-x:auto;line-height:1.6;margin:8px 0;}
+.wf-step{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start;}
+.wf-num{min-width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;background:#e8eeff;color:#3b5bdb;}
+.wf-body strong{display:block;font-size:13px;margin-bottom:3px;}
+.wf-body p{font-size:12px;color:#555;line-height:1.6;}
+@media(max-width:700px){.g2,.g3,.g4,.metrics{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<h2>&#128197; Customer Success – Linux &amp; AIX | Hybrid Cloud Enablement - Patch Report Generator &#x1F527;</h2>
+<p class="sub">Patching Sheet + CMDB Data &rarr; Change Numbers, Patch Dates/Windows, Status &amp; Remarks — fully offline, single page, no internet required</p>
+
+<div class="navbar">
+  <a class="navlink" href="#sec-setup">1. Setup</a>
+  <a class="navlink" href="#sec-cmdb">2. CMDB Data</a>
+  <a class="navlink" href="#sec-env">3. Environment Rules</a>
+  <a class="navlink" href="#sec-review">4. Review &amp; Generate</a>
+  <a class="navlink" href="#sec-export">5. Export</a>
+  <a class="navlink" href="#sec-guide">&#128214; How This Works</a>
+</div>
+
+<!-- SECTION 1: SETUP -->
+<div class="section" id="sec-setup">
+  <div class="section-title"><span class="section-num">1</span> Setup</div>
+  <div class="notebox">
+    Select the Data Center, enter the Change Numbers, confirm the target patch month, then upload the Patching Sheet.
+  </div>
+  <div class="g4">
+    <div class="fld-row">
+      <label>Data Center</label>
+      <select class="sminp" id="dc-select">
+        <option value="">-- select DC --</option>
+        <option value="EU">EU</option>
+        <option value="NA">NA</option>
+        <option value="AU">AU</option>
+        <option value="APAC">APAC</option>
+      </select>
+    </div>
+    <div class="fld-row">
+      <label>Change Number -- Production servers</label>
+      <input type="text" class="sminp" id="chg-prod" placeholder="e.g. CHG0012345">
+    </div>
+    <div class="fld-row">
+      <label>Change Number -- Non-Production servers</label>
+      <input type="text" class="sminp" id="chg-nonprod" placeholder="e.g. CHG0012346">
+    </div>
+    <div class="fld-row">
+      <label>Target patch month (defaults to next month)</label>
+      <input type="month" class="sminp" id="patch-month">
+    </div>
+  </div>
+  <div id="dc-note" style="font-size:11px;color:#856404;margin-bottom:10px;"></div>
+
+  <p style="font-weight:700;margin-bottom:4px;">&#128202; Patching Sheet <span style="color:red">*</span></p>
+  <p style="font-size:11px;color:#888;margin-bottom:6px;">Hostname + Exclude columns (all other columns preserved for reference). If the workbook has multiple sheets, you'll be asked which ones to include after upload.</p>
+  <div class="ubox" onclick="document.getElementById('patch-file').click()" style="max-width:420px;">
+    <div style="font-size:22px;margin-bottom:4px;">&#128202;</div>
+    <strong>Click to upload</strong>
+    <div style="font-size:11px;color:#888;">.xlsx / .xls / .csv</div>
+    <div id="patch-st" style="margin-top:6px;"></div>
+    <input type="file" id="patch-file" accept=".xlsx,.xls,.csv" onchange="loadFile(event,'patch')" onclick="this.value=null;">
+  </div>
+  <div id="patch-sheet-picker" class="rbox" style="display:none;margin-top:10px;">
+    <p style="font-weight:700;font-size:12px;margin-bottom:8px;">This workbook has multiple sheets -- which ones should be combined into the Patching Sheet data?</p>
+    <div id="patch-sheet-checkboxes" style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;"></div>
+    <button class="btngrn" onclick="combineSelectedPatchSheets()">&#10003; Use Selected Sheets</button>
+    <div id="patch-sheet-status" style="font-size:11px;color:#333;margin-top:6px;"></div>
+  </div>
+  <div id="patch-map" class="cmap" style="display:none;">
+    Host col: <select class="smsel" id="map-p-host"></select>
+    Exclude / Participation col: <select class="smsel" id="map-p-exclude"></select> <span style="color:#888;">(values can be TRUE/FALSE or Include/Exclude -- both understood)</span>
+    Environment col (optional): <select class="smsel" id="map-p-env"></select>
+    PD Number col (optional -- for reconciling against CMDB): <select class="smsel" id="map-p-pd"></select>
+  </div>
+  <div id="patch-counts" style="font-size:12px;color:#333;margin-top:8px;"></div>
+  <div id="patch-hostdl-wrap" style="display:none;margin-top:10px;">
+    <button class="btngrn" onclick="downloadCombinedHostnames()">&#11015; Download Combined Hostnames (for CMDB lookup)</button>
+    <div style="font-size:11px;color:#777;margin-top:4px;">One host per line, normalized short names, deduped and sorted -- use this to pull CMDB data for exactly these servers.</div>
+  </div>
+
+
+  <div class="rbox" style="margin-top:16px;">
+    <p style="font-weight:700;font-size:13px;margin-bottom:10px;">Logic applied</p>
+    <div class="rcards">
+      <div class="rc" style="background:#f8d7da;"><strong>Exclude = TRUE</strong><span>&rarr; Patch Status: Not Patched. Remarks: customer excluded the server.</span></div>
+      <div class="rc" style="background:#d4edda;"><strong>Exclude = FALSE</strong><span>&rarr; Joined to CMDB, Patch Date/Window computed from PD Number, Change Number assigned by environment.</span></div>
+      <div class="rc" style="background:#fff3cd;"><strong>DC mismatch / no CMDB match / bad PD Number</strong><span>&rarr; Flagged clearly in Remarks, never silently blank.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: CMDB -->
+<div class="section" id="sec-cmdb">
+  <div class="section-title"><span class="section-num">2</span> CMDB Data</div>
+  <div class="notebox">
+    Upload a CMDB export (ServiceNow CSV/Excel export, or any sheet with the fields below). Column auto-detection understands common naming variants (Operating Entity = OE Name, Owned By = Server Owner, Used for as the environment source) -- override any dropdown manually if it guesses wrong.
+  </div>
+  <div class="g2">
+    <div>
+      <p style="font-weight:700;margin-bottom:4px;">&#128736; CMDB Data (manual upload) <span style="color:red">*</span></p>
+      <div class="ubox" onclick="document.getElementById('cmdb-file').click()">
+        <div style="font-size:22px;margin-bottom:4px;">&#128736;</div>
+        <strong>Click to upload</strong>
+        <div style="font-size:11px;color:#888;">.xlsx / .xls / .csv</div>
+        <div id="cmdb-st" style="margin-top:6px;"></div>
+        <input type="file" id="cmdb-file" accept=".xlsx,.xls,.csv" onchange="loadFile(event,'cmdb')" onclick="this.value=null;">
+      </div>
+      <div id="cmdb-map" class="cmap" style="display:none;">
+        Short name col: <select class="smsel" id="map-c-host"></select>
+        PD Number col: <select class="smsel" id="map-c-pd"></select><br>
+        Location col: <select class="smsel" id="map-c-loc"></select>
+        OE Name col (= Operating Entity): <select class="smsel" id="map-c-oe"></select><br>
+        Used for col: <select class="smsel" id="map-c-usedfor"></select>
+        Change Group col: <select class="smsel" id="map-c-cg"></select><br>
+        Server Owner col (= Owned By): <select class="smsel" id="map-c-owner"></select>
+        Environment source col: <select class="smsel" id="map-c-env"></select><br>
+        Install Status col: <select class="smsel" id="map-c-installstatus"></select>
+      </div>
+      <div style="font-size:11px;color:#856404;margin-top:6px;background:#fff8e1;border:1px solid #f0c040;border-radius:4px;padding:6px 10px;">
+        <strong>&#9888; Note:</strong> only CMDB rows with Install Status = <strong>Installed</strong> are used. Decommissioned/retired/pending records are excluded automatically once you map this column -- the exact count filtered out is shown below.
+      </div>
+      <div id="cmdb-install-status-summary" style="font-size:12px;color:#333;margin-top:6px;"></div>
+      <div style="font-size:11px;color:#888;margin-top:6px;">If there's no separate "Environment" column, point "Environment source" at "Used for" instead -- pick whichever column actually tells prod vs non-prod in your data.</div>
+    </div>
+    <div>
+      <p style="font-weight:700;margin-bottom:4px;">&#127760; Try Auto-Fetch from ServiceNow <span style="color:#888;font-weight:400;">(experimental)</span></p>
+      <div style="background:#e8f4fd;border:1px solid #7ec8e3;border-radius:8px;padding:14px;font-size:12px;color:#444;">
+        <p style="margin-bottom:8px;">Attempts to query <code>aztech.service-now.com</code>'s Table API directly from this browser using your existing ServiceNow session (if any). Worth trying, costs nothing if it fails -- manual upload on the left always works regardless.</p>
+        <div class="fld-row">
+          <label>Short names to look up (comma or newline separated)</label>
+          <textarea id="sn-hostlist" class="sminp" rows="3" style="width:100%;font-family:monospace;" placeholder="sla85472, sla85474, ..."></textarea>
+        </div>
+        <button class="btnblue" onclick="tryServiceNowFetch()" id="sn-fetch-btn">&#127760; Try Auto-Fetch</button>
+        <div id="sn-fetch-status" style="font-size:12px;color:#333;margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: ENVIRONMENT CLASSIFICATION -->
+<div class="section" id="sec-env">
+  <div class="section-title"><span class="section-num">3</span> Environment Rules -- what counts as Prod vs Non-Prod</div>
+  <div class="notebox">
+    Once you've mapped an Environment source column above, every distinct value found in your data appears below. Production and DR are suggested as <strong>Prod</strong> by default -- adjust anything that's wrong for your naming convention. Nothing is hardcoded.
+  </div>
+  <div class="tbox">
+    <div id="env-rules-body" style="font-size:12px;color:#888;">Upload data and map an Environment source column to see the values found here.</div>
+    <button class="btnsm" onclick="refreshEnvRules()" style="margin-top:10px;">&#128260; Refresh values from loaded data</button>
+  </div>
+</div>
+
+<!-- SECTION 4: REVIEW -->
+<div class="section" id="sec-review">
+  <div class="section-title"><span class="section-num">4</span> Review &amp; Generate</div>
+  <div id="regen-needed-banner"></div>
+  <button class="btnp" id="proc-btn" onclick="startProcess()" style="margin-bottom:14px;">Generate Report &rarr;</button>
+  <div class="pbox" id="pbox-wrap" style="display:none;">
+    <div class="pbar-wrap">
+      <div class="pbar-track"><div class="pbar-fill" id="pbar"></div></div>
+      <span class="pbar-lbl" id="plbl">Ready</span>
+    </div>
+    <p class="pbar-status" id="pstat"></p>
+  </div>
+  <div id="rev-ban"></div>
+  <div id="diag-banner"></div>
+  <div class="rbox" id="colfilter-panel" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:12px;">Filter by column (multi-select -- ctrl/cmd-click or drag to pick several)</strong>
+      <button class="btnsm" onclick="clearColFilters()">Clear all column filters</button>
+    </div>
+    <div class="g4" style="margin-bottom:0;">
+      <div class="fld-row"><label>Environment</label><select multiple class="smsel" id="colf-envLabel" size="4" onchange="renderTable()"></select></div>
+      <div class="fld-row"><label>OE Name</label><select multiple class="smsel" id="colf-oeName" size="4" onchange="renderTable()"></select></div>
+      <div class="fld-row"><label>Server Owner</label><select multiple class="smsel" id="colf-serverOwner" size="4" onchange="renderTable()"></select></div>
+      <div class="fld-row"><label>Used for</label><select multiple class="smsel" id="colf-usedFor" size="4" onchange="renderTable()"></select></div>
+      <div class="fld-row"><label>Change Group</label><select multiple class="smsel" id="colf-changeGroup" size="4" onchange="renderTable()"></select></div>
+      <div class="fld-row"><label>Location</label><select multiple class="smsel" id="colf-location" size="4" onchange="renderTable()"></select></div>
+      <div class="fld-row"><label>Excluded</label><select multiple class="smsel" id="colf-excluded" size="4" onchange="renderTable()"></select></div>
+      <div class="fld-row"><label>Patch Status</label><select multiple class="smsel" id="colf-status" size="4" onchange="renderTable()"></select></div>
+    </div>
+  </div>
+  <div class="toolbar">
+    <input type="text" id="ft" placeholder="Filter by host, status, remarks..." style="width:260px;" oninput="renderTable()">
+    <select id="fc" onchange="renderTable()">
+      <option value="">All statuses</option>
+      <option value="green">Patched</option>
+      <option value="red">Not Patched</option>
+      <option value="amber">Needs Attention</option>
+    </select>
+    <label style="font-size:12px;color:#555;">Rows per page:</label>
+    <select id="pgsize-sel" onchange="chgPgSz(this.value)">
+      <option value="50">50</option>
+      <option value="100" selected>100</option>
+      <option value="200">200</option>
+      <option value="500">500</option>
+      <option value="1000">1000</option>
+    </select>
+    <span id="sel-cnt" style="font-size:12px;color:#3b5bdb;font-weight:700;">(0 selected)</span>
+    <button class="btnsm" onclick="selAllVis()">Select all visible</button>
+    <button class="btnsm" onclick="deselAll()">Deselect all</button>
+  </div>
+  <div class="rbox" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+    <strong style="font-size:12px;">Bulk update selected rows:</strong>
+    <select class="smsel" id="bulk-status">
+      <option value="">-- leave Patch Status unchanged --</option>
+      <option value="Patched|green">Patched</option>
+      <option value="Not Patched|red">Not Patched</option>
+      <option value="Needs Attention|amber">Needs Attention</option>
+    </select>
+    <input type="text" class="sminp" id="bulk-remarks" placeholder="New remarks text (optional)" style="flex:1;min-width:220px;">
+    <button class="btnp" onclick="applyBulkUpdate()">Apply to selected</button>
+  </div>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead><tr>
+      <th><input type="checkbox" onchange="toggleAll(this.checked)"></th>
+      <th>Hostname</th><th>Patching Sheet PDNumber</th><th>CMDB PDNumber</th><th>Excluded</th><th>PATCH DATE</th><th>PATCH WINDOW 24h CEST</th>
+      <th>Location</th><th>OE NAME</th><th>Used for</th><th>Change Group</th><th>SERVER OWNER</th>
+      <th>Environment</th><th>Change number</th><th>Patch Status</th><th>Remarks</th>
+    </tr></thead>
+    <tbody id="tbl"></tbody>
+  </table>
+  </div>
+  <div id="pgn"></div>
+</div>
+
+<!-- SECTION 5: EXPORT -->
+<div class="section" id="sec-export">
+  <div class="section-title"><span class="section-num">5</span> Export</div>
+  <div id="sum-body"><p style="color:#888;">Generate the report above first.</p></div>
+</div>
+
+<!-- SECTION 6: GUIDE -->
+<div class="section" id="sec-guide">
+  <div class="section-title"><span class="section-num">&#128214;</span> How This Works</div>
+  <div class="wf-step">
+    <div class="wf-num">1</div>
+    <div class="wf-body"><strong>PD Number decoding</strong>
+      <p>A PD Number like <code>PD04|LIN|EU|1Th|20:00-24:00 CET</code> is split on <code>|</code>: field 1 is the overall PD allocation, field 2 the platform (LIN = Linux), <strong>field 3 is the Data Center</strong> (EU/NA/AU/APAC), field 4 the "Nth weekday" code, field 5 the local maintenance window.</p>
+    </div>
+  </div>
+  <div class="wf-step">
+    <div class="wf-num">2</div>
+    <div class="wf-body"><strong>Multiple schedules per day</strong>
+      <p>Field 4 can carry a suffix like <code>1Th_1</code> or <code>1Th_2</code> -- same calculated day, different time-slot option. A single CMDB cell can even contain several full PD entries separated by <code>;</code> or a newline; each is parsed and combined, labeled "Schedule 1", "Schedule 2", etc. in the final Patch Window column.</p>
+    </div>
+  </div>
+  <div class="wf-step">
+    <div class="wf-num">3</div>
+    <div class="wf-body"><strong>DC matching</strong>
+      <p>The DC you select in Setup is compared against field 3 of every server's PD Number. A mismatch doesn't hide the row -- it gets flagged in Remarks so you can see exactly which servers don't belong to this DC's cycle.</p>
+    </div>
+  </div>
+  <div class="wf-step">
+    <div class="wf-num">4</div>
+    <div class="wf-body"><strong>Environment classification is configurable, not guessed</strong>
+      <p>Section 3 shows every distinct value actually found in your Environment source column and lets you tag each as Prod, Non-Prod, or Ignore. Production and DR are suggested as Prod by default. The Change Number applied to each server comes from this mapping, not a hardcoded assumption.</p>
+    </div>
+  </div>
+  <div class="wf-step">
+    <div class="wf-num">5</div>
+    <div class="wf-body"><strong>Timezone conversion</strong>
+      <p>Windows are converted to Europe/Berlin time (CET in winter, CEST in summer, calculated correctly for the actual computed date). Source zone abbreviations are taken literally as given.</p>
+    </div>
+  </div>
+  <div class="wf-step">
+    <div class="wf-num">6</div>
+    <div class="wf-body"><strong>Nothing here needs the internet</strong>
+      <p>All parsing, date math, timezone conversion, and the final .xlsx export run entirely in this browser via SheetJS. The ServiceNow auto-fetch button is optional and only helps if your environment happens to allow it.</p>
+    </div>
+  </div>
+</div>
+
+<div class="author-footer">
+  <span>
+    <span class="af-label">Allianz Technologies</span> &nbsp;-&nbsp;
+    Customer Success – Linux &amp; AIX | Hybrid Cloud Enablement &nbsp;|&nbsp;
+    &#128736;<span class="af-label"> Developed by:</span> Senthil Kumar Giritharan &nbsp;|&nbsp;
+    <span class="af-label">Powered by:</span> Claude
+  </span>
+</div>
+
+<script>
+// ============================================================
+// PD NUMBER DATE/WINDOW CALCULATION -- independently unit-tested
+// before embedding (DC field, _N schedule-variant suffix, and
+// multi-schedule-per-cell all verified against hand-calculated
+// reference values).
+// ============================================================
+var WEEKDAY_MAP={su:0,mo:1,tu:2,we:3,th:4,fr:5,sa:6};
+
+function nthWeekdayOfMonth(year,monthIndex0,n,weekdayAbbrev){
+  var targetDow=WEEKDAY_MAP[String(weekdayAbbrev).toLowerCase()];
+  if(targetDow===undefined)return null;
+  var firstOfMonth=new Date(year,monthIndex0,1);
+  var firstDow=firstOfMonth.getDay();
+  var offset=(targetDow-firstDow+7)%7;
+  var day=1+offset+(n-1)*7;
+  var result=new Date(year,monthIndex0,day);
+  if(result.getMonth()!==monthIndex0)return null;
+  return result;
+}
+
+function parseNthWeekdayCode(code){
+  var s=String(code||"").trim();
+  if(s.length<3)return null;
+  var head=s.slice(0,3); // first 3 characters, e.g. "1Th" -- used for the date calculation
+  var m=/^(\d)([A-Za-z]{2})$/.exec(head);
+  if(!m)return null;
+  var rest=s.slice(3); // anything after, e.g. "_1", "_2" -- selects which schedule's time to use
+  var variantMatch=/_(\d+)/.exec(rest);
+  return{n:parseInt(m[1],10),weekday:m[2],variant:variantMatch?parseInt(variantMatch[1],10):null};
+}
+
+function parseTimeWindow(field){
+  var m=/^(\d{1,2}:\d{2})\s*[-\u2013\u2014]\s*(\d{1,2}:\d{2})\s*([A-Za-z]{2,5})\s*$/.exec(String(field||"").trim());
+  if(!m)return null;
+  return{start:m[1],end:m[2],tz:m[3].toUpperCase()};
+}
+
+var TZ_OFFSETS={UTC:0,GMT:0,EST:-5,EDT:-4,CST:-6,CDT:-5,MST:-7,MDT:-6,PST:-8,PDT:-7,CET:1,CEST:2,BST:1,IST:5.5,SGT:8,JST:9,AEST:10,AEDT:11};
+
+function lastSundayOfMonth(year,monthIndex0){
+  var d=new Date(year,monthIndex0+1,0);
+  var dow=d.getDay();
+  d.setDate(d.getDate()-dow);
+  return d;
+}
+
+function isEuDstAtUtc(utcDate){
+  var year=utcDate.getUTCFullYear();
+  var dstStart=lastSundayOfMonth(year,2);
+  var dstEnd=lastSundayOfMonth(year,9);
+  var dstStartUtc=new Date(Date.UTC(dstStart.getFullYear(),dstStart.getMonth(),dstStart.getDate(),1,0,0));
+  var dstEndUtc=new Date(Date.UTC(dstEnd.getFullYear(),dstEnd.getMonth(),dstEnd.getDate(),1,0,0));
+  return utcDate>=dstStartUtc&&utcDate<dstEndUtc;
+}
+
+function convertToBerlin(year,monthIndex0,day,hhmm,sourceTzAbbrev){
+  var srcOffset=TZ_OFFSETS[sourceTzAbbrev];
+  if(srcOffset===undefined)return null;
+  var parts=hhmm.split(":");
+  var hh=parseInt(parts[0],10),mm=parseInt(parts[1],10);
+  var utcMillis=Date.UTC(year,monthIndex0,day,hh,mm,0)-srcOffset*3600000;
+  var utcDate=new Date(utcMillis);
+  var berlinOffset=isEuDstAtUtc(utcDate)?2:1;
+  var berlinMillis=utcDate.getTime()+berlinOffset*3600000;
+  var berlinDate=new Date(berlinMillis);
+  return{hh:berlinDate.getUTCHours(),mm:berlinDate.getUTCMinutes(),zoneLabel:berlinOffset===2?"CEST":"CET"};
+}
+
+function pad2(n){return String(n).padStart(2,"0");}
+
+function parseSinglePdEntry(pdEntry,targetYear,targetMonthIndex0){
+  var fields=String(pdEntry||"").split("|").map(function(s){return s.trim();});
+  if(fields.length<5)return{error:"PD entry has fewer than 5 '|'-separated fields: '"+pdEntry+"'"};
+  var dc=fields[2].toUpperCase();
+  var nthCode=parseNthWeekdayCode(fields[3]);
+  if(!nthCode)return{dc:dc,error:"Could not parse 4th field '"+fields[3]+"' as e.g. '1Th' or '1Th_1'"};
+  var patchDateObj=nthWeekdayOfMonth(targetYear,targetMonthIndex0,nthCode.n,nthCode.weekday);
+  if(!patchDateObj)return{dc:dc,error:"'"+fields[3]+"' does not exist in the target month"};
+  var patchDateStr=patchDateObj.getFullYear()+"-"+pad2(patchDateObj.getMonth()+1)+"-"+pad2(patchDateObj.getDate());
+  var win=parseTimeWindow(fields[4]);
+  if(!win)return{dc:dc,patchDate:patchDateStr,error:"Could not parse 5th field '"+fields[4]+"' as a time window"};
+  var startConv=convertToBerlin(patchDateObj.getFullYear(),patchDateObj.getMonth(),patchDateObj.getDate(),win.start,win.tz);
+  var endConv=convertToBerlin(patchDateObj.getFullYear(),patchDateObj.getMonth(),patchDateObj.getDate(),win.end,win.tz);
+  if(!startConv||!endConv)return{dc:dc,patchDate:patchDateStr,error:"Unknown timezone abbreviation '"+win.tz+"'"};
+  var startStr=pad2(startConv.hh)+":"+pad2(startConv.mm);
+  var endStr=pad2(endConv.hh)+":"+pad2(endConv.mm);
+  var zoneLabel=startConv.zoneLabel===endConv.zoneLabel?startConv.zoneLabel:(startConv.zoneLabel+"/"+endConv.zoneLabel);
+  return{dc:dc,patchDate:patchDateStr,variant:nthCode.variant,windowStr:startStr+" - "+endStr+" "+zoneLabel,error:null};
+}
+
+function computeAllPatchSchedules(pdCellValue,targetYear,targetMonthIndex0,expectedDc){
+  var raw=String(pdCellValue||"").trim();
+  if(!raw)return{patchDate:"",patchWindow:"",errors:[],dcMismatch:false};
+  var entries=raw.split(/[;\n]+/).map(function(s){return s.trim();}).filter(Boolean);
+  if(entries.length===0)entries=[raw];
+  var results=entries.map(function(e){return parseSinglePdEntry(e,targetYear,targetMonthIndex0);});
+  var errors=[],dcMismatch=false,dates=[],windowParts=[];
+  results.forEach(function(r,i){
+    if(expectedDc&&r.dc&&r.dc!==String(expectedDc).toUpperCase())dcMismatch=true;
+    if(r.error){errors.push((entries.length>1?"Schedule "+(i+1)+": ":"")+r.error);return;}
+    if(r.patchDate&&dates.indexOf(r.patchDate)===-1)dates.push(r.patchDate);
+    var label=(r.variant!=null)?("Schedule "+r.variant+": "):(entries.length>1?("Schedule "+(i+1)+": "):"");
+    windowParts.push(label+r.windowStr);
+  });
+  return{patchDate:dates.join("; "),patchWindow:windowParts.join(" / "),errors:errors,dcMismatch:dcMismatch};
+}
+
+// ============================================================
+// GENERAL HELPERS
+// ============================================================
+function trimStr(s){return String(s||"").replace(/^\s+|\s+$/g,"");}
+function lc(s){return trimStr(s).toLowerCase();}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+
+function applyTrim(name){
+  var s=String(name||"").replace(/^[\s'"\uFEFF]+|[\s'"\uFEFF]+$/g,"");
+  var delims=[".","(","["];
+  var earliest=-1;
+  for(var i=0;i<delims.length;i++){var idx=s.indexOf(delims[i]);if(idx>0&&(earliest<0||idx<earliest))earliest=idx;}
+  return(earliest>0?s.substring(0,earliest):s).toLowerCase().trim();
+}
+
+function isTruthyFlag(v){
+  var s=lc(v);
+  if(s==="include"||s==="included")return false; // explicit non-exclusion word, checked first
+  return s==="true"||s==="yes"||s==="y"||s==="1"||s==="excluded"||s==="exclude";
+}
+
+function getColVal(row,colName){
+  if(!colName)return"";
+  if(row[colName]!==undefined)return row[colName];
+  var target=lc(colName),keys=Object.keys(row);
+  for(var i=0;i<keys.length;i++){if(lc(keys[i])===target)return row[keys[i]];}
+  return"";
+}
+
+function flagNeedsRegenerate(reason){
+  if(!rows.length)return; // no report generated yet, nothing to flag
+  document.getElementById("regen-needed-banner").innerHTML=
+    "<div class='banner ban-w'><strong>&#9888; "+esc(reason)+"</strong> -- click <strong>Regenerate Report</strong> below to apply this to the report. The table currently shown is still based on the previous data.</div>";
+}
+
+function popSel(id,cols,scoreFn){
+  var el=document.getElementById(id);if(!el)return false;
+  el.innerHTML="<option value=''>-- none --</option>";
+  var bestIdx=-1,bestScore=0;
+  for(var i=0;i<cols.length;i++){
+    var o=document.createElement("option");o.value=cols[i];o.textContent=cols[i];el.appendChild(o);
+    var score=scoreFn(cols[i])||0;
+    if(score>bestScore){bestScore=score;bestIdx=i;}
+  }
+  if(bestIdx>=0){el.selectedIndex=bestIdx+1;return true;}
+  return false; // nothing matched -- caller should surface this, not assume it's mapped
+}
+
+// ============================================================
+// STATE
+// ============================================================
+var patchRaw=[],cmdbRaw=[],cmdbRawAll=[],rows=[],curPage=1,pgSize=100,sel={};
+var envRules={}; // { rawValueLowercased: "prod" | "nonprod" | "ignore" }
+
+(function initDefaultMonth(){
+  var d=new Date();
+  d.setMonth(d.getMonth()+1);
+  var val=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+  var el=document.getElementById("patch-month");
+  if(el)el.value=val;
+})();
+
+document.getElementById("dc-select").addEventListener("change",function(){
+  var v=this.value;
+  document.getElementById("dc-note").textContent=v?("Rows whose PD Number targets a different DC than "+v+" will be flagged, not silently dropped."):"";
+  if(patchWorkbook&&patchWorkbook.SheetNames.length>1){
+    showPatchSheetPicker(patchWorkbook.SheetNames);
+  }
+});
+
+// ============================================================
+// FILE LOADING
+// ============================================================
+var patchWorkbook=null; // kept around so combineSelectedPatchSheets() can re-read chosen sheets
+
+function loadFile(e,type){
+  var file=e.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      var wb=XLSX.read(ev.target.result,{type:"array"});
+      if(type==="patch"){
+        patchWorkbook=wb;
+        if(wb.SheetNames.length>1){
+          showPatchSheetPicker(wb.SheetNames);
+          document.getElementById("patch-st").innerHTML="<span class='badge b-amber'>"+wb.SheetNames.length+" sheets found -- pick which to use below</span>";
+          return;
+        }
+        // single sheet -- no picker needed, use it directly
+        var data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:"",raw:false});
+        finalizePatchData(data);
+        return;
+      }
+      var ws=wb.Sheets[wb.SheetNames[0]];
+      var data=XLSX.utils.sheet_to_json(ws,{defval:"",raw:false});
+      if(!data.length){alert("No data found in file.");return;}
+      var cols=Object.keys(data[0]);
+      if(type==="cmdb"){
+        cmdbRawAll=data;
+        var unmapped=[];
+        if(!popSel("map-c-host",cols,function(c){var l=lc(c);if(l==="short name"||l==="shortname"||l==="hostname"||l==="host")return 2;if(l.indexOf("host")>=0||l.indexOf("name")>=0)return 1;return 0;}))unmapped.push("Short name");
+        if(!popSel("map-c-pd",cols,function(c){var l=lc(c);if(l==="pd number"||l==="pdnumber")return 2;if(l.indexOf("pd")>=0||l.indexOf("patch domain")>=0||l.indexOf("maintenance window")>=0||l.indexOf("schedule number")>=0||l.indexOf("patching group")>=0)return 1;return 0;}))unmapped.push("PD Number");
+        popSel("map-c-loc",cols,function(c){var l=lc(c);if(l==="location")return 2;if(l.indexOf("loc")>=0)return 1;return 0;});
+        popSel("map-c-oe",cols,function(c){var l=lc(c);if(l==="oe name"||l==="oename"||l==="operating entity")return 2;if(l.indexOf("oe")>=0||l.indexOf("operating entity")>=0)return 1;return 0;});
+        popSel("map-c-usedfor",cols,function(c){var l=lc(c);if(l==="used for"||l==="usedfor")return 2;if(l.indexOf("used")>=0)return 1;return 0;});
+        popSel("map-c-cg",cols,function(c){var l=lc(c);if(l==="change group"||l==="changegroup")return 2;if(l.indexOf("change group")>=0||l.indexOf("changegroup")>=0)return 1;return 0;});
+        popSel("map-c-owner",cols,function(c){var l=lc(c);if(l==="server owner"||l==="serverowner"||l==="owned by"||l==="owner")return 2;if(l.indexOf("owner")>=0||l.indexOf("owned")>=0)return 1;return 0;});
+        popSel("map-c-env",cols,function(c){var l=lc(c);if(l==="environment"||l==="env")return 2;if(l==="used for"||l==="usedfor")return 1;if(l.indexOf("prod")>=0)return 1;return 0;});
+        popSel("map-c-installstatus",cols,function(c){var l=lc(c);if(l==="install status"||l==="installstatus"||l==="installation status")return 2;if(l.indexOf("install")>=0)return 1;return 0;});
+        document.getElementById("cmdb-map").style.display="flex";
+        applyInstallStatusFilter();
+        refreshEnvRules();
+        flagNeedsRegenerate("New CMDB data was loaded ("+data.length+" rows)");
+        if(unmapped.length){
+          alert("Could not auto-detect these CMDB columns from your file's headers: "+unmapped.join(", ")+
+            ".\n\nThey're left as '-- none --' in the dropdowns above -- please select the correct column manually, "+
+            "otherwise the report will show blank/missing data for these fields even though your file has it.\n\n"+
+            "Actual columns found in your file: "+cols.join(", "));
+        }
+      }
+    }catch(err){alert("Error reading file: "+err.message);}
+  };
+  reader.onerror=function(){alert("Failed to read file.");};
+  reader.readAsArrayBuffer(file);
+}
+
+// Sheet names the tool auto-checks by default when DC = EU. For any other
+// DC, nothing is pre-checked -- the sheet names are expected to differ and
+// the user picks explicitly.
+var EU_DEFAULT_SHEETS=["cmp patch","cloud patch","infra patch"];
+
+function showPatchSheetPicker(sheetNames){
+  var dc=document.getElementById("dc-select").value;
+  var box=document.getElementById("patch-sheet-checkboxes");
+  var html="";
+  sheetNames.forEach(function(name){
+    var shouldCheck=(dc==="EU")&&(EU_DEFAULT_SHEETS.indexOf(lc(name))>=0);
+    html+="<label style='display:flex;align-items:center;gap:6px;font-size:12px;'>"+
+      "<input type='checkbox' value=\""+esc(name)+"\" "+(shouldCheck?"checked":"")+"> "+esc(name)+"</label>";
+  });
+  box.innerHTML=html;
+  document.getElementById("patch-sheet-picker").style.display="block";
+}
+
+function combineSelectedPatchSheets(){
+  if(!patchWorkbook){alert("Upload the Patching Sheet workbook first.");return;}
+  var checked=Array.prototype.slice.call(document.querySelectorAll("#patch-sheet-checkboxes input:checked")).map(function(cb){return cb.value;});
+  if(!checked.length){alert("Select at least one sheet.");return;}
+  var combined=[];
+  checked.forEach(function(name){
+    var ws=patchWorkbook.Sheets[name];
+    if(!ws)return;
+    var rows=XLSX.utils.sheet_to_json(ws,{defval:"",raw:false});
+    combined=combined.concat(rows);
+  });
+  if(!combined.length){alert("The selected sheet(s) contained no rows.");return;}
+  document.getElementById("patch-sheet-status").innerHTML="<span class='badge b-green'>"+checked.length+" sheet(s) combined: "+combined.length+" total rows</span>";
+  finalizePatchData(combined);
+}
+
+function finalizePatchData(data){
+  if(!data.length){alert("No data found.");return;}
+  patchRaw=data;
+  var cols=Object.keys(data[0]);
+  document.getElementById("patch-st").innerHTML="<span class='badge b-green'>"+data.length+" rows loaded</span>";
+  popSel("map-p-host",cols,function(c){var l=lc(c);if(l==="hostname"||l==="host")return 2;if(l.indexOf("host")>=0)return 1;return 0;});
+  popSel("map-p-exclude",cols,function(c){var l=lc(c);if(l==="exclude"||l==="excluded"||l==="participation on schedule"||l==="participation")return 2;if(l.indexOf("exclu")>=0||l.indexOf("participation")>=0)return 1;return 0;});
+  popSel("map-p-env",cols,function(c){var l=lc(c);if(l==="environment"||l==="env")return 2;if(l.indexOf("prod")>=0)return 1;return 0;});
+  popSel("map-p-pd",cols,function(c){var l=lc(c);if(l==="pd number"||l==="pdnumber")return 2;if(l.indexOf("pd")>=0)return 1;return 0;});
+  document.getElementById("patch-map").style.display="flex";
+  updatePatchCounts();
+  refreshEnvRules();
+  flagNeedsRegenerate("New Patching Sheet data was loaded ("+data.length+" rows)");
+}
+
+function updatePatchCounts(){
+  var hCol=document.getElementById("map-p-host").value,eCol=document.getElementById("map-p-exclude").value;
+  if(!hCol||!eCol){document.getElementById("patch-counts").innerHTML="";document.getElementById("patch-hostdl-wrap").style.display="none";return;}
+  var excl=0,incl=0;
+  patchRaw.forEach(function(r){if(isTruthyFlag(getColVal(r,eCol)))excl++;else incl++;});
+  document.getElementById("patch-counts").innerHTML=
+    "<strong>"+patchRaw.length+"</strong> total rows &nbsp;|&nbsp; <span style='color:#c0392b'>"+excl+" excluded</span> &nbsp;|&nbsp; <span style='color:#198754'>"+incl+" to be patched</span>";
+  document.getElementById("patch-hostdl-wrap").style.display=hCol?"block":"none";
+}
+
+function downloadBlob(content,filename,mime){
+  var blob=new Blob([content],{type:mime||"text/plain"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download=filename;a.click();
+  URL.revokeObjectURL(url);
+}
+
+function downloadCombinedHostnames(){
+  var hCol=document.getElementById("map-p-host").value;
+  if(!hCol||!patchRaw.length){alert("Load and map the Patching Sheet's Host column first.");return;}
+  var seen={},lines=[];
+  patchRaw.forEach(function(r){
+    var h=applyTrim(getColVal(r,hCol));
+    if(h&&!seen[h]){seen[h]=true;lines.push(h);}
+  });
+  lines.sort();
+  if(!lines.length){alert("No hostnames found.");return;}
+  downloadBlob(lines.join("\n")+"\n","combined_hostnames_for_cmdb.txt","text/plain");
+}
+
+function isInstalledStatus(v){
+  var s=lc(v);
+  return s==="installed"||s==="install"||s.indexOf("installed")>=0;
+}
+
+function applyInstallStatusFilter(){
+  var col=document.getElementById("map-c-installstatus").value;
+  var summaryEl=document.getElementById("cmdb-install-status-summary");
+  if(!col){
+    cmdbRaw=cmdbRawAll.slice();
+    document.getElementById("cmdb-st").innerHTML="<span class='badge b-green'>"+cmdbRaw.length+" rows loaded</span>";
+    summaryEl.innerHTML="<span class='badge b-amber'>No Install Status column mapped -- all rows used as-is, including any non-Installed ones.</span>";
+    flagNeedsRegenerate("Install Status filter re-applied");
+    return;
+  }
+  var kept=[],dropped=0;
+  cmdbRawAll.forEach(function(r){
+    if(isInstalledStatus(getColVal(r,col)))kept.push(r);
+    else dropped++;
+  });
+  cmdbRaw=kept;
+  document.getElementById("cmdb-st").innerHTML="<span class='badge b-green'>"+cmdbRawAll.length+" rows loaded</span>";
+  summaryEl.innerHTML="<strong>"+kept.length+"</strong> Installed &nbsp;|&nbsp; <span style='color:#c0392b'>"+dropped+" excluded</span> (Install Status \u2260 Installed)";
+  flagNeedsRegenerate("Install Status filter re-applied");
+}
+
+document.addEventListener("change",function(e){
+  if(e.target&&(e.target.id==="map-p-host"||e.target.id==="map-p-exclude"))updatePatchCounts();
+  if(e.target&&(e.target.id==="map-p-env"||e.target.id==="map-c-env"))refreshEnvRules();
+  if(e.target&&e.target.id==="map-c-installstatus"){applyInstallStatusFilter();refreshEnvRules();}
+});
+
+// ============================================================
+// ENVIRONMENT CLASSIFICATION UI (dynamic, user-configurable --
+// nothing about prod/nonprod is hardcoded)
+// ============================================================
+function suggestEnvClass(rawValue){
+  var s=lc(rawValue);
+  if(!s)return"nonprod";
+  if(s.indexOf("non")>=0||s.indexOf("test")>=0||s.indexOf("dev")>=0||s.indexOf("qa")>=0||s.indexOf("uat")>=0)return"nonprod";
+  if(s.indexOf("prod")>=0||s==="dr"||s.indexOf("disaster")>=0)return"prod";
+  return"nonprod";
+}
+
+function refreshEnvRules(){
+  var patchEnvCol=document.getElementById("map-p-env").value;
+  var cmdbEnvCol=document.getElementById("map-c-env").value;
+  var distinct={};
+  if(patchEnvCol){patchRaw.forEach(function(r){var v=trimStr(getColVal(r,patchEnvCol));if(v)distinct[v]=true;});}
+  if(cmdbEnvCol){cmdbRaw.forEach(function(r){var v=trimStr(getColVal(r,cmdbEnvCol));if(v)distinct[v]=true;});}
+  var values=Object.keys(distinct).sort();
+  var body=document.getElementById("env-rules-body");
+  if(!values.length){
+    body.innerHTML="<span style='color:#888;'>No Environment source column mapped yet, or no data loaded. Map one in Setup or CMDB Data above.</span>";
+    return;
+  }
+  var html="";
+  values.forEach(function(v){
+    var key=lc(v);
+    if(!(key in envRules))envRules[key]=suggestEnvClass(v);
+    html+="<div class='envrow'><code>"+esc(v)+"</code>"+
+      "<select class='smsel' onchange=\"envRules['"+esc(key).replace(/'/g,"\\'")+"']=this.value;\">"+
+      "<option value='prod'"+(envRules[key]==="prod"?" selected":"")+">Prod</option>"+
+      "<option value='nonprod'"+(envRules[key]==="nonprod"?" selected":"")+">Non-Prod</option>"+
+      "<option value='ignore'"+(envRules[key]==="ignore"?" selected":"")+">Ignore</option>"+
+      "</select></div>";
+  });
+  body.innerHTML=html;
+}
+
+function classifyEnvValue(rawValue){
+  var key=lc(rawValue);
+  if(!key)return null;
+  if(key in envRules)return envRules[key]==="ignore"?null:envRules[key];
+  var suggestion=suggestEnvClass(rawValue);
+  return suggestion==="ignore"?null:suggestion;
+}
+
+// ============================================================
+// SERVICENOW AUTO-FETCH (experimental, graceful fallback)
+// ============================================================
+function tryServiceNowFetch(){
+  var raw=document.getElementById("sn-hostlist").value;
+  var hosts=raw.split(/[\n,]+/).map(function(s){return trimStr(s);}).filter(Boolean);
+  if(!hosts.length){alert("Enter at least one short name to look up.");return;}
+  var btn=document.getElementById("sn-fetch-btn");btn.disabled=true;btn.textContent="Trying...";
+  var statusEl=document.getElementById("sn-fetch-status");
+  statusEl.innerHTML="Attempting "+hosts.length+" lookups against aztech.service-now.com...";
+
+  var query=encodeURIComponent("nameIN"+hosts.join(",")+"^install_status=1"); // install_status=1 is ServiceNow's typical "Installed" choice value -- adjust if your instance differs
+  var fields=encodeURIComponent("name,u_pd_number,location,u_oe_name,u_used_for,u_change_group,owned_by,u_environment,install_status");
+  var url="https://aztech.service-now.com/api/now/table/cmdb_ci_server?sysparm_query="+query+"&sysparm_fields="+fields+"&sysparm_limit="+hosts.length;
+
+  fetch(url,{mode:"cors",credentials:"include",headers:{"Accept":"application/json"}}).then(function(resp){
+    if(!resp.ok)throw new Error("HTTP "+resp.status);
+    return resp.json();
+  }).then(function(data){
+    var results=(data&&data.result)||[];
+    if(!results.length){
+      statusEl.innerHTML="<span style='color:#e67700;font-weight:700'>Request succeeded but returned no rows.</span> Check the field names match your ServiceNow instance, or use manual upload.";
+      btn.disabled=false;btn.textContent="\uD83C\uDF10 Try Auto-Fetch";
+      return;
+    }
+    cmdbRawAll=results.map(function(r){
+      return{"Short name":r.name||"","PD Number":r.u_pd_number||"","Location":r.location||"","OE Name":r.u_oe_name||"","Used for":r.u_used_for||"","Change Group":r.u_change_group||"","Server Owner":r.owned_by||"","Environment":r.u_environment||"","Install Status":r.install_status||""};
+    });
+    var cols=Object.keys(cmdbRawAll[0]);
+    popSel("map-c-host",cols,function(c){return c==="Short name"?2:0;});
+    popSel("map-c-pd",cols,function(c){return c==="PD Number"?2:0;});
+    popSel("map-c-loc",cols,function(c){return c==="Location"?2:0;});
+    popSel("map-c-oe",cols,function(c){return c==="OE Name"?2:0;});
+    popSel("map-c-usedfor",cols,function(c){return c==="Used for"?2:0;});
+    popSel("map-c-cg",cols,function(c){return c==="Change Group"?2:0;});
+    popSel("map-c-owner",cols,function(c){return c==="Server Owner"?2:0;});
+    popSel("map-c-env",cols,function(c){return c==="Environment"?2:0;});
+    popSel("map-c-installstatus",cols,function(c){return c==="Install Status"?2:0;});
+    document.getElementById("cmdb-map").style.display="flex";
+    applyInstallStatusFilter();
+    statusEl.innerHTML="<span style='color:#198754;font-weight:700'>Success -- "+results.length+" / "+hosts.length+" hosts found and loaded (already filtered to install_status=1 in the query -- the Install Status column mapping above double-checks it locally too).</span>";
+    btn.disabled=false;btn.textContent="\uD83C\uDF10 Try Auto-Fetch";
+    refreshEnvRules();
+  }).catch(function(err){
+    statusEl.innerHTML="<span style='color:#c0392b;font-weight:700'>Auto-fetch failed:</span> "+esc(err.message)+". Almost certainly a browser/CORS/session block -- use manual CMDB upload instead.";
+    btn.disabled=false;btn.textContent="\uD83C\uDF10 Try Auto-Fetch";
+    console.warn("ServiceNow fetch failed:",err);
+  });
+}
+
+// ============================================================
+// MAIN PROCESSING
+// ============================================================
+function setProg(pct,lbl,stat,color){
+  document.getElementById("pbox-wrap").style.display="block";
+  var bar=document.getElementById("pbar");bar.style.width=pct+"%";bar.style.background=color||"#3b5bdb";
+  document.getElementById("plbl").textContent=lbl;document.getElementById("pstat").textContent=stat;
+}
+
+function startProcess(){
+  if(!patchRaw.length){alert("Please upload the Patching Sheet in Setup first.");return;}
+  var hCol=document.getElementById("map-p-host").value,eCol=document.getElementById("map-p-exclude").value;
+  if(!hCol||!eCol){alert("Map the Host and Exclude columns for the Patching Sheet (Setup section).");return;}
+  var envColPatch=document.getElementById("map-p-env").value;
+  var pPd=document.getElementById("map-p-pd").value; // optional: patching sheet's own PD Number, reconciled against CMDB's
+  var selectedDc=document.getElementById("dc-select").value;
+  if(!selectedDc){alert("Select a Data Center in Setup first.");return;}
+
+  var cHost=document.getElementById("map-c-host").value,cPd=document.getElementById("map-c-pd").value;
+  if(cmdbRaw.length&&!cPd){
+    if(!confirm("No CMDB column is mapped for PD Number. Every row will show 'no PD Number on file' even if your data has it.\n\nGo back to section 2 (CMDB Data) and map the PD Number column, or click OK to proceed anyway if this CMDB truly has no PD Number field.")){
+      return;
+    }
+  }
+  var cLoc=document.getElementById("map-c-loc").value,cOe=document.getElementById("map-c-oe").value;
+  var cUsed=document.getElementById("map-c-usedfor").value,cCg=document.getElementById("map-c-cg").value;
+  var cOwner=document.getElementById("map-c-owner").value,cEnv=document.getElementById("map-c-env").value;
+
+  var monthVal=document.getElementById("patch-month").value;
+  var targetYear,targetMonthIndex0;
+  if(monthVal){var mp=monthVal.split("-");targetYear=parseInt(mp[0],10);targetMonthIndex0=parseInt(mp[1],10)-1;}
+  else{var d=new Date();d.setMonth(d.getMonth()+1);targetYear=d.getFullYear();targetMonthIndex0=d.getMonth();}
+
+  var chgProd=trimStr(document.getElementById("chg-prod").value);
+  var chgNonProd=trimStr(document.getElementById("chg-nonprod").value);
+
+  var cmdbByHost={},cmdbByHostAll={};
+  if(cHost){
+    // If a host appears more than once in CMDB (common -- multiple CI records
+    // per server across different classes), prefer whichever row actually has
+    // a PD Number over one that doesn't, rather than arbitrarily picking
+    // whichever happened to come first/last in the file.
+    cmdbRaw.forEach(function(r){
+      var h=applyTrim(getColVal(r,cHost));if(!h)return;
+      var existing=cmdbByHost[h];
+      if(!existing){cmdbByHost[h]=r;return;}
+      var existingHasPd=cPd&&trimStr(getColVal(existing,cPd));
+      var newHasPd=cPd&&trimStr(getColVal(r,cPd));
+      if(!existingHasPd&&newHasPd)cmdbByHost[h]=r;
+    });
+    cmdbRawAll.forEach(function(r){
+      var h=applyTrim(getColVal(r,cHost));if(!h)return;
+      var existing=cmdbByHostAll[h];
+      if(!existing){cmdbByHostAll[h]=r;return;}
+      var existingHasPd=cPd&&trimStr(getColVal(existing,cPd));
+      var newHasPd=cPd&&trimStr(getColVal(r,cPd));
+      if(!existingHasPd&&newHasPd)cmdbByHostAll[h]=r;
+    });
+  }
+  var installStatusCol=document.getElementById("map-c-installstatus").value;
+
+  function normalizePdForCompare(s){return trimStr(s).toUpperCase().replace(/\s+/g,"");}
+  function pdFirstField(s){var t=trimStr(s);var i=t.indexOf("|");return i>=0?t.slice(0,i):t;}
+
+  var newRows=[],missedSamples=[];
+  patchRaw.forEach(function(pr,idx){
+    var hostRaw=getColVal(pr,hCol);
+    var host=applyTrim(hostRaw);
+    var excluded=isTruthyFlag(getColVal(pr,eCol));
+    var cm=cmdbByHost[host]||null;
+    var cmAny=cmdbByHostAll[host]||null; // present in CMDB at all, regardless of Install Status
+    if(!cm&&missedSamples.length<5)missedSamples.push(host);
+
+    var patchSheetPdNumber=pPd?trimStr(getColVal(pr,pPd)):"";
+    var cmdbPdNumber=cm?trimStr(getColVal(cm,cPd)):"";
+    var location=cm?trimStr(getColVal(cm,cLoc)):"";
+    var oeName=cm?trimStr(getColVal(cm,cOe)):"";
+    var usedFor=cm?trimStr(getColVal(cm,cUsed)):"";
+    var changeGroup=cm?trimStr(getColVal(cm,cCg)):"";
+    var serverOwner=cm?trimStr(getColVal(cm,cOwner)):"";
+
+    // PD Number reconciliation. The Patching Sheet often only carries a short
+    // code (e.g. "PD01"), while CMDB has the full 5-field pipe-separated
+    // string (e.g. "PD04|LIN|EU|1Th|20:00-22:00 CET"). If the Patching
+    // Sheet's value has no "|" in it, compare it against just CMDB's FIRST
+    // field rather than the whole string -- otherwise a short code can never
+    // match a full string and every row would falsely show as mismatched.
+    var pdMismatch=false;
+    if(patchSheetPdNumber&&cmdbPdNumber){
+      if(patchSheetPdNumber.indexOf("|")>=0){
+        pdMismatch=normalizePdForCompare(patchSheetPdNumber)!==normalizePdForCompare(cmdbPdNumber);
+      }else{
+        pdMismatch=normalizePdForCompare(patchSheetPdNumber)!==normalizePdForCompare(pdFirstField(cmdbPdNumber));
+      }
+    }
+
+    var envRaw=(envColPatch?getColVal(pr,envColPatch):"")||(cm&&cEnv?getColVal(cm,cEnv):"");
+    var envClass=classifyEnvValue(envRaw);
+
+    // Date/window are computed from CMDB's PD Number (the authoritative source
+    // of what's actually configured), regardless of what the Patching Sheet says.
+    var patchDate="",patchWindow="",pdErrors=[],dcMismatch=false;
+    if(cmdbPdNumber){
+      var calc=computeAllPatchSchedules(cmdbPdNumber,targetYear,targetMonthIndex0,selectedDc);
+      patchDate=calc.patchDate;patchWindow=calc.patchWindow;pdErrors=calc.errors;dcMismatch=calc.dcMismatch;
+    }
+
+    var changeNumber="";
+    if(envClass==="prod")changeNumber=chgProd;
+    else if(envClass==="nonprod")changeNumber=chgNonProd;
+
+    var status,statusColor,remarks;
+    var pdMismatchNote=pdMismatch?("Note: Patching Sheet listed PD '"+patchSheetPdNumber+"', but CMDB's actual PD grouping is '"+pdFirstField(cmdbPdNumber)+"' (full CMDB value: '"+cmdbPdNumber+"') -- CMDB is treated as authoritative, so the server was patched per CMDB's schedule, not the Patching Sheet's original one."):"";
+
+    if(excluded){
+      status="Not Patched";statusColor="red";
+      remarks="Customer excluded the server: "+(host||hostRaw);
+    }else if(!cm&&cmAny){
+      // Found in CMDB, but not with Install Status = Installed -- show the
+      // ACTUAL status from CMDB (Retired, Pending Install, etc.) rather than
+      // a generic "not found" message, since it genuinely was found.
+      var actualStatus=installStatusCol?trimStr(getColVal(cmAny,installStatusCol)):"";
+      status="Needs Attention";statusColor="amber";
+      remarks="Not patched -- CMDB record found but Install Status is '"+(actualStatus||"(blank)")+"', not Installed -- excluded from patching";
+    }else if(!cm){
+      status="Needs Attention";statusColor="amber";
+      remarks="Not patched -- no CMDB match found for this host at all -- cannot schedule";
+    }else if(!cmdbPdNumber){
+      status="Needs Attention";statusColor="amber";
+      remarks="Not patched -- CMDB record found and Installed, but no PD Number is on file -- cannot schedule";
+    }else if(dcMismatch){
+      status="Needs Attention";statusColor="amber";
+      remarks="Not patched -- PD Number targets a different DC than the selected "+selectedDc+" -- verify this server belongs to this cycle"+(pdMismatchNote?" | "+pdMismatchNote:"");
+    }else if(pdErrors.length){
+      status="Needs Attention";statusColor="amber";
+      remarks="Not patched -- PD Number issue: "+pdErrors.join("; ")+(pdMismatchNote?" | "+pdMismatchNote:"");
+    }else if(!envClass){
+      status="Needs Attention";statusColor="amber";
+      remarks="Patched, but Environment unclassified (see Environment Rules section) -- change number not assigned"+(pdMismatchNote?" | "+pdMismatchNote:"");
+    }else if(!changeNumber){
+      status="Needs Attention";statusColor="amber";
+      remarks="Patched, but Environment is "+envClass+" and no change number was entered in Setup"+(pdMismatchNote?" | "+pdMismatchNote:"");
+    }else if(pdMismatch){
+      // Patched -- but flagged amber (not green) so the discrepancy stays visible for review,
+      // even though it's not treated as a blocking failure. CMDB is authoritative.
+      status="Needs Attention";statusColor="amber";
+      remarks="Successfully patched (per CMDB's schedule). "+pdMismatchNote;
+    }else{
+      status="Patched";statusColor="green";
+      remarks="Successfully patched";
+    }
+
+    var envLabel=envClass==="prod"?"Prod":envClass==="nonprod"?"Non-Prod":"Unclassified";
+
+    newRows.push({
+      id:idx,hostname:host||String(hostRaw||""),
+      patchSheetPdNumber:patchSheetPdNumber,cmdbPdNumber:cmdbPdNumber,
+      excluded:excluded?"TRUE":"FALSE",
+      patchDate:patchDate,patchWindow:patchWindow,location:location,oeName:oeName,usedFor:usedFor,
+      changeGroup:changeGroup,serverOwner:serverOwner,changeNumber:changeNumber,envLabel:envLabel,
+      status:status,statusColor:statusColor,remarks:remarks
+    });
+  });
+
+  rows=newRows;curPage=1;sel={};
+  document.getElementById("regen-needed-banner").innerHTML="";
+  document.getElementById("proc-btn").textContent="Regenerate Report \u2192";
+  renderDiagnostics(missedSamples);
+  populateColFilters();
+  renderTable();
+  document.getElementById("sec-review").scrollIntoView({behavior:"smooth"});
+}
+
+function renderDiagnostics(missedSamples){
+  var el=document.getElementById("diag-banner");
+  if(!cmdbRaw.length){el.innerHTML="";return;}
+  var noMatch=rows.filter(function(r){return r.remarks.indexOf("No CMDB match")>=0;});
+  if(noMatch.length===0){el.innerHTML="";return;}
+  var matchRate=rows.length?Math.round((rows.length-noMatch.length)/rows.length*100):0;
+  if(matchRate>=80){el.innerHTML="";return;}
+  el.innerHTML="<div class='banner ban-w'><strong>&#9888; "+noMatch.length+" host(s) had no CMDB match.</strong> "+
+    "Sample hostnames not found: <code>"+missedSamples.map(esc).join("</code>, <code>")+"</code>. "+
+    "Check that the Patching Sheet's hostnames and the CMDB's short-name column use the same naming convention.</div>";
+}
+
+// ============================================================
+// REVIEW TABLE
+// ============================================================
+var COL_FILTER_FIELDS=[
+  {id:"colf-envLabel", field:"envLabel"},
+  {id:"colf-oeName", field:"oeName"},
+  {id:"colf-serverOwner", field:"serverOwner"},
+  {id:"colf-usedFor", field:"usedFor"},
+  {id:"colf-changeGroup", field:"changeGroup"},
+  {id:"colf-location", field:"location"},
+  {id:"colf-excluded", field:"excluded"},
+  {id:"colf-status", field:"status"}
+];
+
+function getSelectedValues(selectEl){
+  if(!selectEl||!selectEl.options)return[];
+  var out=[];
+  for(var i=0;i<selectEl.options.length;i++){if(selectEl.options[i].selected)out.push(selectEl.options[i].value);}
+  return out;
+}
+
+function populateColFilters(){
+  if(!rows.length){document.getElementById("colfilter-panel").style.display="none";return;}
+  document.getElementById("colfilter-panel").style.display="block";
+  COL_FILTER_FIELDS.forEach(function(cf){
+    var el=document.getElementById(cf.id);if(!el)return;
+    var distinct={};
+    rows.forEach(function(r){var v=String(r[cf.field]||"(blank)");distinct[v]=true;});
+    var values=Object.keys(distinct).sort();
+    el.innerHTML="";
+    values.forEach(function(v){
+      var o=document.createElement("option");o.value=v;o.textContent=v;el.appendChild(o);
+    });
+  });
+}
+
+function clearColFilters(){
+  COL_FILTER_FIELDS.forEach(function(cf){
+    var el=document.getElementById(cf.id);if(!el)return;
+    for(var i=0;i<el.options.length;i++)el.options[i].selected=false;
+  });
+  renderTable();
+}
+
+function getFiltered(){
+  var q=lc(document.getElementById("ft").value||"");
+  var colorFilter=document.getElementById("fc").value;
+  var activeColFilters=COL_FILTER_FIELDS.map(function(cf){
+    return {field:cf.field, values:getSelectedValues(document.getElementById(cf.id))};
+  }).filter(function(cf){return cf.values.length>0;});
+
+  return rows.filter(function(r){
+    var mq=!q||r.hostname.toLowerCase().indexOf(q)>=0||r.status.toLowerCase().indexOf(q)>=0||r.remarks.toLowerCase().indexOf(q)>=0;
+    var mc=!colorFilter||r.statusColor===colorFilter;
+    var mcol=activeColFilters.every(function(cf){
+      var v=String(r[cf.field]||"(blank)");
+      return cf.values.indexOf(v)>=0;
+    });
+    return mq&&mc&&mcol;
+  });
+}
+
+function statusBadge(color,text){return"<span class='badge b-"+color+"'>"+esc(text)+"</span>";}
+
+function renderTable(){
+  var red=0,amber=0;rows.forEach(function(r){if(r.statusColor==="red")red++;if(r.statusColor==="amber")amber++;});
+  var ban=document.getElementById("rev-ban");
+  if(!rows.length){ban.className="banner ban-w";ban.textContent="Upload the Patching Sheet and CMDB Data, select a DC, then click Generate Report.";}
+  else if(amber>0){ban.className="banner ban-w";ban.textContent=amber+" row(s) need attention (no CMDB match, PD Number mismatch, DC mismatch, bad PD number, or missing change number/environment).";}
+  else{ban.className="banner ban-ok";ban.textContent="All "+rows.length+" rows processed cleanly. Ready to export.";}
+
+  var scnt=0;for(var k in sel){if(sel[k])scnt++;}
+  document.getElementById("sel-cnt").textContent="("+scnt+" selected)";
+
+  var filt=getFiltered(),total=filt.length;
+  var totPg=Math.max(1,Math.ceil(total/pgSize));if(curPage>totPg)curPage=totPg;
+  var s=(curPage-1)*pgSize,e=Math.min(s+pgSize,total),page=filt.slice(s,e);
+  var html="";
+  for(var i=0;i<page.length;i++){
+    var r=page[i];
+    var isSel=!!sel[r.id];
+    var rc=isSel?"rsel":(r.statusColor==="red"||r.statusColor==="amber"?"rmanual":"");
+    html+="<tr class='"+rc+"'>";
+    html+="<td><input type='checkbox'"+(isSel?" checked":"")+" onchange='toggleRow("+r.id+",this.checked)'></td>";
+    html+="<td style='font-family:monospace;white-space:nowrap;'>"+esc(r.hostname)+"</td>";
+    html+="<td style='font-size:11px;max-width:200px;'>"+esc(r.patchSheetPdNumber)+"</td>";
+    html+="<td style='font-size:11px;max-width:200px;'>"+esc(r.cmdbPdNumber)+"</td>";
+    html+="<td>"+esc(r.excluded)+"</td>";
+    html+="<td style='white-space:nowrap;'>"+esc(r.patchDate)+"</td>";
+    html+="<td style='white-space:nowrap;font-size:11px;'>"+esc(r.patchWindow)+"</td>";
+    html+="<td>"+esc(r.location)+"</td>";
+    html+="<td>"+esc(r.oeName)+"</td>";
+    html+="<td>"+esc(r.usedFor)+"</td>";
+    html+="<td>"+esc(r.changeGroup)+"</td>";
+    html+="<td>"+esc(r.serverOwner)+"</td>";
+    html+="<td>"+esc(r.envLabel)+"</td>";
+    html+="<td>"+esc(r.changeNumber)+"</td>";
+    html+="<td>"+statusBadge(r.statusColor,r.status)+"</td>";
+    html+="<td style='font-size:11px;max-width:220px;'>"+esc(r.remarks)+"</td>";
+    html+="</tr>";
+  }
+  if(!html)html="<tr><td colspan='15' style='text-align:center;padding:20px;color:#888;'>No matching rows</td></tr>";
+  document.getElementById("tbl").innerHTML=html;
+
+  var pg="<div style='display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;flex-wrap:wrap;'>";
+  pg+="<span style='color:#555;'>"+total+" rows";if(total>pgSize)pg+=" | Showing "+(s+1)+"&ndash;"+e;pg+="</span>";
+  if(totPg>1){
+    pg+="<button class='btnsm' onclick='goPage("+(curPage-1)+")' "+(curPage<=1?"disabled":"")+">&#8592; Prev</button>";
+    for(var p2=1;p2<=totPg;p2++){pg+="<button class='btnsm' onclick='goPage("+p2+")' style='"+(p2===curPage?"background:#3b5bdb;color:#fff;border-color:#3b5bdb;":"")+"'>"+p2+"</button>";}
+    pg+="<button class='btnsm' onclick='goPage("+(curPage+1)+")' "+(curPage>=totPg?"disabled":"")+">Next &#8594;</button>";
+  }
+  pg+="</div>";document.getElementById("pgn").innerHTML=pg;
+  renderSummary();
+}
+function goPage(p){var f=getFiltered();var maxP=Math.max(1,Math.ceil(f.length/pgSize));curPage=Math.max(1,Math.min(p,maxP));renderTable();}
+function toggleRow(id,v){sel[id]=v;renderTable();}
+function toggleAll(v){var f=getFiltered();for(var i=0;i<f.length;i++)sel[f[i].id]=v;renderTable();}
+function selAllVis(){toggleAll(true);}
+function deselAll(){sel={};renderTable();}
+
+function applyBulkUpdate(){
+  var ids=[];for(var k in sel){if(sel[k])ids.push(parseInt(k,10));}
+  if(!ids.length){alert("Select at least one row first.");return;}
+  var statusSel=document.getElementById("bulk-status").value;
+  var newRemarks=trimStr(document.getElementById("bulk-remarks").value);
+  if(!statusSel&&!newRemarks){alert("Choose a new status and/or enter new remarks to apply.");return;}
+  var statusText="",statusColor="";
+  if(statusSel){var parts=statusSel.split("|");statusText=parts[0];statusColor=parts[1];}
+  rows.forEach(function(r){
+    if(!sel[r.id])return;
+    if(statusSel){r.status=statusText;r.statusColor=statusColor;}
+    if(newRemarks)r.remarks=newRemarks;
+  });
+  document.getElementById("bulk-remarks").value="";
+  document.getElementById("bulk-status").value="";
+  renderTable();
+}
+function chgPgSz(n){pgSize=parseInt(n);curPage=1;renderTable();}
+
+// ============================================================
+// SUMMARY & EXPORT
+// ============================================================
+function renderSummary(){
+  if(!rows.length){document.getElementById("sum-body").innerHTML="<p style='color:#888;'>Generate the report above first.</p>";return;}
+  var byColor={green:0,amber:0,red:0};
+  rows.forEach(function(r){byColor[r.statusColor]=(byColor[r.statusColor]||0)+1;});
+  var total=rows.length;
+  var COL={green:"#198754",amber:"#e67700",red:"#c0392b"};
+  var LBL={green:"Patched",amber:"Needs Attention",red:"Not Patched (Excluded)"};
+  var html="<div class='metrics'>";
+  html+="<div class='mc'><div class='lb'>Total servers</div><div class='vl'>"+total+"</div></div>";
+  ["green","amber","red"].forEach(function(c){html+="<div class='mc'><div class='lb'>"+LBL[c]+"</div><div class='vl' style='color:"+COL[c]+"'>"+(byColor[c]||0)+"</div></div>";});
+  html+="</div><p style='font-weight:700;margin-bottom:12px;'>Status breakdown</p>";
+  ["green","amber","red"].forEach(function(c){var cnt=byColor[c]||0,p=total?Math.round(cnt/total*100):0;html+="<div class='brow'><span class='blbl'>"+LBL[c]+"</span><div class='btrk'><div class='bfil' style='width:"+p+"%;background:"+COL[c]+"'></div></div><span class='bcnt'>"+cnt+" ("+p+"%)</span></div>";});
+  html+="<div style='margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;'>"+
+    "<button class='btnp' onclick=\"exportXLSX('all')\">&#11015; Export Excel (.xlsx) -- all rows</button>"+
+    "<button class='btns' onclick=\"exportXLSX('filtered')\">&#11015; Export current filtered view (e.g. selected OE/Owner)</button>"+
+    "<button class='btns' onclick=\"exportXLSX('selected')\">&#11015; Export checked rows only</button></div>";
+  document.getElementById("sum-body").innerHTML=html;
+}
+
+function exportXLSX(mode){
+  if(!rows.length){alert("No data to export.");return;}
+  var source=rows,filenameSuffix="";
+  if(mode==="selected"){
+    source=rows.filter(function(r){return sel[r.id];});
+    if(!source.length){alert("No rows selected.");return;}
+    filenameSuffix="_Selected";
+  }else if(mode==="filtered"){
+    source=getFiltered();
+    if(!source.length){alert("No rows match the current filters.");return;}
+    filenameSuffix="_Filtered";
+  }
+  var data=source.map(function(r){
+    return{
+      "Hostname":r.hostname,"Patching Sheet PDNumber":r.patchSheetPdNumber,"CMDB PDNumber":r.cmdbPdNumber,"Excluded":r.excluded,
+      "PATCH DATE":r.patchDate,"PATCH WINDOW 24h CEST":r.patchWindow,
+      "Location":r.location,"OE NAME":r.oeName,"Used for":r.usedFor,
+      "Change Group":r.changeGroup,"SERVER OWNER":r.serverOwner,"Environment":r.envLabel,"Change number":r.changeNumber,
+      "Patch Status":r.status,"Remarks":r.remarks
+    };
+  });
+  var ws=XLSX.utils.json_to_sheet(data);
+  ws["!cols"]=[{wch:20},{wch:26},{wch:26},{wch:10},{wch:12},{wch:32},{wch:16},{wch:16},{wch:16},{wch:16},{wch:18},{wch:12},{wch:16},{wch:14},{wch:40}];
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,"Patch Report");
+  XLSX.writeFile(wb,"Patch_Report"+filenameSuffix+".xlsx");
+}
+</script>
+</body>
+</html>

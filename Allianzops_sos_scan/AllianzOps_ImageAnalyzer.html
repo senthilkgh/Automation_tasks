@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy"
+  content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data: blob: *; connect-src https: http://localhost:*; worker-src blob: https://cdn.jsdelivr.net; font-src 'none';">
+<title>ALLIANZ Ops \x2014 Image Analyzer</title>
+<style>
+:root{
+  --bg:#0a1628;--sf:#132040;--sf2:#192b55;--sf3:#1f3468;
+  --bd:#2e4f9a;--bd2:#4a6fc8;
+  --ac:#00d9ff;--ac2:#7c3aed;--ac3:#00ffc3;--ac4:#ff6b2b;
+  --cr:#f43f5e;--wa:#f59e0b;--ok:#10d98a;--info:#38bdf8;
+  --tx:#f0f7ff;--tx2:#b8d4f0;--mu:#6b9fd4;
+  --fn:'Segoe UI',system-ui,sans-serif;
+  --mo:'Cascadia Code','Fira Code',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  background:
+    radial-gradient(ellipse 130% 80% at 15% 0%,#1a3a8f 0%,transparent 55%),
+    radial-gradient(ellipse 80% 60% at 85% 10%,#3a1888 0%,transparent 50%),
+    linear-gradient(160deg,#06101f 0%,#0a1628 40%,#0d1a40 100%);
+  background-attachment:fixed;
+  color:var(--tx);font-family:var(--fn);font-size:14px;
+  display:flex;flex-direction:column;
+}
+
+/* \x2500\x2500 Header \x2500\x2500 */
+.hdr{
+  padding:12px 24px;display:flex;align-items:center;gap:16px;
+  background:rgba(9,16,42,.96);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(46,79,154,.55);
+  box-shadow:0 2px 20px rgba(0,0,0,.5);flex-shrink:0;flex-wrap:wrap;
+}
+.hdr-brand{display:flex;flex-direction:column}
+.hdr-name{font-size:15px;font-weight:900;letter-spacing:.4px;
+  background:linear-gradient(135deg,#00d9ff,#7c3aed,#00ffc3);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hdr-sub{font-size:10px;color:var(--mu);letter-spacing:.3px}
+.hdr-tag{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 16px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;
+  background:rgba(46,79,154,.2);border:1px solid rgba(46,79,154,.5);
+  color:var(--tx2);text-decoration:none;transition:all .18s;
+}
+.back-btn:hover{border-color:var(--ac);color:var(--ac);background:rgba(0,217,255,.08)}
+.ocr-badge{
+  font-size:10px;font-weight:700;padding:4px 12px;border-radius:99px;
+  background:rgba(0,217,255,.12);color:var(--ac);border:1px solid rgba(0,217,255,.3);
+}
+.engine-status{font-size:10px;color:var(--mu);display:flex;align-items:center;gap:5px}
+.engine-dot{width:7px;height:7px;border-radius:50%;background:var(--wa);flex-shrink:0;transition:background .3s}
+.engine-dot.ok{background:var(--ok)}
+.engine-dot.err{background:var(--cr)}
+
+/* \x2500\x2500 Layout \x2500\x2500 */
+.layout{display:grid;grid-template-columns:340px 1fr;flex:1;overflow:hidden;min-height:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
+
+/* \x2500\x2500 Left panel \x2500\x2500 */
+.left{
+  background:rgba(9,16,42,.97);border-right:1px solid rgba(46,79,154,.55);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.left-inner{flex:1;overflow-y:auto;padding:20px 16px}
+
+/* Drop zone */
+.drop-zone{
+  border:2px dashed rgba(46,79,154,.6);border-radius:16px;
+  padding:28px 20px;text-align:center;cursor:pointer;
+  transition:all .25s;background:rgba(19,32,64,.5);
+  margin-bottom:16px;
+}
+.drop-zone:hover,.drop-zone.drag-over{
+  border-color:var(--ac);background:rgba(0,217,255,.06);
+  box-shadow:0 0 24px rgba(0,217,255,.12);
+}
+.drop-icon{font-size:38px;margin-bottom:10px;opacity:.6}
+.drop-title{font-size:14px;font-weight:800;color:var(--tx);margin-bottom:6px}
+.drop-sub{font-size:11px;color:var(--mu);line-height:1.6;margin-bottom:14px}
+.browse-btn{
+  display:inline-block;padding:10px 28px;
+  background:linear-gradient(135deg,#00d9ff,#7c3aed);
+  color:#fff;border-radius:10px;font-size:13px;font-weight:800;
+  cursor:pointer;letter-spacing:.3px;transition:all .2s;
+}
+.browse-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,217,255,.35)}
+
+/* Queue */
+.queue-hdr{
+  font-size:10px;font-weight:700;color:var(--mu);
+  text-transform:uppercase;letter-spacing:.7px;
+  margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;
+}
+.queue-clear{font-size:10px;color:var(--cr);cursor:pointer;font-weight:700;text-transform:none;letter-spacing:0}
+.queue-clear:hover{opacity:.7}
+.img-item{
+  display:flex;align-items:flex-start;gap:9px;
+  background:rgba(19,32,64,.7);border:1px solid rgba(46,79,154,.4);
+  border-radius:10px;padding:9px;margin-bottom:7px;cursor:pointer;
+  transition:all .18s;position:relative;
+}
+.img-item:hover{border-color:rgba(0,217,255,.4)}
+.img-item.active{border-color:var(--ac);background:rgba(0,217,255,.07)}
+.img-item.done{border-left:3px solid var(--ok)}
+.img-item.err{border-left:3px solid var(--cr)}
+.img-thumb{width:52px;height:42px;object-fit:cover;border-radius:6px;
+  border:1px solid rgba(46,79,154,.4);flex-shrink:0}
+.img-meta{flex:1;min-width:0}
+.img-name{font-size:11px;font-weight:700;color:var(--info);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.img-dims{font-size:9px;color:var(--mu);margin-top:2px}
+.img-status{font-size:9px;margin-top:3px;font-weight:700}
+.img-status.ocr{color:var(--wa)}
+.img-status.done{color:var(--ok)}
+.img-status.err{color:var(--cr)}
+.img-remove{
+  position:absolute;top:5px;right:6px;background:none;border:none;
+  color:var(--mu);cursor:pointer;font-size:11px;opacity:.6;
+}
+.img-remove:hover{opacity:1;color:var(--cr)}
+.img-sev-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.sev-chip{font-size:8px;font-weight:700;padding:1px 6px;border-radius:99px;display:inline-block}
+.sev-cr{background:rgba(244,63,94,.16);color:#fb7185;border:1px solid rgba(244,63,94,.3)}
+.sev-wa{background:rgba(245,158,11,.13);color:#fcd34d;border:1px solid rgba(245,158,11,.26)}
+.sev-ok{background:rgba(16,217,138,.1);color:#34d399;border:1px solid rgba(16,217,138,.25)}
+
+/* Context note */
+.note-wrap{margin-bottom:14px}
+.note-label{font-size:10px;font-weight:700;color:var(--mu);
+  text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px}
+.note-inp{
+  width:100%;background:rgba(5,12,30,.8);
+  border:1px solid rgba(46,79,154,.5);border-radius:8px;
+  padding:8px 10px;color:var(--tx);font-family:var(--fn);
+  font-size:11px;outline:none;resize:vertical;min-height:54px;
+  transition:border-color .2s;
+}
+.note-inp:focus{border-color:var(--ac)}
+.note-inp::placeholder{color:rgba(107,159,212,.35);font-size:10px}
+
+/* Analyse button */
+.analyse-btn{
+  width:100%;padding:11px;
+  background:linear-gradient(135deg,#7c3aed,#00d9ff);
+  color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:800;
+  cursor:pointer;transition:all .2s;box-shadow:0 2px 16px rgba(124,58,237,.3);
+  margin-bottom:10px;
+}
+.analyse-btn:hover{transform:translateY(-1px);box-shadow:0 5px 22px rgba(124,58,237,.5)}
+.analyse-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+
+/* Progress bar */
+.prog-wrap{margin-bottom:14px;display:none}
+.prog-label{font-size:10px;color:var(--mu);margin-bottom:4px}
+.prog-bar{height:5px;background:rgba(46,79,154,.3);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#7c3aed,#00d9ff);
+  border-radius:99px;transition:width .3s ease;width:0%}
+
+/* Log */
+.log-wrap{background:rgba(4,8,22,.8);border:1px solid rgba(46,79,154,.3);
+  border-radius:8px;padding:8px 10px;max-height:100px;overflow-y:auto;font-size:10px}
+.log-line{color:var(--mu);padding:1px 0;border-bottom:1px solid rgba(46,79,154,.1)}
+
+/* \x2500\x2500 Right panel \x2014 report \x2500\x2500 */
+.right{display:flex;flex-direction:column;overflow:hidden}
+.right-inner{flex:1;overflow-y:auto;padding:28px 32px}
+@media(max-width:600px){.right-inner{padding:16px}}
+
+/* Welcome */
+.welcome{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;height:100%;gap:14px;text-align:center;padding:32px;
+}
+.welcome-icon{font-size:56px;opacity:.18}
+.welcome-title{font-size:20px;font-weight:800;color:var(--tx2)}
+.welcome-sub{font-size:13px;color:var(--mu);line-height:1.8;max-width:480px}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px;max-width:600px}
+.how-card{background:rgba(19,32,64,.7);border:1px solid rgba(46,79,154,.4);
+  border-radius:12px;padding:16px;text-align:left}
+.how-num{font-size:20px;font-weight:900;color:var(--ac);margin-bottom:6px}
+.how-title{font-size:12px;font-weight:700;color:var(--tx);margin-bottom:4px}
+.how-desc{font-size:11px;color:var(--mu);line-height:1.55}
+
+/* Report */
+.report-section{margin-bottom:32px}
+.sec-hdr{display:flex;align-items:center;gap:10px;margin-bottom:16px;
+  padding-bottom:10px;border-bottom:1px solid rgba(46,79,154,.4)}
+.sec-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:16px;flex-shrink:0}
+.sec-ico.cyan{background:rgba(0,217,255,.15)}
+.sec-ico.purple{background:rgba(124,58,237,.18)}
+.sec-ico.red{background:rgba(244,63,94,.15)}
+.sec-ico.green{background:rgba(16,217,138,.12)}
+.sec-title{font-size:16px;font-weight:800;color:var(--tx)}
+.sec-sub{font-size:11px;color:var(--mu);margin-top:2px}
+
+/* Summary cards */
+.sum-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.sum-card{flex:1;min-width:110px;background:rgba(19,32,64,.8);border:1px solid rgba(46,79,154,.45);
+  border-radius:11px;padding:14px;text-align:center}
+.sum-val{font-size:26px;font-weight:900;line-height:1}
+.sum-val.cr{color:var(--cr)}
+.sum-val.wa{color:var(--wa)}
+.sum-val.ok{color:var(--ok)}
+.sum-val.info{color:var(--info)}
+.sum-lbl{font-size:10px;color:var(--mu);margin-top:4px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px}
+
+/* Finding cards */
+.finding-card{
+  background:rgba(9,18,46,.9);border-radius:12px;padding:14px 16px;
+  margin-bottom:10px;border:1px solid rgba(46,79,154,.4);
+  border-left:4px solid var(--bd);
+}
+.finding-card.cr{border-left-color:var(--cr);background:rgba(244,63,94,.04)}
+.finding-card.wa{border-left-color:var(--wa);background:rgba(245,158,11,.04)}
+.finding-card.ok{border-left-color:var(--ok)}
+.finding-card.info{border-left-color:var(--info)}
+.fc-hdr{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}
+.fc-pill{font-size:9px;font-weight:800;padding:2px 8px;border-radius:99px;
+  text-transform:uppercase;flex-shrink:0;margin-top:2px}
+.fc-pill.cr{background:rgba(244,63,94,.18);color:#fb7185;border:1px solid rgba(244,63,94,.35)}
+.fc-pill.wa{background:rgba(245,158,11,.14);color:#fcd34d;border:1px solid rgba(245,158,11,.3)}
+.fc-pill.ok{background:rgba(16,217,138,.12);color:#34d399;border:1px solid rgba(16,217,138,.28)}
+.fc-pill.info{background:rgba(56,189,248,.12);color:#38bdf8;border:1px solid rgba(56,189,248,.28)}
+.fc-cat{font-size:10px;font-weight:700;color:var(--mu);margin-top:3px}
+.fc-msg{font-size:13px;font-weight:700;color:var(--tx);flex:1;line-height:1.45}
+.fc-detail{font-size:11px;color:var(--mu);line-height:1.6;margin-top:4px}
+.fc-lines{margin-top:8px;background:rgba(4,8,22,.9);border:1px solid rgba(46,79,154,.35);
+  border-radius:7px;padding:8px 10px;font-family:var(--mo);font-size:10.5px;
+  color:#93c5fd;line-height:1.55;word-break:break-all}
+.fc-line-row{padding:2px 0;border-bottom:1px solid rgba(46,79,154,.12)}
+
+/* OCR text display */
+.ocr-text-wrap{
+  background:rgba(4,8,22,.9);border:1px solid rgba(46,79,154,.35);
+  border-radius:10px;padding:14px;font-family:var(--mo);
+  font-size:11px;color:#93c5fd;line-height:1.6;
+  white-space:pre-wrap;word-break:break-all;max-height:260px;overflow-y:auto;
+}
+.ocr-conf{font-size:10px;color:var(--mu);margin-top:6px}
+
+/* Image preview in report */
+.report-img{
+  max-width:100%;border-radius:10px;border:1px solid rgba(46,79,154,.4);
+  margin-bottom:12px;display:block;
+}
+.img-expand-btn{font-size:11px;color:var(--ac);cursor:pointer;margin-bottom:14px;
+  display:inline-flex;align-items:center;gap:4px;background:none;border:none;padding:0}
+.img-expand-btn:hover{opacity:.7}
+
+/* AI response */
+.ai-response{
+  background:rgba(5,10,25,.95);border:1px solid rgba(124,58,237,.4);
+  border-radius:13px;padding:0;margin-top:18px;overflow:hidden;
+  box-shadow:0 4px 24px rgba(124,58,237,.15);display:none;
+}
+.ai-response.visible{display:block}
+.ai-response-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;background:rgba(124,58,237,.12);
+  border-bottom:1px solid rgba(124,58,237,.25);
+  font-size:12px;font-weight:700;color:#c4b5fd;
+}
+.ai-body{padding:16px;font-size:13px;line-height:1.75;color:var(--tx2)}
+.ai-body h3{color:#c4b5fd;font-size:13px;margin:12px 0 5px;font-weight:700}
+.ai-body h4{color:var(--ac);font-size:12px;margin:9px 0 3px}
+.ai-body strong{color:var(--tx)}
+.ai-body code{background:rgba(0,0,0,.4);border:1px solid rgba(46,79,154,.4);
+  border-radius:4px;padding:1px 5px;font-family:var(--mo);font-size:11px;color:#93c5fd}
+.ai-body pre{background:rgba(0,0,0,.5);border:1px solid rgba(46,79,154,.4);
+  border-radius:8px;padding:10px;font-family:var(--mo);font-size:11.5px;
+  white-space:pre-wrap;word-break:break-all;color:#93c5fd;margin:7px 0;line-height:1.55}
+.ai-body ul{padding-left:16px;margin:5px 0}.ai-body li{margin:3px 0}
+.ai-body p{margin:5px 0}
+.ai-status{display:flex;align-items:center;gap:10px;
+  padding:14px 16px;font-size:12px;color:var(--mu)}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:#c4b5fd;
+  animation:pulse 1.3s ease infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.55)}}
+.ai-cursor{display:inline-block;width:2px;height:1em;background:#c4b5fd;
+  vertical-align:text-bottom;margin-left:2px;animation:blink .8s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.ai-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 20px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;
+  background:linear-gradient(135deg,rgba(124,58,237,.3),rgba(0,217,255,.2));
+  border:1px solid rgba(124,58,237,.5);color:#c4b5fd;
+  transition:all .2s;margin-top:10px;
+}
+.ai-btn:hover{border-color:#c4b5fd;box-shadow:0 0 18px rgba(124,58,237,.3)}
+.ai-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* No-findings */
+.no-findings{
+  text-align:center;padding:32px;color:var(--mu);
+  background:rgba(16,217,138,.05);border:1px solid rgba(16,217,138,.2);
+  border-radius:12px;
+}
+.no-findings-ico{font-size:32px;margin-bottom:8px}
+.no-findings-msg{font-size:13px;font-weight:700;color:#34d399}
+.no-findings-sub{font-size:11px;margin-top:4px;line-height:1.6}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:rgba(6,16,31,.5)}
+::-webkit-scrollbar-thumb{background:rgba(46,79,154,.6);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--ac)}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-name">ALLIANZ Ops \x2014 Image Analyzer</div>
+    <div class="hdr-sub">OCR-powered server screenshot analysis &bull; extracts text &bull; reports issues</div>
+  </div>
+  <div class="hdr-tag">
+    <div class="engine-status">
+      <div class="engine-dot" id="eng-dot"></div>
+      <span id="eng-label">OCR engine not loaded</span>
+    </div>
+    <span class="ocr-badge">Tesseract OCR</span>
+    <a class="back-btn" href="AllianzOps_SOSScan.html">&#8617; Back to SOS Analyzer</a>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- LEFT: upload + queue -->
+  <div class="left">
+    <div class="left-inner">
+
+      <div class="drop-zone" id="drop-zone"
+        ondragover="event.preventDefault();this.classList.add('drag-over')"
+        ondragleave="this.classList.remove('drag-over')"
+        ondrop="event.preventDefault();this.classList.remove('drag-over');handleDrop(event)"
+        onclick="document.getElementById('file-input').click()">
+        <input type="file" id="file-input" accept="image/*" multiple style="display:none"
+          onchange="handleFiles(this.files);this.value=''">
+        <div class="drop-icon">&#128247;</div>
+        <div class="drop-title">Drop server screenshots here</div>
+        <div class="drop-sub">
+          terminal output &bull; top / htop &bull; df / iostat<br>
+          journal errors &bull; Grafana panels &bull; any server screenshot
+        </div>
+        <label class="browse-btn" for="file-input">Browse Images</label>
+      </div>
+
+      <!-- Context note -->
+      <div class="note-wrap">
+        <div class="note-label">Context / Focus</div>
+        <textarea class="note-inp" id="ctx-note" rows="3"
+          placeholder="Optional: describe what to look for...&#10;e.g. check for high CPU causes&#10;identify disk space issues&#10;find authentication failures"></textarea>
+      </div>
+
+      <!-- Analyse button -->
+      <button class="analyse-btn" id="analyse-btn" onclick="analyseAll()" disabled>
+        &#128270; Extract Text &amp; Analyse
+      </button>
+
+      <!-- Progress -->
+      <div class="prog-wrap" id="prog-wrap">
+        <div class="prog-label" id="prog-label">Initialising OCR...</div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+      </div>
+
+      <!-- Queue -->
+      <div id="queue-section" style="display:none">
+        <div class="queue-hdr">
+          <span>Images (<span id="queue-count">0</span>)</span>
+          <span class="queue-clear" onclick="clearAll()">Clear all</span>
+        </div>
+        <div id="queue-list"></div>
+      </div>
+
+      <!-- Log -->
+      <div style="margin-top:12px">
+        <div class="queue-hdr"><span>Activity log</span></div>
+        <div class="log-wrap" id="log-con"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RIGHT: report -->
+  <div class="right">
+    <div class="right-inner" id="right-inner">
+
+      <!-- Welcome -->
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">&#128270;</div>
+        <div class="welcome-title">Server Screenshot Analyzer</div>
+        <div class="welcome-sub">
+          Drop screenshots of your server&rsquo;s terminal, monitoring tools, or logs.<br>
+          Tesseract OCR reads the text, then the same pattern engine used in the SOS Analyzer<br>
+          detects CPU, memory, disk, network, and security issues.
+        </div>
+        <div class="how-grid">
+          <div class="how-card">
+            <div class="how-num">01</div>
+            <div class="how-title">Drop images</div>
+            <div class="how-desc">Any screenshot \x2014 top, df, journal, Grafana, htop, netstat, auth.log</div>
+          </div>
+          <div class="how-card">
+            <div class="how-num">02</div>
+            <div class="how-title">OCR extracts text</div>
+            <div class="how-desc">Tesseract reads every number, hostname, error message, and metric</div>
+          </div>
+          <div class="how-card">
+            <div class="how-num">03</div>
+            <div class="how-title">Report issues</div>
+            <div class="how-desc">Same detectors as the SOS Analyzer \x2014 OOM, disk full, high load, auth failures, segfaults</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report output -->
+      <div id="report-out" style="display:none"></div>
+
+    </div>
+  </div>
+
+</div><!-- layout -->
+
+<script>
+/* ================================================================
+   GLOBALS
+================================================================ */
+var Tesseract = null;
+var _queue = [];          /* [{id, name, dataUrl, width, height, sizeKB, status, ocrText, ocrConf, findings}] */
+var _workerReady = false;
+var _worker = null;
+var _loadingTesseract = false;
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function log(msg, col){
+  var el=document.getElementById('log-con');
+  if(!el)return;
+  var d=document.createElement('div');
+  d.className='log-line';
+  d.style.color=col||'var(--mu)';
+  d.textContent='> '+msg;
+  el.insertBefore(d,el.firstChild);
+  if(el.children.length>40)el.removeChild(el.lastChild);
+}
+
+function setProgress(pct, label){
+  var pw=document.getElementById('prog-wrap');
+  var pf=document.getElementById('prog-fill');
+  var pl=document.getElementById('prog-label');
+  if(pw)pw.style.display='block';
+  if(pf)pf.style.width=pct+'%';
+  if(pl)pl.textContent=label||'';
+}
+
+function hideProgress(){
+  var pw=document.getElementById('prog-wrap');
+  if(pw)pw.style.display='none';
+}
+
+/* ================================================================
+   TESSERACT LOADER  (lazy \x2014 only when first analyse runs)
+================================================================ */
+function loadTesseract(cb){
+  if(Tesseract){ cb(null); return; }
+  if(_loadingTesseract){ setTimeout(function(){ loadTesseract(cb); },300); return; }
+  _loadingTesseract=true;
+  setEngineStatus('loading','Loading OCR engine...');
+  log('Downloading Tesseract.js from CDN...');
+  setProgress(5,'Loading Tesseract OCR engine...');
+
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  s.onload=function(){
+    Tesseract=window.Tesseract||window.tesseract;
+    if(!Tesseract&&typeof createWorker!=='undefined') Tesseract={createWorker:createWorker};
+    if(!Tesseract){cb('Tesseract not found on window after load');return;}
+    log('Tesseract.js loaded \x2014 initialising worker...','#34d399');
+    setProgress(15,'Initialising OCR worker...');
+    createOCRWorker(cb);
+  };
+  s.onerror=function(){
+    _loadingTesseract=false;
+    setEngineStatus('err','OCR engine failed \x2014 check internet');
+    cb('Failed to load Tesseract.js from CDN. Internet connection required for first load.');
+  };
+  document.head.appendChild(s);
+}
+
+async function createOCRWorker(cb){
+  try {
+    var TesseractLib = window.Tesseract;
+    _worker = await TesseractLib.createWorker('eng', 1, {
+      logger: function(m){
+        if(m.status==='recognizing text'){
+          setProgress(40+Math.round(m.progress*50), 'OCR: '+Math.round(m.progress*100)+'%');
+        }
+      }
+    });
+    _workerReady=true;
+    _loadingTesseract=false;
+    setEngineStatus('ok','OCR engine ready');
+    log('OCR worker ready','#34d399');
+    setProgress(100,'Ready');
+    setTimeout(hideProgress,800);
+    cb(null);
+  } catch(e){
+    _loadingTesseract=false;
+    setEngineStatus('err','OCR init failed');
+    cb('OCR worker init failed: '+e.message);
+  }
+}
+
+function setEngineStatus(state, label){
+  var dot=document.getElementById('eng-dot');
+  var lbl=document.getElementById('eng-label');
+  if(dot){ dot.className='engine-dot'+(state==='ok'?' ok':state==='err'?' err':''); }
+  if(lbl) lbl.textContent=label;
+}
+
+/* ================================================================
+   FILE HANDLING
+================================================================ */
+function handleDrop(e){
+  var files=e.dataTransfer.files;
+  if(files&&files.length) handleFiles(files);
+}
+
+function handleFiles(files){
+  Array.from(files).forEach(function(f){
+    if(!f.type.startsWith('image/')) return;
+    var reader=new FileReader();
+    reader.onload=function(ev){
+      var img=new Image();
+      img.onload=function(){
+        var entry={
+          id:'img-'+Date.now()+'-'+Math.random().toString(36).slice(2,5),
+          name:f.name, dataUrl:ev.target.result,
+          width:img.width, height:img.height,
+          sizeKB:Math.round(f.size/1024),
+          status:'pending', ocrText:'', ocrConf:0, findings:[]
+        };
+        _queue.push(entry);
+        renderQueue();
+        log('Added: '+esc(f.name)+' ('+img.width+'x'+img.height+', '+entry.sizeKB+' KB)');
+        document.getElementById('analyse-btn').disabled=false;
+      };
+      img.src=ev.target.result;
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function removeItem(id){
+  _queue=_queue.filter(function(i){return i.id!==id;});
+  renderQueue();
+  if(_queue.length===0) document.getElementById('analyse-btn').disabled=true;
+}
+
+function clearAll(){
+  _queue=[];
+  renderQueue();
+  document.getElementById('report-out').style.display='none';
+  document.getElementById('welcome').style.display='flex';
+  document.getElementById('analyse-btn').disabled=true;
+}
+
+function renderQueue(){
+  var el=document.getElementById('queue-list');
+  var sec=document.getElementById('queue-section');
+  var cnt=document.getElementById('queue-count');
+  if(!el) return;
+  if(_queue.length===0){ sec.style.display='none'; el.innerHTML=''; return; }
+  sec.style.display='block';
+  cnt.textContent=_queue.length;
+  el.innerHTML=_queue.map(function(img){
+    var crits=img.findings.filter(function(f){return f.sev==='CRITICAL';}).length;
+    var warns=img.findings.filter(function(f){return f.sev==='WARNING';}).length;
+    var statusCls=img.status==='done'?'done':img.status==='error'?'err':img.status==='ocr'?'ocr':'';
+    var statusTxt=img.status==='done'?'Done \u2014 '+img.findings.length+' finding(s)':
+      img.status==='error'?'OCR failed':img.status==='ocr'?'Analysing...':'Pending';
+    return '<div class="img-item '+statusCls+'" onclick="showResult(\''+esc(img.id)+'\')" id="qi-'+esc(img.id)+'">'
+      +'<img class="img-thumb" src="'+img.dataUrl+'" alt="'+esc(img.name)+'">'
+      +'<div class="img-meta">'
+        +'<div class="img-name">'+esc(img.name.substring(0,26))+'</div>'
+        +'<div class="img-dims">'+img.width+'\u00d7'+img.height+' \u00b7 '+img.sizeKB+' KB</div>'
+        +'<div class="img-status '+statusCls+'">'+statusTxt+'</div>'
+        +(img.status==='done'?'<div class="img-sev-row">'
+            +(crits?'<span class="sev-chip sev-cr">'+crits+' critical</span>':'')
+            +(warns?'<span class="sev-chip sev-wa">'+warns+' warning</span>':'')
+            +(!crits&&!warns?'<span class="sev-chip sev-ok">No issues</span>':'')
+          +'</div>':'')
+      +'</div>'
+      +'<button class="img-remove" onclick="event.stopPropagation();removeItem(\''+esc(img.id)+'\')">&#10005;</button>'
+    +'</div>';
+  }).join('');
+}
+
+/* ================================================================
+   ANALYSE PIPELINE
+================================================================ */
+async function analyseAll(){
+  var pending=_queue.filter(function(i){return i.status==='pending'||i.status==='error';});
+  if(!pending.length){ log('Nothing to analyse'); return; }
+
+  document.getElementById('analyse-btn').disabled=true;
+  document.getElementById('welcome').style.display='none';
+
+  /* Load Tesseract if needed */
+  await new Promise(function(resolve){
+    loadTesseract(function(err){
+      if(err){ log('OCR load error: '+err,'#fb7185'); resolve(); }
+      else resolve();
+    });
+  });
+
+  if(!_workerReady){
+    log('OCR engine not ready','#fb7185');
+    document.getElementById('analyse-btn').disabled=false;
+    return;
+  }
+
+  var ctx=document.getElementById('ctx-note').value.trim();
+
+  for(var i=0;i<pending.length;i++){
+    var img=pending[i];
+    img.status='ocr';
+    renderQueue();
+    setProgress(5,'OCR: '+esc(img.name)+' ('+(i+1)+'/'+pending.length+')...');
+    log('OCR: '+esc(img.name));
+
+    try {
+      var result=await _worker.recognize(img.dataUrl);
+      img.ocrText=result.data.text||'';
+      img.ocrConf=result.data.confidence||0;
+      log('OCR done: '+img.ocrText.length+' chars, confidence '+Math.round(img.ocrConf)+'%','#34d399');
+
+      /* Run server analysis on extracted text */
+      img.findings=analyseServerText(img.ocrText, img.name, ctx);
+      img.status='done';
+    } catch(e){
+      img.ocrText=''; img.findings=[]; img.status='error';
+      log('OCR error on '+esc(img.name)+': '+e.message,'#fb7185');
+    }
+    renderQueue();
+  }
+
+  hideProgress();
+  renderFullReport(ctx);
+  document.getElementById('analyse-btn').disabled=false;
+  log('Analysis complete: '+pending.length+' image(s)','#34d399');
+}
+
+/* ================================================================
+   SERVER TEXT ANALYSIS ENGINE
+   Same pattern families as the SOS Analyzer
+================================================================ */
+function analyseServerText(text, filename, ctx){
+  if(!text||!text.trim()) return [{sev:'INFO',cat:'OCR',msg:'No text extracted from image',detail:'OCR returned empty result. The image may be too blurry, have low contrast, or not contain text.'}];
+
+  var findings=[];
+  var lines=text.split('\n');
+  var t=text;
+  var tLow=t.toLowerCase();
+  var nameLow=(filename||'').toLowerCase();
+
+  function add(sev,cat,msg,detail,matchedLines){
+    findings.push({sev:sev,cat:cat,msg:msg,detail:detail||'',lines:matchedLines||[]});
+  }
+
+  /* \x2500\x2500 CPU & Load \x2500\x2500 */
+  var loadM=t.match(/load average[s]?:\s*([\d.]+)/i);
+  if(loadM){
+    var l1=parseFloat(loadM[1]);
+    var cpuM=t.match(/(\d+)\s*CPU|(\d+)\s*core|(\d+)\s*processor/i);
+    var cpus=cpuM?parseInt(cpuM[1]||cpuM[2]||cpuM[3]):1;
+    var ratio=l1/cpus;
+    if(ratio>4) add('CRITICAL','CPU','Load average critical: '+l1+' on '+cpus+' CPU(s) ('+ratio.toFixed(1)+'x)','System is severely overloaded. Investigate with: ps aux --sort=-%cpu | head -20',[loadM[0]]);
+    else if(ratio>2) add('WARNING','CPU','High load average: '+l1+' ('+ratio.toFixed(1)+'x capacity)','System load exceeds CPU capacity.',[loadM[0]]);
+  }
+
+  /* CPU % from top/htop */
+  var cpuPctM=t.match(/Cpu[s]?\s*[:\(]?\s*([\d.]+)\s*%?\s*us/i)||t.match(/(\d+\.\d+)\s*%?\s*user/i);
+  if(cpuPctM){
+    var cpuPct=parseFloat(cpuPctM[1]);
+    if(cpuPct>90) add('CRITICAL','CPU','CPU user time critical: '+cpuPct+'%','Process(es) consuming almost all CPU cycles.');
+    else if(cpuPct>75) add('WARNING','CPU','High CPU user time: '+cpuPct+'%','');
+  }
+
+  var cpuWait=t.match(/(\d+\.?\d*)\s*%?\s*(?:wa|wait|iowait)/i);
+  if(cpuWait&&parseFloat(cpuWait[1])>20)
+    add('WARNING','CPU','High I/O wait: '+cpuWait[1]+'%','Processes waiting for disk I/O. Check disk health: iostat -x 1 5');
+
+  /* \x2500\x2500 Memory \x2500\x2500 */
+  var memM=t.match(/(?:Mem|Swap).*?(\d+)\s*[kKmMgG].*?(\d+)\s*[kKmMgG].*?(\d+)\s*[kKmMgG]/i);
+  if(memM){
+    var nums=[parseInt(memM[1]),parseInt(memM[2]),parseInt(memM[3])];
+    /* heuristic: largest is total, smallest free is used */
+    var total=Math.max.apply(null,nums);
+    var free=Math.min.apply(null,nums);
+    var usedPct=total>0?((total-free)/total)*100:0;
+    if(usedPct>95) add('CRITICAL','Memory','Memory critically low: '+usedPct.toFixed(0)+'% used','System may be swapping heavily. Check: free -h && cat /proc/meminfo');
+    else if(usedPct>85) add('WARNING','Memory','High memory usage: '+usedPct.toFixed(0)+'% used','');
+  }
+
+  /* Explicit low memory */
+  if(/out.?of memory|oom.?kill|memory.?exhausted|cannot allocate/i.test(t))
+    add('CRITICAL','Memory','Out-of-Memory event detected','OOM killer may have terminated processes. Check: dmesg | grep -i oom',
+      lines.filter(function(l){return /oom|out.?of.?memory|kill/i.test(l);}).slice(0,4));
+
+  /* \x2500\x2500 Disk \x2500\x2500 */
+  var diskMatches=t.match(/(\d{1,3})%\s+\/[^\s]*/g)||[];
+  diskMatches.forEach(function(m){
+    var pct=parseInt(m);
+    if(pct>=95) add('CRITICAL','Disk','Disk usage critical: '+m.trim(),'Filesystem nearly full. Free space immediately or expand.');
+    else if(pct>=85) add('WARNING','Disk','High disk usage: '+m.trim(),'');
+  });
+
+  if(/no space left|disk full|enospc/i.test(t))
+    add('CRITICAL','Disk','Disk full error detected','I/O operations failing due to no space.',
+      lines.filter(function(l){return /no space|enospc|disk full/i.test(l);}).slice(0,3));
+
+  /* Inode exhaustion */
+  if(/inode|inodes/i.test(t)){
+    var inodeM=t.match(/(\d{2,3})%.*inode|inode.*(\d{2,3})%/i);
+    if(inodeM&&parseInt(inodeM[1]||inodeM[2])>=90)
+      add('WARNING','Disk','Inode usage high: '+(inodeM[1]||inodeM[2])+'%','Running out of inodes prevents new file creation even with free space.');
+  }
+
+  /* \x2500\x2500 Swap \x2500\x2500 */
+  var swapM=t.match(/Swap.*?(\d+).*?(\d+).*?(\d+)/i);
+  if(swapM){
+    var sTotal=parseInt(swapM[1]),sFree=parseInt(swapM[3]);
+    if(sTotal>0&&sFree<sTotal*0.1) add('WARNING','Memory','Swap nearly exhausted ('+sFree+' free)','System under heavy memory pressure.');
+  }
+  if(/swapping|heavy.?swap|swap.?thrash/i.test(t))
+    add('WARNING','Memory','Swap activity detected','Disk-backed swap active \x2014 performance severely degraded.');
+
+  /* \x2500\x2500 Network \x2500\x2500 */
+  var failedConns=lines.filter(function(l){return /connection refused|connection timed out|network unreachable|no route to host/i.test(l);});
+  if(failedConns.length) add('WARNING','Network','Network connection failures ('+failedConns.length+')',
+    'Services unable to connect.', failedConns.slice(0,4));
+
+  if(/packet.?loss|dropped.?packet|rx.?error|tx.?error/i.test(t)){
+    var pktM=t.match(/(\d+)%?\s*packet.?loss/i);
+    var loss=pktM?parseFloat(pktM[1]):0;
+    if(loss>0) add(loss>20?'CRITICAL':'WARNING','Network','Packet loss detected'+(loss?' ('+loss+'%)':''),
+      'Network interface degraded. Check: ip -s link && ethtool eth0');
+  }
+
+  /* \x2500\x2500 Services & processes \x2500\x2500 */
+  var failedSvcs=lines.filter(function(l){return /failed|inactive.*dead|unit.*failed|service.*(stopped|crashed)/i.test(l);});
+  if(failedSvcs.length) add('WARNING','Services','Failed services detected ('+failedSvcs.length+')',
+    'Check: systemctl list-units --failed', failedSvcs.slice(0,5));
+
+  /* \x2500\x2500 Log errors \x2500\x2500 */
+  var errLines=lines.filter(function(l){return /\b(error|err)\b/i.test(l)&&!/no error/i.test(l);});
+  var critLines=lines.filter(function(l){return /\b(critical|crit|fatal|emerg|alert)\b/i.test(l);});
+  var segLines=lines.filter(function(l){return /segfault|sigsegv|core dump/i.test(l);});
+  var oomLines=lines.filter(function(l){return /oom|out.?of.?memory|killed.*memory/i.test(l);});
+
+  if(critLines.length) add('CRITICAL','Logs','Critical log entries ('+critLines.length+')','',critLines.slice(0,5));
+  if(segLines.length)  add('CRITICAL','Logs','Segfault / core dump ('+segLines.length+')','',segLines.slice(0,5));
+  if(oomLines.length)  add('CRITICAL','Logs','OOM events ('+oomLines.length+')','',oomLines.slice(0,5));
+  if(errLines.length>3)add('WARNING','Logs','Error lines ('+errLines.length+')','',errLines.slice(0,5));
+
+  /* \x2500\x2500 Security \x2500\x2500 */
+  var authFail=lines.filter(function(l){return /authentication failure|failed password|invalid user|pam_unix.*failure|sudo.*incorrect/i.test(l);});
+  if(authFail.length>2) add('WARNING','Security','Auth failures ('+authFail.length+')',
+    'Possible brute-force attempt. Check: lastb | head -20', authFail.slice(0,5));
+
+  if(/permission denied|access denied|selinux.*denied|avc.*denied/i.test(t)){
+    var denLines=lines.filter(function(l){return /permission denied|access denied|avc.*denied/i.test(l);});
+    if(denLines.length) add('WARNING','Security','Permission / SELinux denials ('+denLines.length+')','',denLines.slice(0,4));
+  }
+
+  if(/sudo.*command not found|sudo.*not allowed/i.test(t))
+    add('WARNING','Security','Sudo policy violation detected','User attempting disallowed commands.');
+
+  /* \x2500\x2500 Java / App server (Tomcat, JVM) \x2500\x2500 */
+  if(/java|tomcat|jvm|heap|stacktrace|exception/i.test(t)){
+    var javaExc=lines.filter(function(l){return /Exception|Error.*Exception|Caused by:/i.test(l);});
+    var oomErr=lines.filter(function(l){return /OutOfMemoryError|StackOverflowError|GC overhead/i.test(l);});
+    if(oomErr.length) add('CRITICAL','JVM','JVM OOM / GC overhead ('+oomErr.length+')','Increase heap: -Xmx or investigate memory leak.',oomErr.slice(0,5));
+    if(javaExc.length>2) add('WARNING','JVM','Java exceptions ('+javaExc.length+')','',javaExc.slice(0,5));
+  }
+
+  /* \x2500\x2500 Kernel \x2500\x2500 */
+  var kernelWarn=lines.filter(function(l){return /kernel.*warn|BUG:|Oops:|call trace|rcu_sched|soft lockup|hung task/i.test(l);});
+  if(kernelWarn.length) add('WARNING','Kernel','Kernel warnings ('+kernelWarn.length+')','',kernelWarn.slice(0,4));
+
+  if(/soft lockup|hard lockup|rcu_sched self-detected stall/i.test(t))
+    add('CRITICAL','Kernel','CPU soft/hard lockup detected','System scheduler stall \x2014 potential kernel bug or hardware issue.');
+
+  /* \x2500\x2500 Hostname / basic info \x2500\x2500 */
+  var hostM=t.match(/(?:hostname|host):\s*([^\s\n]+)/i)||t.match(/^([a-z][a-z0-9\-\.]+)\s+(?:up|login)/im);
+  if(hostM&&findings.length===0)
+    add('INFO','System','Host identified: '+hostM[1],'No critical issues detected in extracted text.');
+
+  /* Context-specific focus */
+  if(ctx&&ctx.trim()){
+    var ctxLow=ctx.toLowerCase();
+    var ctxLines=lines.filter(function(l){
+      var words=ctxLow.split(/\s+/).filter(function(w){return w.length>3;});
+      return words.some(function(w){return l.toLowerCase().indexOf(w)>=0;});
+    });
+    if(ctxLines.length)
+      add('INFO','Context','Context match: '+ctxLines.length+' line(s) match "'+ctx.substring(0,50)+'"','Lines from your focus area:',ctxLines.slice(0,5));
+  }
+
+  /* If nothing found */
+  if(findings.length===0)
+    findings.push({sev:'INFO',cat:'System',msg:'No server issues detected in extracted text',
+      detail:'OCR confidence: '+Math.round(0)+'%. If issues are expected, ensure the screenshot is clear and high-contrast.',lines:[]});
+
+  /* Sort: CRITICAL first */
+  findings.sort(function(a,b){
+    var o={CRITICAL:0,WARNING:1,INFO:2};
+    return (o[a.sev]||2)-(o[b.sev]||2);
+  });
+
+  return findings;
+}
+
+/* ================================================================
+   REPORT RENDERER
+================================================================ */
+function renderFullReport(ctx){
+  var el=document.getElementById('report-out');
+  if(!el) return;
+  el.style.display='block';
+  document.getElementById('welcome').style.display='none';
+
+  var done=_queue.filter(function(i){return i.status==='done';});
+  if(!done.length){ el.innerHTML='<p style="color:var(--mu)">No results yet.</p>'; return; }
+
+  /* Summary counts across all images */
+  var allFindings=[];
+  done.forEach(function(img){ allFindings=allFindings.concat(img.findings); });
+  var totalCrit=allFindings.filter(function(f){return f.sev==='CRITICAL';}).length;
+  var totalWarn=allFindings.filter(function(f){return f.sev==='WARNING';}).length;
+  var totalInfo=allFindings.filter(function(f){return f.sev==='INFO';}).length;
+
+  var h='';
+
+  /* Summary row */
+  h+='<div class="report-section">';
+  h+='<div class="sec-hdr"><div class="sec-ico cyan">&#128200;</div><div><div class="sec-title">Analysis Summary</div>';
+  h+='<div class="sec-sub">'+done.length+' image(s) analysed &bull; '+new Date().toLocaleString()+'</div></div></div>';
+  h+='<div class="sum-row">';
+  h+='<div class="sum-card"><div class="sum-val cr">'+totalCrit+'</div><div class="sum-lbl">Critical</div></div>';
+  h+='<div class="sum-card"><div class="sum-val wa">'+totalWarn+'</div><div class="sum-lbl">Warnings</div></div>';
+  h+='<div class="sum-card"><div class="sum-val info">'+totalInfo+'</div><div class="sum-lbl">Info</div></div>';
+  h+='<div class="sum-card"><div class="sum-val">'+done.length+'</div><div class="sum-lbl">Images</div></div>';
+  h+='</div>';
+
+  /* Categories breakdown */
+  var cats={};
+  allFindings.forEach(function(f){if(f.cat)cats[f.cat]=(cats[f.cat]||0)+1;});
+  if(Object.keys(cats).length>0){
+    h+='<div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px">';
+    Object.keys(cats).sort().forEach(function(cat){
+      h+='<span style="font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;background:rgba(56,189,248,.1);color:var(--info);border:1px solid rgba(56,189,248,.25)">'+esc(cat)+' ('+cats[cat]+')</span>';
+    });
+    h+='</div>';
+  }
+  h+='</div>';
+
+  /* Per-image sections */
+  done.forEach(function(img, idx){
+    var crits=img.findings.filter(function(f){return f.sev==='CRITICAL';});
+    var warns=img.findings.filter(function(f){return f.sev==='WARNING';});
+    var sevCls=crits.length?'red':warns.length?'purple':'green';
+    var sevLabel=crits.length?crits.length+' critical':warns.length?warns.length+' warning':'Clean';
+
+    h+='<div class="report-section" id="rs-'+esc(img.id)+'">';
+    h+='<div class="sec-hdr">'
+      +'<div class="sec-ico '+sevCls+'">&#128247;</div>'
+      +'<div style="flex:1;min-width:0">'
+        +'<div class="sec-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(img.name)+'</div>'
+        +'<div class="sec-sub">'+img.width+'\u00d7'+img.height+' \u00b7 '+img.sizeKB+' KB \u00b7 OCR confidence: '+Math.round(img.ocrConf)+'% \u00b7 '+esc(sevLabel)+'</div>'
+      +'</div>'
+    +'</div>';
+
+    /* Thumbnail */
+    h+='<img class="report-img" src="'+img.dataUrl+'" style="max-height:200px;object-fit:contain;background:rgba(5,12,30,.8);cursor:zoom-in" onclick="lightbox(\''+esc(img.id)+'\')">';
+    h+='<button class="img-expand-btn" onclick="lightbox(\''+esc(img.id)+'\')">&#128269; Click to expand</button>';
+
+    /* Findings */
+    if(img.findings.length===0||( img.findings.length===1&&img.findings[0].sev==='INFO'&&img.findings[0].cat==='System')){
+      h+='<div class="no-findings"><div class="no-findings-ico">&#10003;</div>'
+        +'<div class="no-findings-msg">No server issues detected</div>'
+        +'<div class="no-findings-sub">OCR extracted '+img.ocrText.length+' characters. All patterns checked clean.</div></div>';
+    } else {
+      img.findings.forEach(function(f){
+        var sc={'CRITICAL':'cr','WARNING':'wa','INFO':'info'}[f.sev]||'info';
+        h+='<div class="finding-card '+sc+'">';
+        h+='<div class="fc-hdr">'
+          +'<span class="fc-pill '+sc+'">'+esc(f.sev)+'</span>'
+          +'<div style="flex:1">'
+            +'<div class="fc-msg">'+esc(f.msg)+'</div>'
+            +'<div class="fc-cat">'+esc(f.cat)+'</div>'
+          +'</div>'
+        +'</div>';
+        if(f.detail) h+='<div class="fc-detail">'+esc(f.detail)+'</div>';
+        if(f.lines&&f.lines.length){
+          h+='<div class="fc-lines">';
+          f.lines.slice(0,5).forEach(function(ln){
+            h+='<div class="fc-line-row">'+esc(ln)+'</div>';
+          });
+          h+='</div>';
+        }
+        h+='</div>';
+      });
+    }
+
+    /* Extracted text (collapsible) */
+    if(img.ocrText){
+      var ocrId='ocr-'+esc(img.id);
+      h+='<div style="margin-top:14px">';
+      h+='<button onclick="toggleOCR(\''+ocrId+'\')" style="background:rgba(46,79,154,.2);border:1px solid rgba(46,79,154,.4);color:var(--tx2);padding:6px 14px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;margin-bottom:8px">&#128196; Show / hide extracted text ('+img.ocrText.length+' chars)</button>';
+      h+='<div id="'+ocrId+'" style="display:none">';
+      h+='<div class="ocr-text-wrap">'+esc(img.ocrText)+'</div>';
+      h+='<div class="ocr-conf">OCR confidence: '+Math.round(img.ocrConf)+'%</div>';
+      h+='</div></div>';
+    }
+
+    /* AI button */
+    h+='<button class="ai-btn" id="ai-btn-'+esc(img.id)+'" onclick="aiAnalyseImg(\''+esc(img.id)+'\')">&#129302; AI Deep Analysis</button>';
+    h+='<div class="ai-response" id="ai-resp-'+esc(img.id)+'">'
+      +'<div class="ai-response-hdr"><span>&#129302; AI Analysis</span><span id="ai-model-tag-'+esc(img.id)+'" style="font-size:10px;color:#a78bfa"></span></div>'
+      +'<div class="ai-body" id="ai-body-'+esc(img.id)+'"></div>'
+    +'</div>';
+
+    h+='</div>'; /* report-section */
+  });
+
+  el.innerHTML=h;
+}
+
+function showResult(id){
+  var img=_queue.find(function(i){return i.id===id;});
+  if(!img||img.status!=='done') return;
+  /* Scroll to section */
+  var sec=document.getElementById('rs-'+id);
+  if(sec) sec.scrollIntoView({behavior:'smooth'});
+  /* Highlight queue item */
+  document.querySelectorAll('.img-item').forEach(function(el){el.classList.remove('active');});
+  var qi=document.getElementById('qi-'+id);
+  if(qi) qi.classList.add('active');
+}
+
+function toggleOCR(id){
+  var el=document.getElementById(id);
+  if(el) el.style.display=el.style.display==='none'?'block':'none';
+}
+
+function lightbox(id){
+  var img=_queue.find(function(i){return i.id===id;});
+  if(!img) return;
+  var ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:zoom-out;backdrop-filter:blur(8px)';
+  ov.onclick=function(){document.body.removeChild(ov);};
+  var imgEl=document.createElement('img');
+  imgEl.src=img.dataUrl;
+  imgEl.style.cssText='max-width:92vw;max-height:90vh;object-fit:contain;border-radius:10px;border:1px solid rgba(0,217,255,.3);box-shadow:0 8px 40px rgba(0,0,0,.7)';
+  imgEl.onclick=function(e){e.stopPropagation();};
+  ov.appendChild(imgEl);
+  document.body.appendChild(ov);
+  var kh=function(e){if(e.key==='Escape'){document.body.removeChild(ov);document.removeEventListener('keydown',kh);}};
+  document.addEventListener('keydown',kh);
+}
+
+/* ================================================================
+   AI INTEGRATION  (same config as SOS Analyzer)
+================================================================ */
+var AI={
+  provider:'groq',key:'',model:'',baseUrl:'',enabled:false,
+  MODELS:{
+    openai:['gpt-4o','gpt-4o-mini','gpt-4-turbo'],
+    groq:['llama-3.3-70b-versatile','llama-3.2-11b-vision-preview','llama-3.2-90b-vision-preview','llama-3.1-8b-instant'],
+    ollama:['llava','llava:13b','llama3.2-vision','phi3','llama3.2'],
+    custom:[]
+  },
+  VISION_MODELS:['gpt-4o','gpt-4o-mini','gpt-4-turbo','llama-3.2-11b-vision-preview','llama-3.2-90b-vision-preview','llava','llava:13b','llama3.2-vision'],
+  ENDPOINTS:{
+    openai:'https://api.openai.com/v1/chat/completions',
+    groq:'https://api.groq.com/openai/v1/chat/completions',
+    ollama:'http://localhost:11434/v1/chat/completions',
+    custom:''
+  }
+};
+(function(){try{var s=localStorage.getItem('sosscan_ai');if(s){var raw=s;try{raw=decodeURIComponent(escape(atob(s)));}catch(e2){}Object.assign(AI,JSON.parse(raw));}}catch(e){}})();
+
+function isVision(){return AI.VISION_MODELS.indexOf(AI.model||AI.MODELS[AI.provider][0])>=0;}
+
+async function aiAnalyseImg(id){
+  var img=_queue.find(function(i){return i.id===id;});
+  if(!img) return;
+  if(!AI.enabled||!AI.key){
+    alert('Configure AI in the SOS Analyzer first \x2014 settings are shared.\nGroq is free: console.groq.com');
+    return;
+  }
+
+  var resp=document.getElementById('ai-resp-'+id);
+  var body=document.getElementById('ai-body-'+id);
+  var tag=document.getElementById('ai-model-tag-'+id);
+  var btn=document.getElementById('ai-btn-'+id);
+  if(!resp||!body) return;
+
+  resp.style.display='block'; resp.classList.add('visible');
+  body.innerHTML='<div class="ai-status"><div class="ai-dot"></div><span>Calling '+AI.provider+'...</span></div>';
+  if(btn) btn.disabled=true;
+  if(tag){ var mdl=AI.model||AI.MODELS[AI.provider][0]; tag.textContent=mdl; }
+
+  var ctx=document.getElementById('ctx-note').value.trim();
+  var findingsSummary=img.findings.map(function(f){return '['+f.sev+'] '+f.cat+': '+f.msg;}).join('\n');
+
+  /* Build prompt */
+  var prompt='SERVER SCREENSHOT ANALYSIS\n'
+    +'File: '+img.name+' ('+img.width+'x'+img.height+')\n'
+    +'OCR confidence: '+Math.round(img.ocrConf)+'%\n\n'
+    +'EXTRACTED TEXT:\n'+img.ocrText.substring(0,3000)+'\n\n'
+    +'OFFLINE FINDINGS:\n'+findingsSummary+'\n\n'
+    +(ctx?'FOCUS: '+ctx+'\n\n':'')
+    +'Provide: 1) What this screenshot shows 2) Identified server issues with severity '
+    +'3) Root cause analysis 4) Specific runnable commands to investigate/fix '
+    +'5) Priority action plan. Use markdown.';
+
+  var ep=AI.provider==='custom'?AI.baseUrl+'/chat/completions':AI.ENDPOINTS[AI.provider];
+  var mdl=AI.model||AI.MODELS[AI.provider][0];
+  var hdrs={'Content-Type':'application/json'};
+  if(AI.provider!=='ollama') hdrs['Authorization']='Bearer '+AI.key;
+
+  /* Build message \x2014 use vision if model supports it */
+  var userContent;
+  if(isVision()){
+    userContent=[{type:'text',text:prompt},{type:'image_url',image_url:{url:img.dataUrl,detail:'high'}}];
+  } else {
+    userContent=prompt;
+  }
+
+  var sysPrompt='You are a senior Linux/RHEL systems engineer. Analyze server screenshots. '
+    +'Use markdown: **bold** for critical items, ## for sections, - for bullets, `code` for commands. '
+    +'Be specific and actionable. Always end with a numbered PRIORITY ACTION PLAN.';
+
+  try {
+    var r=await fetch(ep,{method:'POST',headers:hdrs,body:JSON.stringify({
+      model:mdl,
+      messages:[{role:'system',content:sysPrompt},{role:'user',content:userContent}],
+      max_tokens:1500,temperature:0.2,stream:true
+    })});
+    if(!r.ok){var et=await r.text();var em='API error '+r.status;try{var ej=JSON.parse(et);em+=': '+(ej.error&&ej.error.message?ej.error.message:et.substring(0,150));}catch(e2){em+=': '+et.substring(0,150);}body.innerHTML='<div style="color:var(--cr);font-size:12px">'+esc(em)+'</div>';if(btn)btn.disabled=false;return;}
+    var reader=r.body.getReader(),dec=new TextDecoder(),full='';
+    body.innerHTML='<span class="ai-cursor"></span>';
+    while(true){var ck=await reader.read();if(ck.done)break;
+      dec.decode(ck.value).split('\n').forEach(function(line){
+        if(!line.startsWith('data: '))return;var data=line.slice(6).trim();if(data==='[DONE]')return;
+        try{var j=JSON.parse(data);var d=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;
+          if(d){full+=d;body.innerHTML=renderMarkdown(full)+'<span class="ai-cursor"></span>';body.scrollTop=body.scrollHeight;}}catch(e2){}
+      });
+    }
+    body.innerHTML=renderMarkdown(full);
+  } catch(e){
+    body.innerHTML='<div style="color:var(--cr);font-size:12px">'+esc(e.message)+'</div>';
+  }
+  if(btn) btn.disabled=false;
+}
+
+function renderMarkdown(text){
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/```[\w]*\n?([\s\S]*?)```/g,'<pre>$1</pre>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/^## (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^### (.+)$/gm,'<h4>$1</h4>')
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+    .replace(/^[*\-] (.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]+?<\/li>)/g,'<ul>$1</ul>')
+    .replace(/<\/ul>\s*<ul>/g,'')
+    .replace(/^\d+\. (.+)$/gm,'<li>$1</li>')
+    .replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>');
+}
+</script>
+</body>
+</html>

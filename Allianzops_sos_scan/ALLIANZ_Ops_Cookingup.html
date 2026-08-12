@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ALLIANZ Ops</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;}
+body{font-family:'Segoe UI',Arial,sans-serif;color:#fff;}
+
+canvas#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;}
+.vignette{position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.82) 100%);z-index:1;pointer-events:none;}
+.scanlines{position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.06) 2px,rgba(0,0,0,.06) 4px);z-index:2;pointer-events:none;}
+
+/* ── stage ── */
+#stage{
+  position:fixed;inset:0;z-index:10;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:10px 20px;
+}
+
+/* ── hook ── */
+#hook{
+  font-size:clamp(14px,1.9vw,22px);
+  color:#ffd700;letter-spacing:.35em;
+  text-transform:uppercase;
+  opacity:0;animation:slideDown .7s ease .3s forwards;
+  margin-bottom:6px;text-align:center;
+}
+#tagline{
+  font-size:clamp(11px,1.1vw,15px);
+  color:#777;letter-spacing:.25em;
+  opacity:0;animation:slideDown .6s ease .9s forwards;
+  margin-bottom:clamp(16px,3vh,32px);text-align:center;
+}
+
+/* ── brand row ── */
+#brand{
+  display:flex;align-items:flex-end;justify-content:center;
+  gap:0;margin-bottom:clamp(8px,1.5vh,16px);
+  perspective:900px;
+}
+
+.lg{
+  display:flex;flex-direction:column;align-items:center;
+  opacity:0;transform:translateY(50px) rotateX(40deg) scale(.8);
+  transition:opacity .55s ease,transform .55s cubic-bezier(.34,1.56,.64,1);
+}
+.lg.show{opacity:1;transform:translateY(0) rotateX(0) scale(1);}
+
+.bl{
+  font-size:clamp(52px,10.5vw,130px);
+  font-weight:900;line-height:1;
+  background:linear-gradient(160deg,#fff 0%,#4fc3f7 45%,#fff 70%,#7ee8ff 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 14px rgba(79,195,247,.55));
+  animation:glowB 3.2s ease-in-out infinite;
+}
+.bl.g{
+  background:linear-gradient(160deg,#ffe566 0%,#ffd700 35%,#ff9500 65%,#ffe566 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 14px rgba(255,200,0,.6));
+  animation:glowG 3.2s ease-in-out infinite;
+}
+@keyframes glowB{0%,100%{filter:drop-shadow(0 0 12px rgba(79,195,247,.5))}50%{filter:drop-shadow(0 0 28px rgba(79,195,247,.95))}}
+@keyframes glowG{0%,100%{filter:drop-shadow(0 0 12px rgba(255,180,0,.55))}50%{filter:drop-shadow(0 0 28px rgba(255,200,0,1))}}
+
+.sw{
+  font-size:clamp(9px,.95vw,13px);
+  letter-spacing:.22em;text-transform:uppercase;
+  color:#4fc3f7;font-weight:700;
+  margin-top:3px;white-space:nowrap;
+  opacity:0;transform:translateY(8px);
+  transition:opacity .4s ease .25s,transform .4s ease .25s;
+}
+.sw.g{color:#ffd700;}
+.lg.show .sw{opacity:1;transform:translateY(0);}
+
+.gap{width:clamp(6px,1.8vw,28px);flex-shrink:0;}
+
+/* ── for line ── */
+#for-line{
+  font-size:clamp(11px,1.1vw,15px);letter-spacing:.5em;
+  color:rgba(255,255,255,.25);text-transform:uppercase;
+  opacity:0;animation:fadeIn .5s ease 3.6s forwards;
+  margin-bottom:clamp(6px,1.2vh,12px);
+}
+
+/* ── divider ── */
+.divider{
+  width:0;height:1px;
+  background:linear-gradient(90deg,transparent,#4fc3f7 30%,#ffd700 50%,#4fc3f7 70%,transparent);
+  margin:0 auto clamp(8px,1.5vh,16px);
+  animation:expandW .8s ease 4.2s forwards;
+}
+@keyframes expandW{to{width:min(640px,78vw)}}
+
+/* ── full phrase ── */
+#phrase{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  gap:clamp(3px,.5vw,8px);
+  margin-bottom:clamp(10px,2vh,22px);
+  perspective:600px;
+  min-height:clamp(20px,3vw,36px);
+}
+.pw{
+  display:inline-block;
+  font-size:clamp(13px,1.6vw,22px);
+  font-weight:700;letter-spacing:.18em;
+  opacity:0;transform:rotateY(90deg);
+  transition:opacity .45s ease,transform .45s cubic-bezier(.34,1.56,.64,1);
+  transform-origin:center center;
+}
+.pw.show{opacity:1;transform:rotateY(0deg);}
+.pw.spin{animation:wordSpin3D var(--dur,4s) linear var(--del,0s) infinite;}
+@keyframes wordSpin3D{
+  0%{transform:rotateY(0deg);}
+  100%{transform:rotateY(360deg);}
+}
+
+/* ── cooking box ── */
+#cooking{
+  background:rgba(255,215,0,.05);
+  border:1px solid rgba(255,215,0,.18);
+  border-radius:12px;
+  padding:clamp(10px,2vh,20px) clamp(18px,3vw,36px);
+  text-align:center;
+  opacity:0;animation:slideUp .7s ease 5.4s forwards;
+  max-width:min(760px,88vw);
+}
+#cooking .ct{
+  font-size:clamp(13px,1.4vw,18px);
+  letter-spacing:.28em;color:#ffd700;
+  text-transform:uppercase;margin-bottom:8px;font-weight:700;
+}
+#cooking .cs{
+  font-size:clamp(11px,1.05vw,14px);
+  color:rgba(255,255,255,.5);letter-spacing:.12em;line-height:2;
+}
+#cooking .cs strong{color:rgba(255,255,255,.8);}
+#cooking .cs em{color:#ffd700;font-style:italic;}
+
+/* ── emoji ── */
+#emojis{
+  margin-top:clamp(6px,1.2vh,14px);
+  font-size:clamp(14px,2.2vw,26px);letter-spacing:.35em;
+  opacity:0;animation:fadeIn .5s ease 6s forwards;
+  text-align:center;
+}
+
+
+
+
+/* ── footer ── */
+#footer{
+  position:fixed;bottom:14px;left:0;right:0;text-align:center;
+  font-size:clamp(6px,.65vw,9px);letter-spacing:.28em;
+  color:rgba(255,255,255,.18);z-index:10;
+  opacity:0;animation:fadeIn .5s ease 6.8s forwards;
+}
+
+/* ── keyframes ── */
+@keyframes slideDown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp  {from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn   {from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<div class="vignette"></div>
+<div class="scanlines"></div>
+
+<div id="stage">
+  <div id="hook">🔥 Something Extraordinary is Being Forged</div>
+  <div id="tagline">The kitchen is live &nbsp;·&nbsp; The recipe is ready &nbsp;·&nbsp; The future is cooking</div>
+
+  <!-- BRAND ROW -->
+  <div id="brand">
+    <div class="lg" id="la" ><div class="bl g">A</div> <div class="sw g">AI</div></div>
+    <div class="lg" id="ll1"><div class="bl g">L</div> <div class="sw g">Led</div></div>
+    <div class="lg" id="ll2"><div class="bl g">L</div> <div class="sw g">Linux</div></div>
+    <div class="lg" id="lia"><div class="bl g">IA</div><div class="sw g">InfrA</div></div>
+    <div class="lg" id="ln" ><div class="bl g">N</div> <div class="sw g">Next</div></div>
+    <div class="lg" id="lz" ><div class="bl g">Z</div> <div class="sw g">Zen</div></div>
+    <div class="gap"></div>
+    <div class="lg" id="lop"><div class="bl">Ops</div><div class="sw">Operations</div></div>
+  </div>
+
+  <div id="for-line">— &nbsp; for &nbsp; —</div>
+  <div class="divider"></div>
+
+  <!-- FULL PHRASE -->
+  <div id="phrase"></div>
+
+  <!-- COOKING -->
+  <div id="cooking">
+    <div class="ct">🚀 &nbsp; Coming Soon &nbsp; 🚀</div>
+    <div class="cs">
+      The chefs are in the kitchen &nbsp;·&nbsp; Ingredients: <strong>Intelligence · Automation · Precision</strong><br>
+      We're simmering something <strong>spectacular</strong> — expect the grand reveal <strong>very soon</strong><br>
+      <em>Stay hungry. The best dish is still being plated.</em>
+    </div>
+  </div>
+
+  <div id="emojis">🍳 &nbsp; ⚙️ &nbsp; 🤖 &nbsp; 🐧 &nbsp; ✨ &nbsp; 🔮 &nbsp; 🚀</div>
+</div>
+
+
+
+<div id="footer">ALLIANZ TECHNOLOGIES &nbsp;·&nbsp; CUSTOMER SUCCESS – LINUX &amp; AIX &nbsp;·&nbsp; HYBRID CLOUD ENABLEMENT</div>
+
+<script>
+/* ── Canvas particle background ─────────────────────────────── */
+(function(){
+  var cv = document.getElementById('bg');
+  var cx = cv.getContext('2d');
+  var W, H, stars=[], particles=[];
+
+  function resize(){ W=cv.width=window.innerWidth; H=cv.height=window.innerHeight; }
+  resize(); window.addEventListener('resize',resize);
+
+  for(var i=0;i<200;i++){
+    stars.push({x:Math.random()*3000,y:Math.random()*2000,
+      r:Math.random()*.8+.1,a:Math.random(),s:Math.random()*.005+.001});
+  }
+
+  function spawnP(){
+    particles.push({x:Math.random()*W,y:H+10,
+      vx:(Math.random()-.5)*1.1,vy:-(Math.random()*1.3+.4),
+      r:Math.random()*2.5+.8,life:1,
+      decay:Math.random()*.006+.003,
+      hue:Math.random()<.5?195+Math.random()*35:38+Math.random()*18});
+  }
+
+  function frame(){
+    cx.fillStyle='rgba(0,0,0,.16)';cx.fillRect(0,0,W,H);
+    stars.forEach(function(s){
+      s.a+=s.s;
+      var al=.25+.55*Math.abs(Math.sin(s.a));
+      cx.beginPath();cx.arc(s.x%W,s.y%H,s.r,0,Math.PI*2);
+      cx.fillStyle='rgba(255,255,255,'+al+')';cx.fill();
+    });
+    if(Math.random()<.35)spawnP();
+    particles=particles.filter(function(p){return p.life>0;});
+    particles.forEach(function(p){
+      p.x+=p.vx;p.y+=p.vy;p.life-=p.decay;
+      var g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);
+      g.addColorStop(0,'hsla('+p.hue+',100%,72%,'+(p.life*.75)+')');
+      g.addColorStop(1,'hsla('+p.hue+',100%,50%,0)');
+      cx.beginPath();cx.arc(p.x,p.y,p.r*4,0,Math.PI*2);
+      cx.fillStyle=g;cx.fill();
+    });
+    // slow sweep beam
+    var t=Date.now()/5000;
+    var bx=W/2+Math.cos(t)*W*.42;
+    var beam=cx.createRadialGradient(bx,H*.3,0,bx,H*.3,W*.48);
+    beam.addColorStop(0,'rgba(79,195,247,.035)');
+    beam.addColorStop(1,'transparent');
+    cx.fillStyle=beam;cx.fillRect(0,0,W,H);
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ── Letter stagger reveal ───────────────────────────────────── */
+var seq=[
+  {id:'la', d:1200},{id:'ll1',d:1600},{id:'ll2',d:2000},
+  {id:'lia',d:2400},{id:'ln', d:2750},{id:'lz', d:3100},
+  {id:'lop',d:3550}
+];
+seq.forEach(function(s){
+  setTimeout(function(){
+    var el=document.getElementById(s.id);
+    if(el)el.classList.add('show');
+    // flash
+    var f=document.createElement('div');
+    f.style.cssText='position:fixed;inset:0;background:rgba(255,255,255,.025);pointer-events:none;z-index:30;';
+    document.body.appendChild(f);
+    setTimeout(function(){f.remove();},180);
+  },s.d);
+});
+
+/* ── Full phrase build + flip-in + spin ─────────────────────── */
+var phraseData=[
+  {text:'Ai-Led',    color:'#ffd700',dur:3.6,del:0   },
+  {text:'Linux',     color:'#4fc3f7',dur:4.1,del:0.3 },
+  {text:'InfrA',     color:'#4fc3f7',dur:4.6,del:0.6 },
+  {text:'for',       color:'rgba(255,255,255,.28)',dur:5.2,del:0.9 },
+  {text:'Next-Zen',  color:'#ffd700',dur:3.8,del:1.2 },
+  {text:'Operations',color:'#4fc3f7',dur:4.4,del:1.5}
+];
+
+var phraseEl=document.getElementById('phrase');
+phraseData.forEach(function(pd){
+  var span=document.createElement('span');
+  span.className='pw';
+  span.textContent=pd.text;
+  span.style.color=pd.color;
+  span.style.setProperty('--dur',pd.dur+'s');
+  span.style.setProperty('--del',pd.del+'s');
+  phraseEl.appendChild(span);
+});
+
+// flip each word in at staggered time
+var phraseWords=phraseEl.querySelectorAll('.pw');
+var baseDelay=4500;
+phraseWords.forEach(function(pw,i){
+  setTimeout(function(){ pw.classList.add('show'); },baseDelay+i*180);
+});
+
+// after all flipped in, start continuous 3-D spin
+var spinStart=baseDelay+phraseWords.length*180+400;
+setTimeout(function(){
+  phraseWords.forEach(function(pw){
+    pw.classList.add('spin');
+  });
+},spinStart);
+
+
+</script>
+</body>
+</html>
