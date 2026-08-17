@@ -1,0 +1,10 @@
+filebeat.autodiscover:
+  providers:
+    - type: docker
+      hints.enabled: true
+
+output.elasticsearch:
+  hosts: ["elasticsearch:9200"]
+
+# Once running, in Kibana: Stack Management -> Data Views -> create a
+# "filebeat-*" data view, then query specific container logs from Discover.

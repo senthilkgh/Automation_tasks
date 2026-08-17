@@ -1,0 +1,24 @@
+# Usage: docker compose -f prometheus-grafana-compose.yml up -d
+# Prometheus:   http://localhost:9090
+# Grafana:      http://localhost:3000  (admin/admin)
+# node-exporter metrics feeding Prometheus: http://localhost:9100/metrics
+
+version: "3.8"
+services:
+  node-exporter:
+    image: prom/node-exporter:latest
+    ports: ["9100:9100"]
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports: ["9090:9090"]
+    depends_on: [node-exporter]
+
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    ports: ["3000:3000"]
+    depends_on: [prometheus]

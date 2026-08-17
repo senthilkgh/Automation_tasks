@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud IaaS Simulation Lab — AWS &amp; Azure, Zero Spend</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root{
+    --bg:#0d1117; --panel:#12181f; --panel-2:#161d26; --line:#232b35;
+    --text:#dce3ea; --text-dim:#8b96a3;
+    --aws:#ff9900; --moto:#4fb0e8; --azure:#3fa9f5;
+    --common:#7ee787; --warn:#f0883e; --case:#c792ea;
+    --mono:'JetBrains Mono', ui-monospace, monospace; --sans:'Inter', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;} html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;}
+
+  .hostbar{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#10161d,#0d1117);position:sticky;top:0;z-index:50;
+    font-family:var(--mono);font-size:12px;}
+  .hostbar a{flex:1;min-width:110px;text-align:center;padding:11px 6px;color:var(--text-dim);
+    text-decoration:none;border-right:1px solid var(--line);transition:.15s;letter-spacing:.01em;}
+  .hostbar a:last-child{border-right:none;}
+  .hostbar a:hover{background:var(--panel-2);color:var(--text);}
+  .hostbar a.ls{border-top:2px solid var(--aws);}
+  .hostbar a.mt{border-top:2px solid var(--moto);}
+  .hostbar a.az{border-top:2px solid var(--azure);}
+  .hostbar a.pa{border-top:2px solid var(--common);}
+  .hostbar a.pz{border-top:2px solid var(--azure);}
+  .hostbar a.cs{border-top:2px solid var(--case);}
+  .hostbar a.tr{border-top:2px solid var(--warn);}
+
+  .hero{max-width:1000px;margin:0 auto;padding:60px 28px 36px;}
+  .kicker{font-family:var(--mono);font-size:12px;color:var(--text-dim);letter-spacing:.12em;
+    text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+  .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--common);box-shadow:0 0 8px var(--common);}
+  h1{font-size:clamp(1.9rem,3.6vw,2.7rem);line-height:1.14;margin:0 0 16px;font-weight:800;letter-spacing:-0.02em;}
+  h1 span.ls{color:var(--aws);} h1 span.az{color:var(--azure);}
+  .hero p.lead{color:var(--text-dim);font-size:1.05rem;max-width:72ch;margin:0 0 8px;}
+  .stat-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px;}
+  .stat{font-family:var(--mono);font-size:12px;color:var(--text-dim);border:1px solid var(--line);
+    border-radius:20px;padding:6px 14px;background:var(--panel);}
+  .stat b{color:var(--text);}
+
+  section{max-width:1000px;margin:0 auto;padding:54px 28px;border-top:1px solid var(--line);}
+  .section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px;}
+  .section-head .num{font-family:var(--mono);font-size:13px;color:var(--text-dim);}
+  section h2{font-size:1.6rem;margin:0 0 6px;letter-spacing:-0.01em;font-weight:700;}
+  #localstack h2{color:var(--aws);} #moto h2{color:var(--moto);} #azuresim h2{color:var(--azure);}
+  #practice-aws h2{color:var(--common);} #practice-azure h2{color:var(--azure);}
+  #casestudies h2{color:var(--case);} #troubleshoot h2{color:var(--warn);}
+  .subhead{color:var(--text-dim);margin:0 0 30px;max-width:74ch;}
+
+  .steps{counter-reset:step;}
+  .step{display:grid;grid-template-columns:40px 1fr;gap:16px;margin-bottom:26px;}
+  .step .marker{counter-increment:step;font-family:var(--mono);font-weight:700;font-size:13px;
+    width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    background:var(--panel-2);border:1px solid var(--line);}
+  #localstack .marker{color:var(--aws);} #moto .marker{color:var(--moto);} #azuresim .marker{color:var(--azure);}
+  .step .marker::before{content:counter(step);}
+  .step h4{margin:4px 0 6px;font-size:.98rem;}
+  .step p{margin:0 0 8px;color:var(--text-dim);font-size:.92rem;}
+
+  .term{background:#0a0e13;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0 4px;}
+  .term .bar{display:flex;align-items:center;gap:6px;padding:7px 12px;background:#10151b;border-bottom:1px solid var(--line);}
+  .term .bar .b{width:9px;height:9px;border-radius:50%;}
+  .term .bar .b1{background:#ff5f56;} .term .bar .b2{background:#ffbd2e;} .term .bar .b3{background:#27c93f;}
+  .term .bar .label{margin-left:8px;font-family:var(--mono);font-size:11px;color:var(--text-dim);}
+  .term pre{margin:0;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.65;color:#d8e2ea;}
+  .term pre .c{color:#6a7480;} .term pre .s{color:#7ee787;} .term pre .k{color:var(--aws);}
+  .term pre .m{color:var(--moto);} .term pre .z{color:var(--azure);}
+
+  .note{display:flex;gap:10px;align-items:flex-start;background:var(--panel-2);border:1px solid var(--line);
+    border-left:3px solid var(--text-dim);border-radius:6px;padding:11px 13px;font-size:.87rem;color:var(--text-dim);margin:12px 0;}
+  .note.warn{border-left-color:var(--warn);} .note b{color:var(--text);}
+
+  /* practice matrix cards - compact */
+  .matrix{display:flex;flex-direction:column;gap:12px;}
+  .mrow{border:1px solid var(--line);border-radius:9px;background:var(--panel);overflow:hidden;}
+  .mrow summary{list-style:none;cursor:pointer;padding:13px 18px;display:flex;justify-content:space-between;
+    align-items:center;background:var(--panel-2);font-size:.94rem;}
+  .mrow summary::-webkit-details-marker{display:none;}
+  .mrow summary .idx{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-right:10px;}
+  .mrow summary .svc{font-family:var(--mono);font-size:10.5px;color:var(--text-dim);border:1px solid var(--line);
+    border-radius:20px;padding:2px 9px;}
+  .mrow summary::after{content:'+';font-family:var(--mono);color:var(--text-dim);font-size:16px;}
+  .mrow[open] summary::after{content:'−';}
+  .mrow .mbody{padding:14px 18px 18px;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:760px){.mrow .mbody{grid-template-columns:1fr;}}
+  .mrow .mbody pre{background:#0a0e13;border:1px solid var(--line);border-radius:6px;padding:10px 12px;
+    font-family:var(--mono);font-size:11.8px;overflow-x:auto;margin:0;color:#d8e2ea;line-height:1.55;}
+  .mrow .mbody .lbl{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--text-dim);margin-bottom:6px;}
+  .mrow.aws .lbl.a{color:var(--aws);} .mrow.aws .lbl.b{color:var(--moto);}
+  .mrow.azure .lbl.a{color:var(--azure);}
+
+  /* older full ex cards (core exercises) */
+  .ex-grid{display:flex;flex-direction:column;gap:28px;margin-bottom:34px;}
+  .ex{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;}
+  .ex-head{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;
+    align-items:center;background:var(--panel-2);}
+  .ex-head h4{margin:0;font-size:.98rem;} .ex-head span{font-family:var(--mono);font-size:11px;color:var(--text-dim);}
+  .ex-body{display:grid;grid-template-columns:1fr 1fr;} @media(max-width:800px){.ex-body{grid-template-columns:1fr;}}
+  .ex-col{padding:15px 18px;} .ex-col:first-child{border-right:1px solid var(--line);}
+  @media(max-width:800px){.ex-col:first-child{border-right:none;border-bottom:1px solid var(--line);}}
+  .ex-col .colhead{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+    margin-bottom:9px;color:var(--text-dim);}
+  .ex-col.ls .colhead{color:var(--aws);} .ex-col.mt .colhead{color:var(--moto);}
+  .ex-col pre{background:#0a0e13;border:1px solid var(--line);border-radius:6px;padding:11px 13px;
+    font-family:var(--mono);font-size:12px;overflow-x:auto;margin:0;color:#d8e2ea;line-height:1.6;}
+
+  .divider-label{font-family:var(--mono);font-size:11px;color:var(--text-dim);text-transform:uppercase;
+    letter-spacing:.08em;margin:26px 0 12px;display:flex;align-items:center;gap:10px;}
+  .divider-label::after{content:'';flex:1;height:1px;background:var(--line);}
+
+  /* case studies */
+  .case{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:22px;overflow:hidden;}
+  .case-head{padding:16px 20px;background:var(--panel-2);border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+  .case-head h4{margin:0;font-size:1.02rem;color:var(--case);}
+  .case-head .goal{color:var(--text-dim);font-size:.85rem;font-family:var(--sans);}
+  .case-body{padding:18px 22px;}
+  .case-body ol{margin:0;padding-left:20px;color:var(--text-dim);font-size:.92rem;}
+  .case-body li{margin-bottom:9px;}
+  .case-body li b{color:var(--text);}
+  .case-body code{font-family:var(--mono);background:var(--panel-2);padding:1px 6px;border-radius:4px;font-size:.87em;color:var(--text);}
+  .case-tags{display:flex;gap:6px;flex-wrap:wrap;}
+  .case-tags span{font-family:var(--mono);font-size:10px;border:1px solid var(--line);border-radius:20px;
+    padding:2px 9px;color:var(--text-dim);}
+
+  table.ts{width:100%;border-collapse:collapse;font-size:.9rem;}
+  table.ts th,table.ts td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.ts th{color:var(--text-dim);font-weight:600;font-family:var(--mono);font-size:11.5px;
+    text-transform:uppercase;letter-spacing:.04em;}
+  table.ts td code{font-family:var(--mono);background:var(--panel-2);padding:2px 6px;border-radius:4px;font-size:.86em;}
+
+  footer{text-align:center;padding:36px 20px 64px;color:var(--text-dim);font-size:.82rem;font-family:var(--mono);}
+</style>
+</head>
+<body>
+
+<nav class="hostbar">
+  <a class="ls" href="#localstack">01 · LocalStack</a>
+  <a class="mt" href="#moto">02 · Moto</a>
+  <a class="az" href="#azuresim">03 · Azure sims</a>
+  <a class="pa" href="#practice-aws">04 · AWS practice</a>
+  <a class="pz" href="#practice-azure">05 · Azure practice</a>
+  <a class="cs" href="#casestudies">06 · Case studies</a>
+  <a class="tr" href="#troubleshoot">07 · Troubleshoot</a>
+</nav>
+
+<div class="hero">
+  <div class="kicker"><span class="dot"></span> local iaas training lab · zero cloud spend</div>
+  <h1>End-to-end <span class="ls">AWS</span> and <span class="az">Azure</span><br>practice, entirely offline</h1>
+  <p class="lead">
+    Three simulators, 20+ hands-on exercises, and four full end-to-end case studies —
+    everything runs on your laptop with no cloud account billing. LocalStack + tflocal and
+    Moto cover AWS; Azurite, the Cosmos DB Emulator, and the Azure Service Bus Emulator cover
+    the closest free equivalents on Azure.
+  </p>
+  <div class="stat-row">
+    <div class="stat"><b>20+</b> exercises</div>
+    <div class="stat"><b>4</b> end-to-end case studies</div>
+    <div class="stat"><b>3</b> simulator stacks</div>
+    <div class="stat"><b>$0</b> cloud spend</div>
+  </div>
+</div>
+
+<!-- ===================== 01 LOCALSTACK ===================== -->
+<section id="localstack">
+  <div class="section-head"><span class="num">01</span><h2>LocalStack + tflocal (AWS)</h2></div>
+  <p class="subhead">A Docker container emulating AWS APIs on <code>localhost:4566</code>.
+  <code>tflocal</code> wraps Terraform so your <code>.tf</code> files stay standard HCL.</p>
+
+  <div class="steps">
+    <div class="step"><div class="marker"></div><div>
+      <h4>Install prerequisites and the CLI tools</h4>
+      <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+      <pre>pip install localstack terraform-local awscli-local
+docker --version && terraform --version</pre></div>
+    </div></div>
+
+    <div class="step"><div class="marker"></div><div>
+      <h4>Register (free) and set your auth token</h4>
+      <p>Since March 2026, the unified image requires a token even on the free Hobby plan.</p>
+      <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+      <pre><span class="c"># sign up at app.localstack.cloud, then:</span>
+localstack auth set-token <span class="k">&lt;YOUR_TOKEN&gt;</span></pre></div>
+    </div></div>
+
+    <div class="step"><div class="marker"></div><div>
+      <h4>Start LocalStack and set dummy credentials</h4>
+      <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+      <pre>localstack start -d
+<span class="k">export</span> AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1</pre></div>
+    </div></div>
+
+    <div class="step"><div class="marker"></div><div>
+      <h4>Write plain Terraform, run it through tflocal</h4>
+      <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+      <pre>tflocal init &amp;&amp; tflocal plan &amp;&amp; tflocal apply -auto-approve
+awslocal s3 ls
+tflocal destroy -auto-approve</pre></div>
+      <div class="note warn"><span>⚠️</span><div><b>No persistence on the free tier</b> — state resets when the container restarts. Script sessions as apply → practice → destroy.</div></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 02 MOTO ===================== -->
+<section id="moto">
+  <div class="section-head"><span class="num">02</span><h2>Moto (AWS)</h2></div>
+  <p class="subhead">Pure-Python boto3 mock — no Docker, no signup, no token, ever.</p>
+
+  <div class="steps">
+    <div class="step"><div class="marker"></div><div>
+      <h4>Install and set dummy credentials</h4>
+      <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+      <pre>pip install <span class="m">'moto[all]'</span> boto3
+<span class="k">export</span> AWS_ACCESS_KEY_ID=testing AWS_SECRET_ACCESS_KEY=testing AWS_DEFAULT_REGION=us-east-1</pre></div>
+    </div></div>
+
+    <div class="step"><div class="marker"></div><div>
+      <h4>Mode A — the <code>@mock_aws</code> decorator</h4>
+      <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">practice.py</div></div>
+      <pre><span class="k">from</span> moto <span class="k">import</span> mock_aws
+<span class="k">import</span> boto3
+
+<span class="m">@mock_aws</span>
+<span class="k">def</span> run():
+    s3 = boto3.client(<span class="s">"s3"</span>, region_name=<span class="s">"us-east-1"</span>)
+    s3.create_bucket(Bucket=<span class="s">"moto-training"</span>)
+    print(s3.list_buckets())
+
+run()</pre></div>
+    </div></div>
+
+    <div class="step"><div class="marker"></div><div>
+      <h4>Mode B — standalone server for CLI/Terraform-style practice</h4>
+      <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+      <pre>moto_server -p 5000
+<span class="c"># new terminal:</span>
+aws --endpoint-url=http://localhost:5000 s3 mb s3://moto-training</pre></div>
+      <div class="note"><span>ℹ️</span><div>For Terraform against Moto, you must manually override each service endpoint. LocalStack + tflocal remains more convenient for pure IaC practice.</div></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 03 AZURE SIMULATORS ===================== -->
+<section id="azuresim">
+  <div class="section-head"><span class="num">03</span><h2>Azure local emulators</h2></div>
+  <p class="subhead">
+    Azure has no single free tool that emulates the whole platform the way LocalStack does for
+    AWS. Instead there are three separate, genuinely free emulators, each covering one service
+    family — plus the Functions Core Tools for local serverless compute.
+  </p>
+
+  <div class="steps">
+    <div class="step"><div class="marker"></div><div>
+      <h4>Azurite — Storage (Blob, Queue, Table)</h4>
+      <p>Microsoft's official open-source storage emulator. Runs as an npm package or Docker container.</p>
+      <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+      <pre><span class="c"># npm route</span>
+npm install -g azurite
+azurite --silent --location ./azurite-data --debug ./azurite-debug.log
+
+<span class="c"># or Docker route</span>
+docker run -d -p 10000:10000 -p 10001:10001 -p 10002:10002 <span class="z">mcr.microsoft.com/azure-storage/azurite</span></pre></div>
+      <p>Connect using the well-known local development connection string
+      (<code>UseDevelopmentStorage=true</code>) in the Azure Storage SDK.</p>
+    </div></div>
+
+    <div class="step"><div class="marker"></div><div>
+      <h4>Azure Cosmos DB Emulator</h4>
+      <p>Full local Cosmos DB — SQL API, containers, partition keys, and the same SDKs you'd use in production.</p>
+      <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+      <pre><span class="c"># Docker (Linux emulator image)</span>
+docker run -d -p 8081:8081 -p 10250-10255:10250-10255 \
+  <span class="z">mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator</span></pre></div>
+      <p>The emulator's UI/data explorer is reachable at <code>https://localhost:8081/_explorer/index.html</code>
+      (accept the self-signed cert).</p>
+    </div></div>
+
+    <div class="step"><div class="marker"></div><div>
+      <h4>Azure Service Bus Emulator</h4>
+      <p>Official Microsoft Docker image for local queues/topics — needs a SQL Server/SQL Edge companion container.</p>
+      <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+      <pre>git clone https://github.com/Azure/azure-service-bus-emulator-installer
+<span class="k">cd</span> azure-service-bus-emulator-installer/PowerShell/Scripts <span class="c"># or ./UNIX/</span>
+./LaunchEmulator.sh <span class="c"># brings up the emulator + a SQL Server dependency container</span></pre></div>
+      <div class="note"><span>ℹ️</span><div>You define queues/topics up front in a <code>Config.json</code> file, then connect with
+      a standard connection string containing <code>UseDevelopmentEmulator=true</code>.</div></div>
+    </div></div>
+
+    <div class="step"><div class="marker"></div><div>
+      <h4>Azure Functions Core Tools — local serverless compute</h4>
+      <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+      <pre>npm install -g azure-functions-core-tools@4
+func init MyFunctionApp --python
+<span class="k">cd</span> MyFunctionApp &amp;&amp; func new --name HttpTrigger1 --template <span class="s">"HTTP trigger"</span>
+func start <span class="c"># serves locally at http://localhost:7071</span></pre></div>
+    </div></div>
+
+    <div class="step"><div class="marker"></div><div>
+      <h4>What has no free local emulator — use Microsoft Learn sandboxes instead</h4>
+      <p>Virtual networks, VMs, NSGs, and full ARM/Bicep deployments have no offline equivalent.
+      For that class of practice, use:</p>
+      <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">options</div></div>
+      <pre><span class="z">Microsoft Learn sandbox</span>  — free, time-boxed subscription bundled into hands-on modules
+<span class="z">Azure Free Account</span>       — 12 months of select free services + a starting credit
+<span class="z">az deployment ... --what-if</span> — dry-runs an ARM/Bicep template against a real (free-tier) subscription without creating billable resources</pre></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 04 AWS PRACTICE MATRIX ===================== -->
+<section id="practice-aws">
+  <div class="section-head"><span class="num">04</span><h2>AWS practice — 12 exercises</h2></div>
+  <p class="subhead">Run each on LocalStack first (real Terraform), then reproduce it in Moto (raw boto3) to see the API underneath. Click a row to expand.</p>
+
+  <div class="divider-label">Core exercises — full detail</div>
+  <div class="ex-grid">
+    <div class="ex"><div class="ex-head"><h4>1 · S3 bucket lifecycle</h4><span>create → list → delete</span></div>
+      <div class="ex-body">
+        <div class="ex-col ls"><div class="colhead">localstack + tflocal</div><pre><span class="k">resource</span> <span class="s">"aws_s3_bucket"</span> <span class="s">"b"</span> {
+  bucket = <span class="s">"iaas-practice-bucket"</span>
+}
+<span class="c"># tflocal apply / awslocal s3 ls / tflocal destroy</span></pre></div>
+        <div class="ex-col mt"><div class="colhead">moto</div><pre><span class="m">@mock_aws</span>
+<span class="k">def</span> f():
+    s3 = boto3.client(<span class="s">"s3"</span>)
+    s3.create_bucket(Bucket=<span class="s">"iaas-practice-bucket"</span>)
+    print(s3.list_buckets())
+    s3.delete_bucket(Bucket=<span class="s">"iaas-practice-bucket"</span>)</pre></div>
+      </div>
+    </div>
+
+    <div class="ex"><div class="ex-head"><h4>2 · DynamoDB table + item</h4><span>create table → put_item → query</span></div>
+      <div class="ex-body">
+        <div class="ex-col ls"><div class="colhead">localstack + tflocal</div><pre><span class="k">resource</span> <span class="s">"aws_dynamodb_table"</span> <span class="s">"t"</span> {
+  name = <span class="s">"servers"</span>; billing_mode = <span class="s">"PAY_PER_REQUEST"</span>
+  hash_key = <span class="s">"hostname"</span>
+  attribute { name = <span class="s">"hostname"</span>; type = <span class="s">"S"</span> }
+}</pre></div>
+        <div class="ex-col mt"><div class="colhead">moto</div><pre><span class="m">@mock_aws</span>
+<span class="k">def</span> f():
+    t = boto3.resource(<span class="s">"dynamodb"</span>).create_table(
+      TableName=<span class="s">"servers"</span>,
+      KeySchema=[{<span class="s">"AttributeName"</span>:<span class="s">"hostname"</span>,<span class="s">"KeyType"</span>:<span class="s">"HASH"</span>}],
+      AttributeDefinitions=[{<span class="s">"AttributeName"</span>:<span class="s">"hostname"</span>,<span class="s">"AttributeType"</span>:<span class="s">"S"</span>}],
+      BillingMode=<span class="s">"PAY_PER_REQUEST"</span>)
+    t.put_item(Item={<span class="s">"hostname"</span>:<span class="s">"rhel9-web01"</span>})</pre></div>
+      </div>
+    </div>
+
+    <div class="ex"><div class="ex-head"><h4>3 · EC2 instance lifecycle</h4><span>run → describe → terminate</span></div>
+      <div class="ex-body">
+        <div class="ex-col ls"><div class="colhead">localstack + tflocal</div><pre><span class="k">resource</span> <span class="s">"aws_instance"</span> <span class="s">"lab"</span> {
+  ami = <span class="s">"ami-0c55b159cbfafe1f0"</span>
+  instance_type = <span class="s">"t2.micro"</span>
+  tags = { Name = <span class="s">"tf-practice-vm"</span> }
+}</pre></div>
+        <div class="ex-col mt"><div class="colhead">moto</div><pre><span class="m">@mock_aws</span>
+<span class="k">def</span> f():
+    ec2 = boto3.client(<span class="s">"ec2"</span>)
+    r = ec2.run_instances(ImageId=<span class="s">"ami-0c55b159cbfafe1f0"</span>,
+        InstanceType=<span class="s">"t2.micro"</span>, MinCount=1, MaxCount=1)
+    iid = r[<span class="s">"Instances"</span>][0][<span class="s">"InstanceId"</span>]
+    ec2.terminate_instances(InstanceIds=[iid])</pre></div>
+      </div>
+    </div>
+
+    <div class="ex"><div class="ex-head"><h4>4 · IAM role + policy attach</h4><span>create_role → attach_policy → verify</span></div>
+      <div class="ex-body">
+        <div class="ex-col ls"><div class="colhead">localstack + tflocal</div><pre><span class="k">resource</span> <span class="s">"aws_iam_role"</span> <span class="s">"r"</span> {
+  name = <span class="s">"ec2-readonly-role"</span>
+  assume_role_policy = jsonencode({...})
+}
+<span class="k">resource</span> <span class="s">"aws_iam_role_policy_attachment"</span> <span class="s">"a"</span> {
+  role = aws_iam_role.r.name
+  policy_arn = <span class="s">"arn:aws:iam::aws:policy/ReadOnlyAccess"</span>
+}</pre></div>
+        <div class="ex-col mt"><div class="colhead">moto</div><pre><span class="m">@mock_aws</span>
+<span class="k">def</span> f():
+    iam = boto3.client(<span class="s">"iam"</span>)
+    iam.create_role(RoleName=<span class="s">"ec2-readonly-role"</span>, AssumeRolePolicyDocument=<span class="s">"{...}"</span>)
+    iam.attach_role_policy(RoleName=<span class="s">"ec2-readonly-role"</span>,
+        PolicyArn=<span class="s">"arn:aws:iam::aws:policy/ReadOnlyAccess"</span>)</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider-label">More exercises — expand each row</div>
+  <div class="matrix">
+
+    <details class="mrow aws"><summary><div><span class="idx">05</span>Security group + ingress rule</div><span class="svc">EC2 / networking</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">tflocal</div><pre><span class="k">resource</span> <span class="s">"aws_security_group"</span> <span class="s">"web"</span> {
+  ingress {
+    from_port = 22; to_port = 22; protocol = <span class="s">"tcp"</span>
+    cidr_blocks = [<span class="s">"0.0.0.0/0"</span>]
+  }
+}</pre></div>
+        <div><div class="lbl b">moto</div><pre>ec2.authorize_security_group_ingress(
+  GroupId=sg_id, IpPermissions=[{
+    <span class="s">"IpProtocol"</span>:<span class="s">"tcp"</span>,<span class="s">"FromPort"</span>:22,<span class="s">"ToPort"</span>:22,
+    <span class="s">"IpRanges"</span>:[{<span class="s">"CidrIp"</span>:<span class="s">"0.0.0.0/0"</span>}]}])</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow aws"><summary><div><span class="idx">06</span>VPC + subnet + route table</div><span class="svc">networking</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">tflocal</div><pre><span class="k">resource</span> <span class="s">"aws_vpc"</span> <span class="s">"v"</span> { cidr_block = <span class="s">"10.0.0.0/16"</span> }
+<span class="k">resource</span> <span class="s">"aws_subnet"</span> <span class="s">"s"</span> {
+  vpc_id = aws_vpc.v.id; cidr_block = <span class="s">"10.0.1.0/24"</span>
+}</pre></div>
+        <div><div class="lbl b">moto</div><pre>ec2 = boto3.client(<span class="s">"ec2"</span>)
+vpc = ec2.create_vpc(CidrBlock=<span class="s">"10.0.0.0/16"</span>)
+ec2.create_subnet(VpcId=vpc[<span class="s">"Vpc"</span>][<span class="s">"VpcId"</span>],
+  CidrBlock=<span class="s">"10.0.1.0/24"</span>)</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow aws"><summary><div><span class="idx">07</span>Elastic IP allocate + associate</div><span class="svc">EC2 / networking</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">tflocal</div><pre><span class="k">resource</span> <span class="s">"aws_eip"</span> <span class="s">"ip"</span> {
+  instance = aws_instance.lab.id
+  domain = <span class="s">"vpc"</span>
+}</pre></div>
+        <div><div class="lbl b">moto</div><pre>ec2 = boto3.client(<span class="s">"ec2"</span>)
+alloc = ec2.allocate_address(Domain=<span class="s">"vpc"</span>)
+ec2.associate_address(InstanceId=iid,
+  AllocationId=alloc[<span class="s">"AllocationId"</span>])</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow aws"><summary><div><span class="idx">08</span>SQS queue send/receive</div><span class="svc">messaging</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">tflocal</div><pre><span class="k">resource</span> <span class="s">"aws_sqs_queue"</span> <span class="s">"q"</span> { name = <span class="s">"patch-jobs"</span> }
+<span class="c"># awslocal sqs send-message --queue-url ... --message-body "job1"</span></pre></div>
+        <div><div class="lbl b">moto</div><pre>sqs = boto3.client(<span class="s">"sqs"</span>)
+url = sqs.create_queue(QueueName=<span class="s">"patch-jobs"</span>)[<span class="s">"QueueUrl"</span>]
+sqs.send_message(QueueUrl=url, MessageBody=<span class="s">"job1"</span>)
+sqs.receive_message(QueueUrl=url)</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow aws"><summary><div><span class="idx">09</span>SNS topic publish/subscribe</div><span class="svc">messaging</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">tflocal</div><pre><span class="k">resource</span> <span class="s">"aws_sns_topic"</span> <span class="s">"alerts"</span> { name = <span class="s">"incident-alerts"</span> }
+<span class="k">resource</span> <span class="s">"aws_sns_topic_subscription"</span> <span class="s">"s"</span> {
+  topic_arn = aws_sns_topic.alerts.arn
+  protocol = <span class="s">"email"</span>; endpoint = <span class="s">"you@example.com"</span>
+}</pre></div>
+        <div><div class="lbl b">moto</div><pre>sns = boto3.client(<span class="s">"sns"</span>)
+arn = sns.create_topic(Name=<span class="s">"incident-alerts"</span>)[<span class="s">"TopicArn"</span>]
+sns.publish(TopicArn=arn, Message=<span class="s">"CPU > 90% on rhel9-web01"</span>)</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow aws"><summary><div><span class="idx">10</span>Lambda function create + invoke</div><span class="svc">serverless</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">tflocal</div><pre><span class="k">resource</span> <span class="s">"aws_lambda_function"</span> <span class="s">"fn"</span> {
+  function_name = <span class="s">"log-parser"</span>
+  handler = <span class="s">"index.handler"</span>; runtime = <span class="s">"python3.12"</span>
+  filename = <span class="s">"function.zip"</span>; role = aws_iam_role.r.arn
+}</pre></div>
+        <div><div class="lbl b">moto</div><pre>lam = boto3.client(<span class="s">"lambda"</span>)
+lam.create_function(FunctionName=<span class="s">"log-parser"</span>,
+  Runtime=<span class="s">"python3.12"</span>, Role=role_arn, Handler=<span class="s">"index.handler"</span>,
+  Code={<span class="s">"ZipFile"</span>: zipped_bytes})</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow aws"><summary><div><span class="idx">11</span>Secrets Manager create/retrieve secret</div><span class="svc">security</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">tflocal</div><pre><span class="k">resource</span> <span class="s">"aws_secretsmanager_secret"</span> <span class="s">"db"</span> { name = <span class="s">"db-password"</span> }
+<span class="k">resource</span> <span class="s">"aws_secretsmanager_secret_version"</span> <span class="s">"v"</span> {
+  secret_id = aws_secretsmanager_secret.db.id
+  secret_string = <span class="s">"S3cur3!"</span>
+}</pre></div>
+        <div><div class="lbl b">moto</div><pre>sm = boto3.client(<span class="s">"secretsmanager"</span>)
+sm.create_secret(Name=<span class="s">"db-password"</span>, SecretString=<span class="s">"S3cur3!"</span>)
+sm.get_secret_value(SecretId=<span class="s">"db-password"</span>)</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow aws"><summary><div><span class="idx">12</span>CloudWatch log group + metric alarm</div><span class="svc">monitoring</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">tflocal</div><pre><span class="k">resource</span> <span class="s">"aws_cloudwatch_log_group"</span> <span class="s">"lg"</span> { name = <span class="s">"/lab/patch-jobs"</span> }
+<span class="k">resource</span> <span class="s">"aws_cloudwatch_metric_alarm"</span> <span class="s">"cpu"</span> {
+  alarm_name = <span class="s">"high-cpu"</span>; comparison_operator = <span class="s">"GreaterThanThreshold"</span>
+  threshold = 90; metric_name = <span class="s">"CPUUtilization"</span>; namespace = <span class="s">"AWS/EC2"</span>
+}</pre></div>
+        <div><div class="lbl b">moto</div><pre>logs = boto3.client(<span class="s">"logs"</span>)
+logs.create_log_group(logGroupName=<span class="s">"/lab/patch-jobs"</span>)
+cw = boto3.client(<span class="s">"cloudwatch"</span>)
+cw.put_metric_alarm(AlarmName=<span class="s">"high-cpu"</span>, MetricName=<span class="s">"CPUUtilization"</span>,
+  Namespace=<span class="s">"AWS/EC2"</span>, Threshold=90, ComparisonOperator=<span class="s">"GreaterThanThreshold"</span>,
+  EvaluationPeriods=1, Period=60, Statistic=<span class="s">"Average"</span>)</pre></div>
+      </div>
+    </details>
+
+  </div>
+  <div class="note"><span>ℹ️</span><div><b>RDS note:</b> full relational-DB emulation is limited/paid on LocalStack's free tier; Moto's <code>rds</code> mock is the more reliable free option for practicing <code>create_db_instance</code> / snapshot / restore flows.</div></div>
+</section>
+
+<!-- ===================== 05 AZURE PRACTICE MATRIX ===================== -->
+<section id="practice-azure">
+  <div class="section-head"><span class="num">05</span><h2>Azure practice — 9 exercises</h2></div>
+  <p class="subhead">All against local emulators — no Azure subscription needed.</p>
+
+  <div class="matrix">
+    <details class="mrow azure" open><summary><div><span class="idx">01</span>Blob container create/upload/list</div><span class="svc">Azurite</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">python (azure-storage-blob)</div><pre><span class="k">from</span> azure.storage.blob <span class="k">import</span> BlobServiceClient
+conn = <span class="s">"UseDevelopmentStorage=true"</span>
+c = BlobServiceClient.from_connection_string(conn)
+c.create_container(<span class="s">"iaas-lab"</span>)
+c.get_blob_client(<span class="s">"iaas-lab"</span>, <span class="s">"note.txt"</span>).upload_blob(<span class="s">b"hello"</span>)
+[b.name <span class="k">for</span> b <span class="k">in</span> c.get_container_client(<span class="s">"iaas-lab"</span>).list_blobs()]</pre></div>
+        <div><div class="lbl a">azure cli against azurite</div><pre>az storage container create --name iaas-lab \
+  --connection-string <span class="s">"UseDevelopmentStorage=true"</span>
+az storage blob list --container-name iaas-lab \
+  --connection-string <span class="s">"UseDevelopmentStorage=true"</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow azure"><summary><div><span class="idx">02</span>Blob SAS token generation</div><span class="svc">Azurite</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">python</div><pre><span class="k">from</span> azure.storage.blob <span class="k">import</span> generate_blob_sas, BlobSasPermissions
+<span class="k">from</span> datetime <span class="k">import</span> datetime, timedelta
+sas = generate_blob_sas(account_name=<span class="s">"devstoreaccount1"</span>,
+  container_name=<span class="s">"iaas-lab"</span>, blob_name=<span class="s">"note.txt"</span>,
+  account_key=<span class="s">DEVSTORE_KEY</span>, permission=BlobSasPermissions(read=<span class="k">True</span>),
+  expiry=datetime.utcnow()+timedelta(hours=1))</pre></div>
+        <div><div class="lbl a">why it matters</div><pre><span class="c">Practice time-boxed, least-privilege
+access URLs — same pattern used for
+sharing production blobs securely.</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow azure"><summary><div><span class="idx">03</span>Queue storage send/receive</div><span class="svc">Azurite</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">python (azure-storage-queue)</div><pre><span class="k">from</span> azure.storage.queue <span class="k">import</span> QueueClient
+q = QueueClient.from_connection_string(<span class="s">"UseDevelopmentStorage=true"</span>, <span class="s">"patch-jobs"</span>)
+q.create_queue()
+q.send_message(<span class="s">"job1"</span>)
+[m.content <span class="k">for</span> m <span class="k">in</span> q.receive_messages()]</pre></div>
+        <div><div class="lbl a">cli</div><pre>az storage queue create --name patch-jobs \
+  --connection-string <span class="s">"UseDevelopmentStorage=true"</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow azure"><summary><div><span class="idx">04</span>Table storage insert/query entity</div><span class="svc">Azurite</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">python (azure-data-tables)</div><pre><span class="k">from</span> azure.data.tables <span class="k">import</span> TableServiceClient
+svc = TableServiceClient.from_connection_string(<span class="s">"UseDevelopmentStorage=true"</span>)
+svc.create_table(<span class="s">"servers"</span>)
+t = svc.get_table_client(<span class="s">"servers"</span>)
+t.create_entity({<span class="s">"PartitionKey"</span>:<span class="s">"rhel"</span>,<span class="s">"RowKey"</span>:<span class="s">"web01"</span>,<span class="s">"cpu"</span>:<span class="s">"4"</span>})
+list(t.query_entities(<span class="s">"PartitionKey eq 'rhel'"</span>))</pre></div>
+        <div><div class="lbl a">note</div><pre><span class="c">Same NoSQL access pattern as
+DynamoDB — good compare/contrast
+exercise after AWS exercise 02.</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow azure"><summary><div><span class="idx">05</span>Cosmos DB — database, container, insert/query doc</div><span class="svc">Cosmos Emulator</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">python (azure-cosmos)</div><pre><span class="k">from</span> azure.cosmos <span class="k">import</span> CosmosClient, PartitionKey
+client = CosmosClient(<span class="s">"https://localhost:8081"</span>, <span class="s">EMULATOR_KEY</span>)
+db = client.create_database_if_not_exists(<span class="s">"labdb"</span>)
+c = db.create_container_if_not_exists(id=<span class="s">"servers"</span>,
+  partition_key=PartitionKey(path=<span class="s">"/hostname"</span>))
+c.upsert_item({<span class="s">"id"</span>:<span class="s">"1"</span>,<span class="s">"hostname"</span>:<span class="s">"rhel9-web01"</span>,<span class="s">"cpu"</span>:4})
+list(c.query_items(<span class="s">"SELECT * FROM c"</span>, enable_cross_partition_query=<span class="k">True</span>))</pre></div>
+        <div><div class="lbl a">tip</div><pre><span class="c">Emulator's own well-known key is
+published in Microsoft's docs — use
+the Data Explorer UI at :8081 to
+watch documents appear live.</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow azure"><summary><div><span class="idx">06</span>Service Bus queue send/receive</div><span class="svc">Service Bus Emulator</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">python (azure-servicebus)</div><pre><span class="k">from</span> azure.servicebus <span class="k">import</span> ServiceBusClient, ServiceBusMessage
+conn = <span class="s">"Endpoint=sb://localhost;...;UseDevelopmentEmulator=true;"</span>
+client = ServiceBusClient.from_connection_string(conn)
+<span class="k">with</span> client.get_queue_sender(<span class="s">"incident-queue"</span>) <span class="k">as</span> s:
+    s.send_messages(ServiceBusMessage(<span class="s">"disk-full-on-web01"</span>))</pre></div>
+        <div><div class="lbl a">config.json entity</div><pre>{ <span class="s">"Name"</span>: <span class="s">"incident-queue"</span>, <span class="s">"Properties"</span>: {
+  <span class="s">"DeadLetteringOnMessageExpiration"</span>: <span class="k">true</span> } }</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow azure"><summary><div><span class="idx">07</span>Service Bus topic + subscription (pub/sub)</div><span class="svc">Service Bus Emulator</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">config.json</div><pre>{ <span class="s">"Topics"</span>: [{ <span class="s">"Name"</span>: <span class="s">"alerts"</span>,
+  <span class="s">"Subscriptions"</span>: [{ <span class="s">"Name"</span>: <span class="s">"oncall-sub"</span> }] }] }</pre></div>
+        <div><div class="lbl a">python</div><pre><span class="k">with</span> client.get_topic_sender(<span class="s">"alerts"</span>) <span class="k">as</span> s:
+    s.send_messages(ServiceBusMessage(<span class="s">"CPU alarm fired"</span>))</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow azure"><summary><div><span class="idx">08</span>Local HTTP-triggered function</div><span class="svc">Functions Core Tools</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">bash</div><pre>func init MyFuncApp --python
+<span class="k">cd</span> MyFuncApp
+func new --name HttpTrigger1 --template <span class="s">"HTTP trigger"</span>
+func start</pre></div>
+        <div><div class="lbl a">test</div><pre>curl <span class="s">"http://localhost:7071/api/HttpTrigger1?name=Senthil"</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow azure"><summary><div><span class="idx">09</span>Blob-triggered function (Azurite + Functions)</div><span class="svc">Functions + Azurite</span></summary>
+      <div class="mbody">
+        <div><div class="lbl a">function.json (binding)</div><pre>{ <span class="s">"bindings"</span>: [{ <span class="s">"type"</span>: <span class="s">"blobTrigger"</span>,
+  <span class="s">"path"</span>: <span class="s">"iaas-lab/{name}"</span>,
+  <span class="s">"connection"</span>: <span class="s">"AzureWebJobsStorage"</span> }] }</pre></div>
+        <div><div class="lbl a">local.settings.json</div><pre>{ <span class="s">"Values"</span>: {
+  <span class="s">"AzureWebJobsStorage"</span>: <span class="s">"UseDevelopmentStorage=true"</span> } }</pre></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ===================== 06 CASE STUDIES ===================== -->
+<section id="casestudies">
+  <div class="section-head"><span class="num">06</span><h2>End-to-end case study scenarios</h2></div>
+  <p class="subhead">Multi-service runbooks that stitch several exercises above into one realistic scenario, start to finish.</p>
+
+  <div class="case">
+    <div class="case-head"><h4>Case Study 1 — Three-tier web app on AWS</h4><div class="goal">networking → compute → data → DNS</div></div>
+    <div class="case-body">
+      <div class="case-tags"><span>localstack</span><span>tflocal</span><span>VPC</span><span>EC2</span><span>DynamoDB</span><span>Route53</span></div>
+      <ol style="margin-top:14px;">
+        <li><b>Network tier:</b> build a <code>aws_vpc</code> with two subnets (web, data) and a route table (exercise 06).</li>
+        <li><b>Security tier:</b> create a security group allowing 80/443 inbound to web, and 5432/6379-style app-only ingress from web-subnet to data-subnet (exercise 05).</li>
+        <li><b>Compute tier:</b> launch an <code>aws_instance</code> in the web subnet tagged <code>tier=web</code> (exercise 03).</li>
+        <li><b>Data tier:</b> create a DynamoDB table <code>sessions</code> instead of RDS (LocalStack's free-tier RDS is limited) — exercise 02.</li>
+        <li><b>Static assets:</b> add an S3 bucket for uploads and enable static website hosting properties on it (exercise 01, extended).</li>
+        <li><b>DNS:</b> create a private Route53 hosted zone and an <code>A</code> record pointing at the EC2 instance's private IP.</li>
+        <li><b>Verify:</b> <code>awslocal ec2 describe-instances</code>, <code>awslocal dynamodb list-tables</code>, <code>awslocal route53 list-hosted-zones</code>.</li>
+        <li><b>Teardown:</b> <code>tflocal destroy -auto-approve</code> — confirm every resource is gone with the same list commands.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="case">
+    <div class="case-head"><h4>Case Study 2 — Serverless order-processing pipeline</h4><div class="goal">event-driven, S3 → Lambda → DynamoDB → SNS</div></div>
+    <div class="case-body">
+      <div class="case-tags"><span>localstack</span><span>moto</span><span>Lambda</span><span>S3</span><span>SNS</span><span>CloudWatch</span></div>
+      <ol style="margin-top:14px;">
+        <li>Create an S3 bucket <code>orders-inbound</code> (exercise 01).</li>
+        <li>Write a small Lambda handler (Python) that reads the uploaded object, parses a JSON "order," and writes it to a DynamoDB <code>orders</code> table (exercises 02 + 10).</li>
+        <li>Wire an S3 event notification so an upload to <code>orders-inbound</code> invokes the Lambda (LocalStack supports this end-to-end; in Moto, invoke the handler function directly since event-source wiring is limited).</li>
+        <li>On successful write, have the Lambda publish a confirmation message to an SNS topic <code>order-confirmations</code> (exercise 09).</li>
+        <li>Log each processing step to a CloudWatch log group <code>/lab/order-pipeline</code> (exercise 12).</li>
+        <li>Upload a sample JSON file to the bucket and confirm: the DynamoDB item exists, the SNS message was published, and the log group has entries.</li>
+        <li>Introduce a deliberate failure (malformed JSON) and confirm the error is visible in CloudWatch Logs rather than failing silently.</li>
+      </ol>
+      <div class="note"><span>ℹ️</span><div>This is the closest local analog to a real event-driven pipeline design review — useful prep if you're mapping similar patterns onto Allianz's own Lambda/SNS-style workflows conceptually, without touching any real or regulated data.</div></div>
+    </div>
+  </div>
+
+  <div class="case">
+    <div class="case-head"><h4>Case Study 3 — IAM least-privilege audit lab</h4><div class="goal">security review, policy simulation, remediation</div></div>
+    <div class="case-body">
+      <div class="case-tags"><span>localstack</span><span>moto</span><span>IAM</span><span>STS</span></div>
+      <ol style="margin-top:14px;">
+        <li>Create an over-permissive role <code>legacy-app-role</code> with <code>AdministratorAccess</code> attached (exercise 04, intentionally wrong).</li>
+        <li>Use <code>aws iam simulate-principal-policy</code> (via <code>awslocal</code>) against a few sample actions (<code>s3:DeleteBucket</code>, <code>ec2:TerminateInstances</code>) and observe that everything is allowed.</li>
+        <li>Write a scoped-down policy JSON granting only the actions the app actually needs (e.g. <code>s3:GetObject</code>, <code>s3:PutObject</code> on one bucket ARN).</li>
+        <li>Detach <code>AdministratorAccess</code>, attach the new scoped policy.</li>
+        <li>Re-run the simulate-policy calls — confirm the destructive actions are now denied while the legitimate ones remain allowed.</li>
+        <li>Practice an <code>sts:AssumeRole</code> call as a second "cross-account" role to see how trust policies gate access.</li>
+        <li>Write up the before/after policy diff as if it were a change-request justification — good practice for real access-review documentation.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="case">
+    <div class="case-head"><h4>Case Study 4 — Azure messaging resilience drill</h4><div class="goal">Service Bus dead-lettering, retry, Blob checkpointing</div></div>
+    <div class="case-body">
+      <div class="case-tags"><span>azurite</span><span>service bus emulator</span><span>dead-letter queue</span></div>
+      <ol style="margin-top:14px;">
+        <li>Stand up the Service Bus Emulator with a queue <code>patch-jobs</code> configured with <code>DeadLetteringOnMessageExpiration: true</code> and a short TTL (exercise 06).</li>
+        <li>Send several messages, including one deliberately malformed message a consumer will reject.</li>
+        <li>Write a consumer that abandons the malformed message a few times, letting it land in the dead-letter sub-queue after max delivery count.</li>
+        <li>Read from the dead-letter queue (<code>patch-jobs/$DeadLetterQueue</code>) and log the failure reason to a Blob container <code>failed-jobs-log</code> via Azurite (exercise 01).</li>
+        <li>Add a Blob checkpoint file recording the last successfully processed message ID, so a restarted consumer resumes rather than reprocessing everything.</li>
+        <li>Kill and restart the consumer mid-run; confirm it resumes from the checkpoint instead of duplicating work.</li>
+        <li>Summarize what you'd change for production: alerting on dead-letter queue depth, and a documented remediation runbook.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 07 TROUBLESHOOTING ===================== -->
+<section id="troubleshoot">
+  <div class="section-head"><span class="num">07</span><h2>Troubleshooting</h2></div>
+  <p class="subhead">The handful of errors that account for almost every stuck session, across all three stacks.</p>
+
+  <table class="ts">
+    <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+    <tr><td>LocalStack: <code>Auth token is required</code></td><td>Free plan needs registration since March 2026</td><td>Sign up at app.localstack.cloud → <code>localstack auth set-token &lt;token&gt;</code></td></tr>
+    <tr><td><code>Unable to locate credentials</code> (AWS tools)</td><td>SDK/CLI always expects some credential values</td><td>Export dummy <code>AWS_ACCESS_KEY_ID</code>/<code>AWS_SECRET_ACCESS_KEY</code></td></tr>
+    <tr><td>tflocal: resources land in real AWS</td><td>Ran <code>terraform</code> instead of <code>tflocal</code></td><td>Always use the <code>tflocal</code> binary for these labs</td></tr>
+    <tr><td>LocalStack: resources vanish after restart</td><td>Free/Hobby tier has no persistence (Cloud Pods are paid)</td><td>Expected — script sessions so re-running is cheap</td></tr>
+    <tr><td>Moto: <code>ServiceNotImplementedError</code></td><td>Installed a scoped extra missing the service used</td><td><code>pip install 'moto[all]'</code> or add the specific extra</td></tr>
+    <tr><td>Moto server + Terraform can't connect</td><td>Every service endpoint needs manual override</td><td>Add an <code>endpoints {}</code> block per service, or use LocalStack for IaC work</td></tr>
+    <tr><td>Azurite: SDK can't connect</td><td>Wrong connection string or ports blocked</td><td>Use <code>UseDevelopmentStorage=true</code>; confirm ports 10000-10002 are free</td></tr>
+    <tr><td>Cosmos Emulator: TLS/cert errors</td><td>Self-signed local certificate</td><td>Trust the emulator's cert, or disable verification only for local dev clients</td></tr>
+    <tr><td>Service Bus Emulator won't start</td><td>Missing SQL Server/SQL Edge companion container</td><td>Use the installer's <code>LaunchEmulator</code> script, which starts both containers together</td></tr>
+    <tr><td>Port already in use (4566 / 5000 / 8081 / 10000)</td><td>A previous container/server is still running</td><td><code>localstack stop</code>, kill the lingering process, or <code>docker ps</code> + <code>docker stop</code></td></tr>
+  </table>
+</section>
+
+<footer>local training lab · localstack (hobby, non-commercial) + tflocal · moto · azurite · cosmos db emulator · service bus emulator</footer>
+
+</body>
+</html>

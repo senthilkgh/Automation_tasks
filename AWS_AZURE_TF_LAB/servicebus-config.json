@@ -1,0 +1,29 @@
+{
+  "UserConfig": {
+    "Namespaces": [
+      {
+        "Name": "sbemulatorns",
+        "Queues": [
+          {
+            "Name": "incident-queue",
+            "Properties": {
+              "DeadLetteringOnMessageExpiration": true,
+              "DefaultMessageTimeToLive": "PT1H",
+              "MaxDeliveryCount": 3
+            }
+          },
+          { "Name": "patch-jobs" }
+        ],
+        "Topics": [
+          {
+            "Name": "alerts",
+            "Subscriptions": [
+              { "Name": "oncall-sub" }
+            ]
+          }
+        ]
+      }
+    ],
+    "Logging": { "Type": "File" }
+  }
+}

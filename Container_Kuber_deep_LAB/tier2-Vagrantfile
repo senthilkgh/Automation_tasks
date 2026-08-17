@@ -1,0 +1,51 @@
+# Tier 2 — Systems-deep lab: two real VMs, each with its own kernel.
+# Free stack: Vagrant + VirtualBox (both from vagrantup.com / virtualbox.org).
+#
+# Usage:
+#   vagrant up                # boots both VMs
+#   vagrant ssh rhel9-lab      # SELinux / auditd / PAM / iSCSI target / LVM / RAID exercises
+#   vagrant ssh ubuntu-lab     # NFS client, iSCSI initiator, Btrfs, TCP deep-dive exercises
+#   vagrant halt               # stop both, keep disk state
+#   vagrant destroy -f         # fully tear down, free all disk space
+
+Vagrant.configure("2") do |config|
+
+  # ---------------- RHEL-family VM (Rocky Linux — RHEL binary-compatible, no subscription needed) ----------------
+  config.vm.define "rhel9-lab" do |rhel|
+    rhel.vm.box = "generic/rocky9"
+    rhel.vm.hostname = "rhel9-lab"
+    rhel.vm.network "private_network", ip: "192.168.56.10"
+
+    rhel.vm.provider "virtualbox" do |vb|
+      vb.memory = 2048
+      vb.cpus = 2
+      # Second disk for LVM / RAID / iSCSI backstore exercises
+      unless File.exist?("rhel9-disk2.vdi")
+        vb.customize ["createhd", "--filename", "rhel9-disk2.vdi", "--size", 5 * 1024]
+      end
+      vb.customize ["storageattach", :id, "--storagectl", "SATA Controller",
+                     "--port", 1, "--device", 0, "--type", "hdd", "--medium", "rhel9-disk2.vdi"]
+    end
+
+    rhel.vm.provision "shell", path: "provision-rhel9.sh"
+  end
+
+  # ---------------- Ubuntu LTS VM ----------------
+  config.vm.define "ubuntu-lab" do |ubuntu|
+    ubuntu.vm.box = "generic/ubuntu2204"
+    ubuntu.vm.hostname = "ubuntu-lab"
+    ubuntu.vm.network "private_network", ip: "192.168.56.11"
+
+    ubuntu.vm.provider "virtualbox" do |vb|
+      vb.memory = 2048
+      vb.cpus = 2
+      unless File.exist?("ubuntu-disk2.vdi")
+        vb.customize ["createhd", "--filename", "ubuntu-disk2.vdi", "--size", 5 * 1024]
+      end
+      vb.customize ["storageattach", :id, "--storagectl", "SCSI Controller",
+                     "--port", 1, "--device", 0, "--type", "hdd", "--medium", "ubuntu-disk2.vdi"]
+    end
+
+    ubuntu.vm.provision "shell", path: "provision-ubuntu.sh"
+  end
+end

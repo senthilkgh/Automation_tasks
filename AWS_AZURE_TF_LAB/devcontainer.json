@@ -1,0 +1,53 @@
+{
+  "name": "cloud-iaas-simulation-lab",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "version": "latest",
+      "moby": true
+    },
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "20"
+    },
+    "ghcr.io/devcontainers/features/terraform:1": {
+      "version": "latest",
+      "tflint": "false"
+    },
+    "ghcr.io/devcontainers/features/azure-cli:1": {
+      "version": "latest"
+    }
+  },
+
+  // Runs once, the first time the container is built
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+
+  // Runs every time the container (re)starts / on Codespace resume
+  "postStartCommand": "bash .devcontainer/start-services.sh",
+
+  "forwardPorts": [4566, 10000, 10001, 10002, 7071, 5000],
+  "portsAttributes": {
+    "4566": { "label": "LocalStack (AWS emulator)" },
+    "10000": { "label": "Azurite - Blob" },
+    "10001": { "label": "Azurite - Queue" },
+    "10002": { "label": "Azurite - Table" },
+    "7071": { "label": "Azure Functions Core Tools" },
+    "5000": { "label": "moto_server (optional)" }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "hashicorp.terraform",
+        "ms-python.python",
+        "ms-azuretools.vscode-azurefunctions",
+        "ms-azuretools.vscode-docker"
+      ]
+    }
+  },
+
+  "remoteUser": "vscode"
+}

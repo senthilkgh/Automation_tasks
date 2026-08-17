@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Senior Linux &amp; DevOps/SecOps Practice Lab — Two-Tier Architecture</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap');
+  :root{
+    --bg:#0d1117; --panel:#12181f; --panel-2:#161d26; --line:#232b35;
+    --text:#dce3ea; --text-dim:#8b96a3;
+    --k8s:#4d8fe8; --sys:#ef6b6b; --obs:#2dd4bf; --warn:#f0883e; --iso:#7ee787;
+    --mono:'JetBrains Mono', ui-monospace, monospace; --sans:'Inter', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;} html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;}
+
+  .hostbar{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#10161d,#0d1117);position:sticky;top:0;z-index:50;
+    font-family:var(--mono);font-size:11.5px;}
+  .hostbar a{flex:1;min-width:100px;text-align:center;padding:11px 5px;color:var(--text-dim);
+    text-decoration:none;border-right:1px solid var(--line);transition:.15s;}
+  .hostbar a:last-child{border-right:none;}
+  .hostbar a:hover{background:var(--panel-2);color:var(--text);}
+  .hostbar a.iso{border-top:2px solid var(--iso);}
+  .hostbar a.t1{border-top:2px solid var(--k8s);}
+  .hostbar a.t2{border-top:2px solid var(--sys);}
+  .hostbar a.tr{border-top:2px solid var(--warn);}
+
+  .hero{max-width:1020px;margin:0 auto;padding:56px 28px 34px;}
+  .kicker{font-family:var(--mono);font-size:12px;color:var(--text-dim);letter-spacing:.12em;
+    text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+  .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--iso);box-shadow:0 0 8px var(--iso);}
+  h1{font-size:clamp(1.8rem,3.4vw,2.5rem);line-height:1.16;margin:0 0 16px;font-weight:800;letter-spacing:-0.02em;}
+  h1 span.t1{color:var(--k8s);} h1 span.t2{color:var(--sys);}
+  .hero p.lead{color:var(--text-dim);font-size:1.03rem;max-width:74ch;margin:0 0 8px;}
+
+  .tier-compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px;}
+  @media(max-width:720px){.tier-compare{grid-template-columns:1fr;}}
+  .tcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;position:relative;}
+  .tcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;}
+  .tcard.t1::before{background:var(--k8s);} .tcard.t2::before{background:var(--sys);}
+  .tcard h3{margin:0 0 8px;font-size:1rem;}
+  .tcard.t1 h3{color:var(--k8s);} .tcard.t2 h3{color:var(--sys);}
+  .tcard p{margin:0 0 8px;color:var(--text-dim);font-size:.9rem;}
+  .tcard ul{margin:6px 0 0;padding-left:18px;color:var(--text-dim);font-size:.88rem;}
+  .tcard li{margin-bottom:5px;}
+
+  section{max-width:1020px;margin:0 auto;padding:52px 28px;border-top:1px solid var(--line);}
+  .section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px;}
+  .section-head .num{font-family:var(--mono);font-size:13px;color:var(--text-dim);}
+  section h2{font-size:1.55rem;margin:0 0 6px;letter-spacing:-0.01em;font-weight:700;}
+  #isolation h2{color:var(--iso);} #t1setup h2, #t1ex h2{color:var(--k8s);}
+  #t2setup h2, #t2ex h2{color:var(--sys);} #troubleshoot h2{color:var(--warn);}
+  .subhead{color:var(--text-dim);margin:0 0 28px;max-width:76ch;}
+
+  .term{background:#0a0e13;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0 4px;}
+  .term .bar{display:flex;align-items:center;gap:6px;padding:7px 12px;background:#10151b;border-bottom:1px solid var(--line);}
+  .term .bar .b{width:9px;height:9px;border-radius:50%;}
+  .term .bar .b1{background:#ff5f56;} .term .bar .b2{background:#ffbd2e;} .term .bar .b3{background:#27c93f;}
+  .term .bar .label{margin-left:8px;font-family:var(--mono);font-size:11px;color:var(--text-dim);}
+  .term pre{margin:0;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.65;color:#d8e2ea;}
+  .term pre .c{color:#6a7480;} .term pre .s{color:#7ee787;} .term pre .k{color:var(--k8s);} .term pre .y{color:var(--sys);}
+
+  .note{display:flex;gap:10px;align-items:flex-start;background:var(--panel-2);border:1px solid var(--line);
+    border-left:3px solid var(--text-dim);border-radius:6px;padding:11px 13px;font-size:.87rem;color:var(--text-dim);margin:12px 0;}
+  .note.warn{border-left-color:var(--warn);} .note.isolate{border-left-color:var(--iso);} .note b{color:var(--text);}
+
+  .matrix{display:flex;flex-direction:column;gap:12px;}
+  .mrow{border:1px solid var(--line);border-radius:9px;background:var(--panel);overflow:hidden;}
+  .mrow summary{list-style:none;cursor:pointer;padding:13px 18px;display:flex;justify-content:space-between;
+    align-items:center;background:var(--panel-2);font-size:.92rem;gap:10px;flex-wrap:wrap;}
+  .mrow summary::-webkit-details-marker{display:none;}
+  .mrow summary .idx{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-right:8px;}
+  .mrow summary .svc{font-family:var(--mono);font-size:10px;color:var(--text-dim);border:1px solid var(--line);
+    border-radius:20px;padding:2px 9px;margin-left:auto;}
+  .mrow summary::after{content:'+';font-family:var(--mono);color:var(--text-dim);font-size:16px;}
+  .mrow[open] summary::after{content:'−';}
+  .mrow .mbody{padding:14px 18px 18px;}
+  .mrow .mbody .how{color:var(--text-dim);font-size:.88rem;margin:0 0 10px;}
+  .mrow .mbody .how b{color:var(--text);}
+  .mrow .mbody pre{background:#0a0e13;border:1px solid var(--line);border-radius:6px;padding:10px 12px;
+    font-family:var(--mono);font-size:11.6px;overflow-x:auto;margin:0;color:#d8e2ea;line-height:1.55;}
+
+  .divider-label{font-family:var(--mono);font-size:11px;color:var(--text-dim);text-transform:uppercase;
+    letter-spacing:.08em;margin:26px 0 12px;display:flex;align-items:center;gap:10px;}
+  .divider-label::after{content:'';flex:1;height:1px;background:var(--line);}
+
+  table.ts{width:100%;border-collapse:collapse;font-size:.89rem;}
+  table.ts th,table.ts td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.ts th{color:var(--text-dim);font-weight:600;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.04em;}
+  table.ts td code{font-family:var(--mono);background:var(--panel-2);padding:2px 6px;border-radius:4px;font-size:.85em;}
+
+  footer{text-align:center;padding:36px 20px 64px;color:var(--text-dim);font-size:.8rem;font-family:var(--mono);}
+</style>
+</head>
+<body>
+
+<nav class="hostbar">
+  <a class="iso" href="#isolation">00 · Isolation &amp; architecture</a>
+  <a class="t1" href="#t1setup">01 · Tier 1 setup</a>
+  <a class="t1" href="#t1ex">02 · Tier 1 exercises</a>
+  <a class="t2" href="#t2setup">03 · Tier 2 setup</a>
+  <a class="t2" href="#t2ex">04 · Tier 2 exercises</a>
+  <a class="tr" href="#troubleshoot">05 · Troubleshoot</a>
+</nav>
+
+<div class="hero">
+  <div class="kicker"><span class="dot"></span> senior linux &amp; devops/secops practice lab · isolated · zero spend</div>
+  <h1>Two lab tiers for one <span class="t1">cloud-native</span> + <span class="t2">systems-deep</span> role</h1>
+  <p class="lead">
+    A 15-year Linux/DevOps/SecOps skillset splits cleanly into two categories of practice.
+    <b style="color:var(--k8s)">Tier 1</b> is everything container/orchestration/IaC/observability —
+    it runs in an ephemeral, fully isolated Codespace container, rebuilt from scratch every session.
+    <b style="color:var(--sys)">Tier 2</b> is everything that needs a real kernel of its own —
+    SELinux, LVM/RAID, auditd, kernel tracing — and runs in disposable Vagrant VMs on your own
+    machine (VirtualBox, free), because a shared-kernel container can't safely emulate this.
+  </p>
+
+  <div class="tier-compare">
+    <div class="tcard t1">
+      <h3>Tier 1 — Container-native <span style="font-family:var(--mono);font-size:11px;color:var(--text-dim);">Codespaces</span></h3>
+      <p>Runs in the devcontainer from the previous package. Fully isolated per Codespace, destroyed on delete.</p>
+      <ul>
+        <li>Docker, Podman, containerd</li>
+        <li>Kubernetes: k3d, kind, Helm, RBAC, NetworkPolicy</li>
+        <li>Ansible, Terraform (Kubernetes provider)</li>
+        <li>Prometheus/Grafana, EFK observability stacks</li>
+        <li>Network namespaces, iptables/nftables, cgroups v2</li>
+      </ul>
+    </div>
+    <div class="tcard t2">
+      <h3>Tier 2 — Systems-deep <span style="font-family:var(--mono);font-size:11px;color:var(--text-dim);">Vagrant + VirtualBox</span></h3>
+      <p>Runs as real guest VMs on your laptop. Each VM has its own kernel — nothing is shared or faked.</p>
+      <ul>
+        <li>SELinux policy authoring, auditd, PAM</li>
+        <li>LVM, mdadm RAID, iSCSI, multipath, NFS</li>
+        <li>XFS/EXT4/Btrfs tuning</li>
+        <li>CIS/STIG hardening (OpenSCAP), FIPS mode, AIDE</li>
+        <li>ftrace/perf/bpftrace on a real kernel, TCP deep-dives</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 00 ISOLATION & ARCHITECTURE ===================== -->
+<section id="isolation">
+  <div class="section-head"><span class="num">00</span><h2>Isolation &amp; architecture — how this actually works</h2></div>
+  <p class="subhead">The direct answer to "is this isolated," plus why the lab is split into two tiers rather than one.</p>
+
+  <div class="note isolate"><span>✅</span><div><b>Yes, isolated.</b> Every Codespace runs on its own dedicated container instance — nobody else's session can see or touch yours, and it's gone the moment you delete it. Every Vagrant VM is a full virtual machine on your own laptop, isolated by the hypervisor (VirtualBox), gone the moment you <code>vagrant destroy</code> it.</div></div>
+
+  <div class="note warn"><span>⚠️</span><div><b>Why containers aren't enough for everything.</b> A Codespace container shares the host's Linux kernel — it just has its own filesystem and process namespace layered on top. That's perfect for anything that talks to the kernel through normal APIs (Docker, Kubernetes, iptables rules scoped to your namespace). It breaks down for anything that needs to <i>change kernel-wide state</i> or touch real block devices: putting SELinux into enforcing mode, loading real kernel modules, building actual RAID arrays on physical-looking disks, or getting believable <code>perf</code>/kernel-tracing output all require a kernel that belongs entirely to you. That's what the Vagrant VMs are for.</div></div>
+
+  <table class="ts">
+    <tr><th>Question</th><th>Answer</th></tr>
+    <tr><td>Can two people using this lab see each other's changes?</td><td>No — Codespaces and Vagrant VMs are both single-tenant per session, private to whoever created them.</td></tr>
+    <tr><td>Does state persist between sessions?</td><td>Yes, until you delete the Codespace/VM. Unlike LocalStack's free tier, these aren't wiped on every restart — only on deliberate teardown.</td></tr>
+    <tr><td>Can I break something permanently?</td><td>No — worst case is <code>vagrant destroy &amp;&amp; vagrant up</code> or deleting/recreating the Codespace. Both take a few minutes and cost nothing.</td></tr>
+    <tr><td>Does Tier 2 cost anything?</td><td>No — VirtualBox and Vagrant are both free; VMs run entirely on your laptop's own CPU/RAM.</td></tr>
+  </table>
+</section>
+
+<!-- ===================== 01 TIER 1 SETUP ===================== -->
+<section id="t1setup">
+  <div class="section-head"><span class="num">01</span><h2>Tier 1 setup — extending the devcontainer</h2></div>
+  <p class="subhead">Adds to the existing <code>.devcontainer/setup.sh</code> from the earlier package. Same Codespace, more tools.</p>
+
+  <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">.devcontainer/setup-tier1-additions.sh</div></div>
+  <pre><span class="c"># Kubernetes: two different local cluster tools, deliberately both —
+# k3d (k3s-in-Docker, lightweight, fast) and kind (upstream k8s-in-Docker)</span>
+curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
+curl -Lo ./kind https://kind.sigs.k8s.io/dl/latest/kind-linux-amd64 &amp;&amp; chmod +x kind &amp;&amp; sudo mv kind /usr/local/bin/
+
+<span class="c"># kubectl + Helm</span>
+curl -LO <span class="k">"https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"</span>
+sudo install kubectl /usr/local/bin/
+curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+
+<span class="c"># Podman alongside Docker (both coexist fine)</span>
+sudo apt-get update &amp;&amp; sudo apt-get install -y podman
+
+<span class="c"># Ansible</span>
+pip install --user ansible
+
+<span class="c"># Kernel-facing tracing tools that DO work in a Codespace
+# (they read/observe the host kernel rather than changing global state)</span>
+sudo apt-get install -y bpftrace linux-tools-common linux-tools-generic strace nftables iproute2
+
+<span class="c"># Observability + logging stacks are just docker-compose — see examples/observability/</span></pre></div>
+
+  <div class="note"><span>ℹ️</span><div><b>perf/bpftrace caveat:</b> these read live kernel events, so they mostly work in Codespaces, but Microsoft's shared VM hosts sometimes restrict <code>perf_event_paranoid</code> or lack matching kernel symbols. If a trace comes back empty, that's the signal to move that specific exercise to Tier 2 rather than fight the container.</div></div>
+</section>
+
+<!-- ===================== 02 TIER 1 EXERCISES ===================== -->
+<section id="t1ex">
+  <div class="section-head"><span class="num">02</span><h2>Tier 1 exercises — 16 exercises</h2></div>
+  <p class="subhead">Containers, Kubernetes, IaC, observability, and container-scoped networking. Click a row to expand.</p>
+
+  <div class="divider-label">Containers &amp; runtimes</div>
+  <div class="matrix">
+
+    <details class="mrow" open><summary><div><span class="idx">01</span>Docker vs Podman vs containerd — same image, three runtimes</div><span class="svc">containers</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> all three implement the OCI image/runtime spec, so the same <code>Dockerfile</code> builds identically. The differences that matter operationally: Docker runs a root daemon; Podman is daemonless and rootless by default (better security posture, matches CIS container guidance); containerd is the low-level runtime Kubernetes itself uses under the hood.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>docker build -t demo:1 .        &amp;&amp; docker run --rm demo:1
+podman build -t demo:1 .        &amp;&amp; podman run --rm demo:1
+sudo ctr images pull docker.io/library/demo:1   <span class="c"># containerd's own CLI, ctr</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">02</span>cgroups v2 + systemd resource limits</div><span class="svc">containers / kernel</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> every process on a cgroups-v2 system belongs to a control group under <code>/sys/fs/cgroup/</code>. systemd exposes this via unit directives — <code>MemoryMax</code>, <code>CPUQuota</code> write directly to the cgroup's controller files. Practicing this in a container is meaningful because Kubernetes resource <code>limits</code>/<code>requests</code> compile down to exactly these same cgroup settings.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>systemd-run --scope -p MemoryMax=100M -p CPUQuota=20% stress --vm 1 --vm-bytes 200M
+<span class="c"># watch it get OOM-killed once it exceeds MemoryMax:</span>
+journalctl -k --since <span class="s">"5 min ago"</span> | grep -i oom</pre></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="divider-label">Kubernetes</div>
+  <div class="matrix">
+
+    <details class="mrow"><summary><div><span class="idx">03</span>k3d multi-node cluster bring-up</div><span class="svc">k8s / control plane</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> k3d runs k3s (Rancher's lightweight Kubernetes distribution) inside Docker containers — each "node" is just a container running the k3s binary. This is exactly how RKE2/k3s work in production, just without real hardware underneath.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>k3d cluster create lab --servers 1 --agents 2
+kubectl get nodes -o wide
+kubectl create deployment nginx --image=nginx --replicas=3
+kubectl rollout status deployment/nginx</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">04</span>kind cluster — compare against k3d</div><span class="svc">k8s / control plane</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> kind ("Kubernetes IN Docker") runs the full upstream kubeadm-bootstrapped control plane rather than k3s's slimmed-down build — closer to what EKS/AKS/GKE run underneath, at the cost of a heavier footprint. Worth running both to feel the difference in boot time and resource use.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>kind create cluster --name lab2
+kubectl cluster-info --context kind-lab2
+<span class="c"># compare: kind uses kubeadm under the hood; k3d does not.</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">05</span>Rolling update + rollback</div><span class="svc">k8s / deployments</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> a Deployment's rolling update creates new ReplicaSet pods gradually while terminating old ones, governed by <code>maxSurge</code>/<code>maxUnavailable</code>. Every revision is kept in the Deployment's history, which is what <code>rollout undo</code> reads from.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>kubectl set image deployment/nginx nginx=nginx:1.25
+kubectl rollout history deployment/nginx
+kubectl rollout undo deployment/nginx --to-revision=1</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">06</span>Services: ClusterIP / NodePort / headless</div><span class="svc">k8s / networking</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> a Service is a stable virtual IP backed by <code>kube-proxy</code> rewriting iptables/IPVS rules to load-balance across matching pod IPs. A headless Service (<code>clusterIP: None</code>) skips the virtual IP entirely and returns pod IPs directly via DNS — the mechanism StatefulSets rely on for stable per-pod addressing.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>kubectl expose deployment nginx --port=80 --type=NodePort
+kubectl get svc nginx
+<span class="c"># inspect the actual iptables rules kube-proxy generated:</span>
+sudo iptables -t nat -L KUBE-SERVICES -n | grep nginx</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">07</span>NetworkPolicy default-deny + explicit allow</div><span class="svc">k8s / security</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> NetworkPolicy is enforced by the CNI plugin, not the API server — k3d ships Flannel by default, which does <b>not</b> enforce NetworkPolicy, so this exercise requires swapping in Cilium or Calico at cluster creation. This distinction (some CNIs are policy-aware, some aren't) is itself a real production gotcha worth internalizing.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>k3d cluster create netlab --servers 1 --agents 2 --k3s-arg <span class="s">"--flannel-backend=none@server:0"</span>
+cilium install
+<span class="c"># then apply a default-deny-all NetworkPolicy, then a targeted allow rule</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">08</span>RBAC least privilege</div><span class="svc">k8s / security</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> Kubernetes RBAC is purely additive — a ServiceAccount has zero permissions until a RoleBinding grants a Role. Practicing "start from nothing, add exactly what's needed" is the same discipline as the AWS IAM least-privilege exercise from the earlier cloud guide.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>kubectl create serviceaccount readonly-app
+kubectl create role pod-reader --verb=get,list,watch --resource=pods
+kubectl create rolebinding ro-binding --role=pod-reader --serviceaccount=default:readonly-app
+kubectl auth can-i delete pods --as=system:serviceaccount:default:readonly-app  <span class="c"># expect: no</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">09</span>ConfigMaps &amp; Secrets mounting</div><span class="svc">k8s / config</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> both are stored in etcd and projected into pods as either environment variables or mounted files; the difference is Secrets are base64-encoded (not encrypted by default — encryption-at-rest is a separate etcd-level configuration, worth calling out explicitly since it surprises people).</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>kubectl create configmap app-config --from-literal=LOG_LEVEL=debug
+kubectl create secret generic db-creds --from-literal=password=<span class="s">'S3cur3!'</span>
+kubectl get secret db-creds -o jsonpath=<span class="s">'{.data.password}'</span> | base64 -d</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">10</span>PV/PVC + StatefulSet</div><span class="svc">k8s / storage</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> k3d ships a built-in <code>local-path-provisioner</code> that dynamically creates a PersistentVolume backed by a host directory whenever a PVC is created — a lightweight stand-in for what EBS/Azure Disk CSI drivers do in real clusters. A StatefulSet gives each replica its own stable PVC (<code>data-myapp-0</code>, <code>data-myapp-1</code>...) rather than sharing one.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>kubectl apply -f statefulset-with-pvc.yaml
+kubectl get pvc  <span class="c"># one PVC per replica, bound automatically</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">11</span>Helm install/upgrade/rollback</div><span class="svc">k8s / IaC</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> Helm templates Kubernetes YAML from a chart + values, then tracks every install/upgrade as a numbered release (stored as a Secret in-cluster). <code>helm rollback</code> literally re-applies a prior release's rendered manifests.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>helm repo add bitnami https://charts.bitnami.com/bitnami
+helm install myapp bitnami/nginx --set replicaCount=2
+helm upgrade myapp bitnami/nginx --set replicaCount=4
+helm rollback myapp 1
+helm template myapp bitnami/nginx | less  <span class="c"># see the raw rendered YAML</span></pre></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="divider-label">IaC, observability, networking</div>
+  <div class="matrix">
+
+    <details class="mrow"><summary><div><span class="idx">12</span>Ansible against containers as inventory</div><span class="svc">IaC</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> Ansible's Docker connection plugin lets containers be treated exactly like SSH hosts in inventory — the same playbooks (package install, config templating, service restart patterns) you'd run against real RHEL fleets, practiced without needing real servers.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">inventory.yml</div></div>
+        <pre>all:
+  hosts:
+    web1: { ansible_connection: docker }
+  vars: { ansible_python_interpreter: /usr/bin/python3 }</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">13</span>Terraform kubernetes provider</div><span class="svc">IaC</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> Terraform's <code>kubernetes</code> provider talks to the same API server <code>kubectl</code> does — it just manages Deployments/Services as Terraform resources with plan/apply/destroy semantics instead of imperative <code>kubectl</code> commands, useful for treating cluster config as versioned code.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">main.tf</div></div>
+        <pre><span class="k">provider</span> <span class="s">"kubernetes"</span> { config_path = <span class="s">"~/.kube/config"</span> }
+<span class="k">resource</span> <span class="s">"kubernetes_deployment"</span> <span class="s">"nginx"</span> { ... }</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">14</span>Prometheus + Grafana — scrape, dashboard, alert</div><span class="svc">observability</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> Prometheus polls (scrapes) <code>/metrics</code> endpoints on a timer and stores results as time-series; <code>node_exporter</code> exposes host-level metrics in that format. Grafana queries Prometheus with PromQL to render dashboards; alert rules are just PromQL expressions evaluated on a schedule.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>docker compose -f examples/observability/prometheus-grafana-compose.yml up -d
+<span class="c"># Prometheus :9090, Grafana :3000 (admin/admin), node-exporter :9100</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">15</span>EFK stack — ship, index, query logs</div><span class="svc">observability</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> Filebeat tails container log files and ships structured JSON to Elasticsearch, which indexes it for full-text/field search; Kibana is just a query UI on top of Elasticsearch's REST API. This is the same pipeline shape as ELK, swapping Logstash for the lighter Filebeat.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>docker compose -f examples/observability/efk-compose.yml up -d
+<span class="c"># Kibana :5601 — build a query for a specific container's error logs</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">16</span>Network namespaces + veth + nftables NAT</div><span class="svc">networking</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> this is literally the primitive Docker/Kubernetes networking is built from — each container gets its own network namespace, connected to the host via a veth pair, with NAT rules making outbound traffic work. Building it by hand demystifies what <code>docker network</code> is actually doing.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>sudo ip netns add ns1
+sudo ip link add veth-host type veth peer name veth-ns1
+sudo ip link set veth-ns1 netns ns1
+sudo ip netns exec ns1 ip addr add 10.10.10.2/24 dev veth-ns1
+sudo nft add rule ip nat postrouting oif eth0 masquerade</pre></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ===================== 03 TIER 2 SETUP ===================== -->
+<section id="t2setup">
+  <div class="section-head"><span class="num">03</span><h2>Tier 2 setup — Vagrant + VirtualBox</h2></div>
+  <p class="subhead">Free, runs on your own laptop, gives each VM a completely real, independent kernel.</p>
+
+  <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash — one-time install</div></div>
+  <pre><span class="c"># Install VirtualBox (virtualbox.org) and Vagrant (vagrantup.com) — both free
+cd tier2-systems-vagrant
+vagrant up          # boots rhel9-lab and ubuntu-lab from the Vagrantfile below
+vagrant ssh rhel9-lab</span></pre></div>
+
+  <div class="note"><span>ℹ️</span><div>The bundled <code>Vagrantfile</code> defines two VMs — a RHEL9-family box (Rocky/AlmaLinux, since RHEL itself needs a subscription) and an Ubuntu 22.04 LTS box — plus a second attached disk on each for the LVM/RAID exercises, and a private network between them for the iSCSI/NFS/TCP exercises.</div></div>
+</section>
+
+<!-- ===================== 04 TIER 2 EXERCISES ===================== -->
+<section id="t2ex">
+  <div class="section-head"><span class="num">04</span><h2>Tier 2 exercises — 14 exercises</h2></div>
+  <p class="subhead">Kernel, storage, and security work that genuinely needs its own kernel to be meaningful.</p>
+
+  <div class="divider-label">Security &amp; access control</div>
+  <div class="matrix">
+
+    <details class="mrow" open><summary><div><span class="idx">17</span>SELinux — custom policy module authoring</div><span class="svc">security</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> SELinux denials are logged to the audit log even when nothing looks "broken" to the app (that's the point of MAC vs DAC). <code>audit2allow</code> reads those denials and generates a minimal policy module to permit exactly that action — the real workflow for authoring custom policy rather than reaching for <code>setenforce 0</code>.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash — inside rhel9-lab</div></div>
+        <pre>sudo semanage port -a -t http_port_t -p tcp 8081   <span class="c"># deliberately wrong port first, watch it deny</span>
+sudo ausearch -m avc -ts recent | audit2allow -M mypol
+sudo semodule -i mypol.pp
+sudo ausearch -m avc -ts recent   <span class="c"># confirm no new denials</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">18</span>auditd — watch rules + reporting</div><span class="svc">security</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> <code>auditctl</code> rules tell the kernel's audit subsystem which syscalls/file accesses to log; <code>ausearch</code>/<code>aureport</code> query the resulting log. This is the mechanism STIG/CIS controls require for file-integrity and privileged-command monitoring.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>sudo auditctl -w /etc/shadow -p wa -k shadow-watch
+sudo cat /etc/shadow &gt; /dev/null
+sudo ausearch -k shadow-watch
+sudo aureport --summary</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">19</span>PAM — account lockout policy</div><span class="svc">security</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> PAM stacks modules in <code>/etc/pam.d/</code>; <code>pam_faillock</code> counts failed auth attempts per user and denies further attempts once a threshold is hit — order in the stack matters, since PAM evaluates top to bottom with control flags (<code>required</code>/<code>sufficient</code>) determining short-circuit behavior.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>sudo authselect enable-feature with-faillock
+<span class="c"># deliberately fail login 5x, then confirm lockout:</span>
+sudo faillock --user testuser
+sudo faillock --user testuser --reset</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">20</span>CIS/STIG hardening via OpenSCAP</div><span class="svc">compliance</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> OpenSCAP evaluates the system against a machine-readable SCAP profile (CIS or DISA STIG) and reports pass/fail per control; <code>--remediate</code> applies the fix scripts bundled with the profile — the same tool RHEL's own compliance tooling is built on.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>sudo dnf install -y scap-security-guide openscap-scanner
+sudo oscap xccdf eval --profile cis --report report.html \
+  /usr/share/xml/scap/ssg/content/ssg-rl9-ds.xml</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">21</span>FIPS 140-2 mode</div><span class="svc">compliance</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> enabling FIPS mode switches the system-wide crypto policy so only FIPS-validated algorithm implementations are permitted — <code>fips-mode-setup</code> regenerates the initramfs with this baked in, which is why it requires a reboot to take effect.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>sudo fips-mode-setup --enable
+sudo reboot
+fips-mode-setup --check
+update-crypto-policies --show   <span class="c"># should report FIPS</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">22</span>AIDE — file integrity baseline</div><span class="svc">security</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> AIDE snapshots file hashes/attributes into a baseline database; every subsequent run diffs the live filesystem against that baseline, flagging anything added, removed, or modified — the classic tripwire-style integrity check.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>sudo aide --init &amp;&amp; sudo mv /var/lib/aide/aide.db.new.gz /var/lib/aide/aide.db.gz
+sudo touch /etc/suspicious-new-file
+sudo aide --check   <span class="c"># reports the new file</span></pre></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="divider-label">Storage</div>
+  <div class="matrix">
+
+    <details class="mrow"><summary><div><span class="idx">23</span>LVM — VG/LV, extend, snapshot, thin pool</div><span class="svc">storage</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> LVM adds a layer of indirection between physical disks and filesystems — Physical Volumes pool into a Volume Group, which is sliced into Logical Volumes that can be resized live. A snapshot is a copy-on-write LV that only stores blocks that change after the snapshot point.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash — the Vagrantfile's second disk is /dev/sdb</div></div>
+        <pre>sudo pvcreate /dev/sdb &amp;&amp; sudo vgcreate labvg /dev/sdb
+sudo lvcreate -L 2G -n datalv labvg
+sudo mkfs.xfs /dev/labvg/datalv &amp;&amp; sudo mount /dev/labvg/datalv /mnt/data
+sudo lvextend -L +1G /dev/labvg/datalv &amp;&amp; sudo xfs_growfs /mnt/data
+sudo lvcreate -L 500M -s -n datalv-snap /dev/labvg/datalv</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">24</span>mdadm RAID1/RAID5 + simulated failure</div><span class="svc">storage</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> loop devices (regular files mounted as block devices) let you build real RAID arrays without extra physical disks. <code>mdadm --fail</code> simulates a real disk failure so you can practice the actual rebuild sequence, not just the happy-path setup.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>for i in 1 2 3; <span class="k">do</span> fallocate -l 500M /disk$i.img &amp;&amp; sudo losetup /dev/loop$i /disk$i.img; <span class="k">done</span>
+sudo mdadm --create /dev/md0 --level=5 --raid-devices=3 /dev/loop1 /dev/loop2 /dev/loop3
+sudo mdadm --fail /dev/md0 /dev/loop1
+sudo mdadm --remove /dev/md0 /dev/loop1
+sudo mdadm --add /dev/md0 /dev/loop1   <span class="c"># watch it rebuild: cat /proc/mdstat</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">25</span>iSCSI target + initiator + multipath</div><span class="svc">storage / networking</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> one VM (<code>rhel9-lab</code>) exports a block device over the network via <code>targetcli</code> (an iSCSI target); the other VM (<code>ubuntu-lab</code>) discovers and logs into it as an initiator, turning a remote disk into a local <code>/dev/sdX</code>. Configuring two network paths to the same target and layering <code>multipathd</code> on top is what production SAN connectivity actually looks like.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash — on rhel9-lab (target)</div></div>
+        <pre>sudo targetcli /backstores/fileio create disk1 /disk1.img 1G
+sudo targetcli /iscsi create iqn.2026-08.lab:target1
+sudo targetcli /iscsi/iqn.2026-08.lab:target1/tpg1/luns create /backstores/fileio/disk1</pre></div>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash — on ubuntu-lab (initiator)</div></div>
+        <pre>sudo iscsiadm -m discovery -t sendtargets -p 192.168.56.10
+sudo iscsiadm -m node --login
+lsblk   <span class="c"># the new LUN shows up as a local disk</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">26</span>NFS export/mount + stale-handle troubleshooting</div><span class="svc">storage / networking</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> NFS exports are just directories advertised via <code>/etc/exports</code> and the <code>rpcbind</code>/<code>nfs-server</code> services; the classic "stale file handle" error happens when the client's cached file handle no longer matches the server's inode (e.g. the export was recreated) — reproducing it on purpose is the fastest way to recognize it in production.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre><span class="c"># server (rhel9-lab):</span>
+echo <span class="s">"/export 192.168.56.0/24(rw,sync,no_root_squash)"</span> | sudo tee -a /etc/exports
+sudo exportfs -ra &amp;&amp; sudo systemctl restart nfs-server
+<span class="c"># client (ubuntu-lab):</span>
+sudo mount -t nfs 192.168.56.10:/export /mnt/nfs</pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">27</span>XFS/EXT4/Btrfs tuning + Btrfs snapshots</div><span class="svc">storage</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> each filesystem exposes different tuning knobs — XFS's allocation groups and <code>logbsize</code>, EXT4's journal mode, Btrfs's native copy-on-write subvolumes (which make snapshots near-instant, unlike LVM snapshots which need a separate layer).</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>sudo mkfs.btrfs /dev/loop4
+sudo mount /dev/loop4 /mnt/btrfs
+sudo btrfs subvolume create /mnt/btrfs/data
+sudo btrfs subvolume snapshot /mnt/btrfs/data /mnt/btrfs/data-snap-$(date +%s)</pre></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="divider-label">Kernel tracing &amp; network deep-dive</div>
+  <div class="matrix">
+
+    <details class="mrow"><summary><div><span class="idx">28</span>ftrace/perf/bpftrace + flame graph</div><span class="svc">performance</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> <code>perf record</code> samples the call stack at a fixed frequency; Brendan Gregg's flame-graph scripts turn those stacks into a visual where width = frequency, giving an at-a-glance "what is the CPU actually spending time in" view. On a real VM kernel (unlike a shared Codespace host), symbol resolution and <code>perf_event_paranoid</code> behave predictably.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>sudo perf record -F 99 -a -g -- sleep 30
+sudo perf script | stackcollapse-perf.pl | flamegraph.pl &gt; flame.svg
+sudo bpftrace -e <span class="s">'tracepoint:syscalls:sys_enter_openat { printf("%s %s\n", comm, str(args.filename)); }'</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">29</span>Kernel tuning — /proc/sys, nice/ionice</div><span class="svc">performance</span></summary>
+        <div class="mbody">
+        <p class="how"><b>How it works:</b> <code>/proc/sys/vm/swappiness</code> and <code>dirty_ratio</code> directly steer the kernel's memory-management and writeback behavior; <code>nice</code>/<code>ionice</code> adjust CPU and I/O scheduler priority per-process — practicing the visible effect of each (not just memorizing the flag) is the point.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre>sudo sysctl vm.swappiness=10
+sudo sysctl vm.dirty_ratio=15
+ionice -c2 -n7 dd if=/dev/zero of=/tmp/test bs=1M count=2000  <span class="c"># low I/O priority write</span></pre></div>
+      </div>
+    </details>
+
+    <details class="mrow"><summary><div><span class="idx">30</span>TCP deep-dive — tcpdump + retransmit analysis</div><span class="svc">networking</span></summary>
+      <div class="mbody">
+        <p class="how"><b>How it works:</b> capturing on both VMs simultaneously while inducing packet loss (<code>tc netem</code>) reproduces real retransmission/window-scaling behavior you can then read back in Wireshark — far more instructive than reading about TCP state machines abstractly.</p>
+        <div class="term"><div class="bar"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="label">bash</div></div>
+        <pre><span class="c"># induce 5% packet loss on ubuntu-lab's link:</span>
+sudo tc qdisc add dev eth1 root netem loss 5%
+sudo tcpdump -i eth1 -w capture.pcap tcp
+<span class="c"># generate traffic, then open capture.pcap in Wireshark and filter: tcp.analysis.retransmission</span></pre></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ===================== 05 TROUBLESHOOTING ===================== -->
+<section id="troubleshoot">
+  <div class="section-head"><span class="num">05</span><h2>Troubleshooting</h2></div>
+  <table class="ts">
+    <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+    <tr><td><code>perf</code>/<code>bpftrace</code> returns nothing in Codespaces</td><td>Host kernel restricts <code>perf_event_paranoid</code> or lacks matching symbols</td><td>Move that specific exercise to the Tier 2 VM — expected limitation of shared-kernel containers</td></tr>
+    <tr><td>k3d NetworkPolicy has no effect</td><td>Default Flannel CNI doesn't enforce NetworkPolicy</td><td>Recreate the cluster with Flannel disabled and install Cilium or Calico (exercise 07)</td></tr>
+    <tr><td>Vagrant VM won't boot / nested virtualization error</td><td>Hardware virtualization (VT-x/AMD-V) disabled in BIOS, or running inside another VM</td><td>Enable virtualization in BIOS; Vagrant/VirtualBox cannot nest inside another hypervisor</td></tr>
+    <tr><td>SELinux denial doesn't show in <code>ausearch</code></td><td><code>auditd</code> not running, or SELinux already in permissive mode</td><td><code>sudo systemctl status auditd</code>; confirm <code>getenforce</code> reports <code>Enforcing</code></td></tr>
+    <tr><td>mdadm array shows <code>(F)</code> after a real (not simulated) disk error</td><td>Underlying loop-device file was deleted or the host ran out of space</td><td><code>losetup -a</code> to confirm the loop device still exists; recreate the image file if not</td></tr>
+    <tr><td>iSCSI initiator can't discover target</td><td>Private network between VMs not up, or firewall blocking port 3260</td><td>Confirm <code>ip a</code> shows the <code>192.168.56.x</code> interface on both VMs; <code>firewall-cmd --add-service=iscsi-target</code> on the target</td></tr>
+    <tr><td>OpenSCAP profile ID not found</td><td>Profile name doesn't match the installed <code>scap-security-guide</code> version</td><td><code>oscap info &lt;datastream.xml&gt;</code> lists valid profile IDs for your OS version</td></tr>
+  </table>
+</section>
+
+<footer>senior linux &amp; devops/secops practice lab · tier 1: codespaces/devcontainer · tier 2: vagrant + virtualbox · both isolated, both free</footer>
+
+</body>
+</html>
