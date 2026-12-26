@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How questions are set | GATE ECE Guide</title><style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2233;--mut:#5b6478;--acc:#1f4fd8;--acc2:#e8eefc;--line:#dfe3ee;--good:#0b7a4b;--warn:#b45309;--warnbg:#fff4e0;--goodbg:#e6f6ee}
+@media (prefers-color-scheme:dark){:root{--bg:#10131c;--card:#181c28;--ink:#e8ecf6;--mut:#9aa4bd;--acc:#7da2ff;--acc2:#1d2640;--line:#2a3144;--good:#5fd39a;--warn:#f5b45c;--warnbg:#2c2414;--goodbg:#13281f}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.nav{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nav a{font-size:13px;padding:5px 10px;border-radius:999px;color:var(--mut);text-decoration:none;border:1px solid transparent}
+.nav a:hover{border-color:var(--line);color:var(--ink)}.nav a.on{background:var(--acc2);color:var(--acc);font-weight:600}
+.nav .brand{font-weight:700;color:var(--ink);margin-right:8px}
+main{max-width:900px;margin:0 auto;padding:28px 16px 70px}
+h1{font-size:30px;line-height:1.25;margin:.2em 0 .3em}h2{font-size:21px;margin:1.8em 0 .5em;padding-top:.2em}h3{font-size:17px;margin:1.2em 0 .3em}
+.lead{color:var(--mut);font-size:17px}.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--acc2);color:var(--acc);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.grid a.card{text-decoration:none;color:inherit;margin:0}.grid a.card:hover{border-color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--card)}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--acc2)}
+.scroll{overflow-x:auto;border-radius:10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0}
+summary{cursor:pointer;padding:14px 18px;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}
+summary .qn{color:var(--acc);margin-right:8px}details[open] summary{border-bottom:1px solid var(--line)}
+.ans{padding:14px 18px}.ans b{color:var(--good)}
+.note{background:var(--warnbg);border-left:4px solid var(--warn);padding:10px 14px;border-radius:8px;margin:14px 0;font-size:15px}
+.tip{background:var(--goodbg);border-left:4px solid var(--good);padding:10px 14px;border-radius:8px;margin:14px 0;font-size:15px}
+.bar{height:10px;background:var(--acc);border-radius:6px}.barwrap{background:var(--acc2);border-radius:6px;min-width:120px}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:40px}.pager a{padding:10px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--acc);background:var(--card)}
+ul{padding-left:22px}li{margin:4px 0}footer{color:var(--mut);font-size:13px;margin-top:36px}
+@media print{header.top,.pager{display:none}details{border:none}details>*{display:block}}
+</style></head><body><header class="top"><nav class="nav"><span class="brand">GATE ECE Guide</span><a href="index.html">Home</a><a href="01-exam-overview.html">1 Exam overview</a><a href="02-how-papers-are-set.html" class=on>2 How questions are set</a><a href="03-seven-year-analysis.html">3 7-year analysis</a><a href="04-important-subjects.html">4 Important subjects</a><a href="05-math.html">05 Eng. Maths</a><a href="06-networks.html">06 Networks</a><a href="07-signals.html">07 Signals</a><a href="08-devices.html">08 Devices</a><a href="09-analog.html">09 Analog</a><a href="10-digital.html">10 Digital</a><a href="11-control.html">11 Control</a><a href="12-comm.html">12 Comm</a><a href="13-em.html">13 EM</a><a href="14-aptitude.html">14 Aptitude</a><a href="15-study-strategy.html">15 Study strategy</a><a href="16-resources.html">16 Papers & resources</a><a href="17-mock-test.html">17 Mock test</a></nav></header><main>
+<span class="pill">Page 2</span><h1>How GATE Questions Are Prepared</h1>
+<p class="lead">Understanding the paper-setter's mindset helps you study the right way.</p>
+<h2>Who sets the paper?</h2>
+<p>GATE is run by one of the IITs or IISc on rotation (IIT Madras for 2027), on behalf of the national coordination board. Faculty members from IITs/IISc and other leading institutes act as paper setters and reviewers for each subject. Questions are reviewed, moderated and finalised before the exam. Because each organising institute changes, each year's paper has a slightly different flavour even though the syllabus is the same.</p>
+<h2>The five abilities GATE tests</h2>
+<div class="scroll"><table><tr><th>Ability</th><th>What it means</th><th>ECE example</th></tr>
+<tr><td>Recall</td><td>Remember a fact, formula or definition</td><td>Cutoff frequency formula of a rectangular waveguide</td></tr>
+<tr><td>Comprehension</td><td>Understand and interpret a concept</td><td>What happens to bandwidth when feedback is added?</td></tr>
+<tr><td>Application</td><td>Use a concept on a new numerical problem</td><td>Find V_th and R_th of a given network</td></tr>
+<tr><td>Analysis</td><td>Break a system into parts and reason through</td><td>Find which stage limits the frequency response</td></tr>
+<tr><td>Synthesis</td><td>Combine ideas to design or choose a solution</td><td>Choose component values to meet a spec</td></tr></table></div>
+<p>The GATE brochure describes these abilities; the weight moves toward application and analysis as you go to 2-mark questions.</p>
+<h2>Typical anatomy of a question</h2>
+<ul><li><b>1-mark questions:</b> single concept, 30–60 seconds. Often direct application of a formula or property.</li><li><b>2-mark questions:</b> multi-step, 2–3 minutes. Often combine two concepts, for example Laplace transform plus circuit analysis.</li><li><b>Statement-based questions:</b> “Which of the following statements is/are true?” (often MSQ).</li><li><b>Numerical (NAT):</b> answers within a range; accuracy to two decimals is normally enough.</li><li><b>Linked / data-based:</b> a figure or circuit that must be read carefully before computing.</li></ul>
+<h2>What stays constant</h2>
+<ul><li>General Aptitude is always 10 questions / 15 marks.</li><li>Every core subject appears every year. The count moves up and down by a few questions.</li><li>Questions repeat <b>concepts</b>, rarely the exact same numbers. For example, Zener regulators, op-amp circuits and counters keep returning in new numeric forms.</li><li>Some questions are inspired by earlier papers with changed values or twisted conditions, so solving previous papers helps but memorising them does not.</li></ul>
+<h2>What this means for your preparation</h2>
+<div class="tip"><ol><li>Learn each concept deeply enough to solve a variation, not just the textbook example.</li><li>Practise 2-mark multi-concept problems in every subject.</li><li>Train yourself to check units and sign conventions. Many wrong answers come from careless setup.</li><li>Use the official virtual calculator in your mocks. Avoid depending on a scientific calculator you will not have.</li></ol></div>
+<div class="pager"><a href="01-exam-overview.html">← 1 Exam overview</a><a href="03-seven-year-analysis.html">3 7-year analysis →</a></div><footer>Prepared 26 Dec 2026 for GATE 2027 / GATE 2028 aspirants. Always confirm dates and syllabus on the official site: gate2027.iitm.ac.in. AI makes mistakes, so verify answers against standard textbooks.</footer></main></body></html>

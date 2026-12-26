@@ -7,7 +7,8 @@
 #  Stop anytime with: Ctrl+C
 # ============================================================
 
-$IntervalSeconds = 60
+$IntervalSeconds = 180
+#$IntervalSeconds = 300
 $IncidentKeywords = @("INC", "P1", "P2", "P3", "P4", "INCIDENT")
 
 # Load UI Automation (reads live DOM text from browser)

@@ -1145,9 +1145,13 @@ select.aip-input option{background:#0d1e4a;color:var(--tx);padding:6px}
       </svg>
     </div>
     <div class="drop-title">Drop your sosreport archive</div>
-    <div class="drop-sub">Accepts <strong>.tar.xz</strong> &mdash; RHEL, CentOS, Fedora sosreports</div>
+    <div class="drop-sub">Accepts a <strong>.tar.xz</strong> sosreport, a <strong>.tar.gz</strong> LinuxAiOPerf capture, or both together (select/drop 2 files) for a combined report</div>
+    <div style="margin-top:10px;font-size:12px" onclick="event.stopPropagation()">
+      <a href="#" onclick="event.preventDefault();downloadLinuxAioScript();" style="color:var(--ac);text-decoration:none;border-bottom:1px dashed rgba(0,217,255,.4)">&#11015; Download the collector script (linux_aio_perfcheck.sh)</a>
+      <span style="color:var(--mu)"> &mdash; run it on the server, then drop the .tar.gz it produces here</span>
+    </div>
     <label for="sos-file" id="browse-btn" onclick="document.getElementById('sos-file').click();return false;" style="display:inline-block;padding:13px 38px;background:linear-gradient(135deg,#00d9ff,#7c3aed);color:#fff;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;margin-top:22px;letter-spacing:.5px;opacity:.3;pointer-events:none;transition:all .25s">Browse File</label>
-  <input type="file" id="sos-file" accept="*/*" style="display:none">
+  <input type="file" id="sos-file" accept="*/*" multiple style="display:none">
   </div>
   <div class="feats">
     <div class="feat"><div class="feat-ico">&#9881;</div><div class="feat-t">CPU &amp; Load</div><div class="feat-s">Saturation, IRQ, schedstat</div></div>
@@ -1706,7 +1710,7 @@ function showErr(msg) {
   var wrap = document.getElementById('status-wrap');
   var btn  = document.getElementById('browse-btn');
   if (typeof window.XzReadableStream === 'function') {
-    if (wrap) wrap.innerHTML = '<span style="color:var(--ok);font-weight:700">&#10003; Ready &mdash; drop your .tar.xz sosreport to begin</span>';
+    if (wrap) wrap.innerHTML = '<span style="color:var(--ok);font-weight:700">&#10003; Ready &mdash; drop your sosreport (.tar.xz) or LinuxAiOPerf capture (.tar.gz) to begin</span>';
     if (btn) { btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'; }
   } else {
     var reason = window.__XZ_INIT_ERROR
@@ -1732,15 +1736,8 @@ function showErr(msg) {
   }, 0);
 })();
 
-/* ---- drag/drop ---- */
-var dz = document.getElementById('drop-zone');
-dz.addEventListener('dragover', function(e) { e.preventDefault(); dz.classList.add('drag'); });
-dz.addEventListener('dragleave', function() { dz.classList.remove('drag'); });
-dz.addEventListener('drop', function(e) {
-  e.preventDefault(); dz.classList.remove('drag');
-  var f = e.dataTransfer.files[0];
-  if (f) handleFile(f);
-});
+/* ---- drag/drop wiring lives in initTools(), called once on DOMContentLoaded below,
+   to avoid double-binding the same #drop-zone element twice. ---- */
 /* ---- Browse button wiring (must use addEventListener for trusted gesture) ---- */
 /* label[for=sos-file] handles click natively */
 function showTool(id, el) {
@@ -1776,58 +1773,110 @@ function initTools() {
     dz.addEventListener('dragleave', function(){ dz.classList.remove('drag'); });
     dz.addEventListener('drop', function(e){
       e.preventDefault(); dz.classList.remove('drag');
-      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+      if (e.dataTransfer.files && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
     });
   }
 }
 
 window.addEventListener('DOMContentLoaded', function() {
   var sf = document.getElementById('sos-file');
-  if (sf) sf.addEventListener('change', function(e) { if(e.target.files[0]) handleFile(e.target.files[0]); });
+  if (sf) sf.addEventListener('change', function(e) { if(e.target.files && e.target.files.length) handleFiles(e.target.files); });
   initTools();
 });
 
-/* ---- file handler ---- */
-async function handleFile(file) {
-  if (!file) return;
-  if (typeof window.XzReadableStream !== 'function') { alert('XZ engine not ready.'); return; }
+/* ---- file handler: accepts 1 or 2 archives (sosreport + LinuxAiOPerf capture) ---- */
+async function handleFiles(fileList) {
+  var arr = Array.prototype.slice.call(fileList||[]).filter(Boolean);
+  if(!arr.length) return;
+  if(arr.length>2) { showErr('Attach at most 2 files: one sosreport and/or one LinuxAiOPerf capture.'); return; }
+
   showScr('scr-progress');
-  setP(5,'Reading file...');
-  addLog('File: '+file.name+' ('+( file.size/1024/1024).toFixed(1)+' MB)');
+  setP(5,'Reading file(s)...');
+  arr.forEach(function(f){ addLog('File: '+f.name+' ('+(f.size/1024/1024).toFixed(1)+' MB)'); });
 
-  var uint8;
-  try { var buf = await file.arrayBuffer(); uint8 = new Uint8Array(buf); }
-  catch(err) { showErr('Cannot read file: '+err.message); return; }
+  var parsedSets = []; /* {kind:'sos'|'aio', files:{...}, name:...} */
+  for(var idx=0; idx<arr.length; idx++){
+    var file = arr[idx];
+    var uint8;
+    try { var buf = await file.arrayBuffer(); uint8 = new Uint8Array(buf); }
+    catch(err) { showErr('Cannot read "'+file.name+'": '+err.message); return; }
 
-  setP(15,'Decompressing XZ...');
-  addLog('XZ decompression starting...');
-  var tarData;
-  try { tarData = await decompressXZ(uint8); addLog('Decompressed: '+(tarData.length/1024).toFixed(0)+' KB'); }
-  catch(err) { showErr('XZ decompression failed: '+err.message); return; }
+    var archKind = detectArchiveKind(uint8);
+    if(archKind==='unknown'){
+      var looksLikeScript = /\.sh$/i.test(file.name) || (uint8.length>=2 && uint8[0]===0x23 && uint8[1]===0x21); /* "#!" shebang */
+      if(looksLikeScript){
+        showErr('"'+file.name+'" looks like the collector script itself, not its output. Run it on the server, then attach the .tar.gz archive it produces instead.');
+      } else {
+        showErr('"'+file.name+'" is not a recognised archive (expected .tar.xz or .tar.gz). Please attach a sosreport or LinuxAiOPerf capture archive.');
+      }
+      return;
+    }
+    if(archKind!=='gzip' && typeof window.XzReadableStream !== 'function') { showErr('XZ engine not ready.'); return; }
+    addLog(file.name+': archive type '+archKind.toUpperCase());
 
-  setP(38,'Parsing TAR...');
-  var files;
-  try { files = parseTar(tarData); addLog('TAR entries: '+Object.keys(files).length); }
-  catch(err) { showErr('TAR parse failed: '+err.message); return; }
+    setP(10+idx*15, (archKind==='gzip'?'Decompressing GZIP':'Decompressing XZ')+' ('+file.name+')...');
+    var tarData;
+    try {
+      tarData = (archKind==='gzip') ? await decompressGZIP(uint8) : await decompressXZ(uint8);
+      addLog(file.name+' decompressed: '+(tarData.length/1024).toFixed(0)+' KB');
+    }
+    catch(err) { showErr('Decompression failed for "'+file.name+'": '+err.message); return; }
 
-  setP(52,'Analyzing resources...');
-  var res = analyzeResources(files);
+    setP(35+idx*10, 'Parsing TAR ('+file.name+')...');
+    var pfiles;
+    try { pfiles = parseTar(tarData); addLog(file.name+' TAR entries: '+Object.keys(pfiles).length); }
+    catch(err) { showErr('TAR parse failed for "'+file.name+'": '+err.message); return; }
+
+    var kind = isLinuxAioCapture(pfiles) ? 'aio' : 'sos';
+    addLog(file.name+': detected as '+(kind==='aio' ? 'LinuxAiOPerf performance capture' : 'sosreport / generic diagnostic archive'));
+    parsedSets.push({kind:kind, files:pfiles, name:file.name});
+  }
+
+  var sosSet = parsedSets.filter(function(p){ return p.kind==='sos'; })[0];
+  var aioSet = parsedSets.filter(function(p){ return p.kind==='aio'; })[0];
+  var dualUpload = !!(sosSet && aioSet);
+  if(parsedSets.length===2 && !dualUpload){
+    addLog('Both attached files were detected as the same type -- analyzing the first; the second is available for cross-reference.');
+    sosSet = sosSet || parsedSets[0];
+  }
+
+  /* Combined map for the general analyzers (identity, logs, RPM, CIS, sysctl, etc.) --
+     each archive's own folder/path structure keeps entries from colliding. */
+  var combinedFiles = {};
+  parsedSets.forEach(function(p){ Object.keys(p.files).forEach(function(k){ combinedFiles[k]=p.files[k]; }); });
+
+  setP(55,'Analyzing resources...');
+  var res = analyzeResources(combinedFiles);
   addLog('Host: '+res.hostname+' | CPUs: '+res.cpu_count+' | Load: '+res.load_avg);
 
   setP(66,'Analyzing logs...');
-  var logs = analyzeLogs(files);
+  var logs = analyzeLogs(combinedFiles);
   addLog('Syslog errors: '+logs.syslog_errors.length+' | OOM: '+logs.oom_events.length);
+
+  /* SAR+ performance data is computed PER SOURCE and kept separate: a sosreport's
+     historical sar timeline and a LinuxAiOPerf incident-window capture cover
+     different time windows, so they are never spliced onto the same chart --
+     that would misleadingly imply one continuous timeline. */
+  if(dualUpload){
+    try { res.sar = analyzeSar(sosSet.files); } catch(e){ res.sar = {found:false, issues:[]}; }
+    try { res.sar_aio = analyzeSar(aioSet.files); } catch(e){ res.sar_aio = {found:false, issues:[]}; }
+    addLog('Both a sosreport and a LinuxAiOPerf capture were attached -- rendering both performance sections separately.');
+  } else {
+    try { res.sar = analyzeSar(combinedFiles); } catch(e){ res.sar = {found:false, issues:[]}; }
+    res.sar_aio = {found:false, issues:[]};
+  }
 
   setP(80,'Generating findings...');
   var findings = generateFindings(res,logs);
   addLog('Findings: '+findings.length+' ('+findings.filter(function(f){return f.sev==='CRITICAL';}).length+' critical)');
 
   setP(93,'Rendering report...');
-  _lastFname = file.name;
+  var combinedName = parsedSets.map(function(p){ return p.name; }).join(' + ');
+  _lastFname = combinedName;
   setP(100,'Analysis complete!');
   setTimeout(function(){
     showScr('scr-report');
-    startSession(res, logs, findings, file.name, files);
+    startSession(res, logs, findings, combinedName, combinedFiles);
     /* Auto-trigger AI if enabled */
     if (AI.enabled && AI.key) {
       setTimeout(function() {
@@ -1837,6 +1886,50 @@ async function handleFile(file) {
       }, 700);
     }
   }, 500);
+}
+
+/* ---- archive kind detection + gzip support (for LinuxAiOPerf .tar.gz captures) ---- */
+function detectArchiveKind(u8){
+  if(u8.length>=6 && u8[0]===0xFD && u8[1]===0x37 && u8[2]===0x7A && u8[3]===0x58 && u8[4]===0x5A && u8[5]===0x00) return 'xz';
+  if(u8.length>=2 && u8[0]===0x1F && u8[1]===0x8B) return 'gzip';
+  return 'unknown';
+}
+async function decompressGZIP(bytes) {
+  if (typeof DecompressionStream !== 'function') {
+    throw new Error('This browser has no built-in gzip support (DecompressionStream). Use a recent Chrome/Edge/Firefox, or re-export the capture as .tar.xz.');
+  }
+  var inputStream = new ReadableStream({ start: function(c) { c.enqueue(bytes); c.close(); } });
+  var reader = inputStream.pipeThrough(new DecompressionStream('gzip')).getReader();
+  var chunks = [];
+  while (true) { var r = await reader.read(); if (r.done) break; chunks.push(r.value); }
+  var total = 0;
+  for (var i=0;i<chunks.length;i++) total += chunks[i].length;
+  var out = new Uint8Array(total); var off = 0;
+  for (var i=0;i<chunks.length;i++) { out.set(chunks[i],off); off+=chunks[i].length; }
+  return out;
+}
+function isLinuxAioCapture(files){
+  var keys = Object.keys(files);
+  var has = function(suffix){ return keys.some(function(k){ return k===suffix||k.endsWith('/'+suffix); }); };
+  return has('info.txt') && has('mpstat.txt') && has('iostat-data.out');
+}
+
+/* Base64-encoded copy of the (security-hardened) LinuxAiOPerf collector script,
+   embedded so the tool is a single self-contained file: no separate download,
+   no external repo fetch, works fully offline. Decoded and offered as a
+   downloadable .sh from the home screen. */
+var LINUXAIO_SCRIPT_B64 = 'IyEvYmluL2Jhc2gKCiMgTGludXggQWxsLWluLW9uZSBQZXJmb3JtYW5jZSBDb2xsZWN0b3IgCiMgRGVzY3JpcHRpb246ICBzaGVsbCBzY3JpcHQgd2hpY2ggY29sbGVjdHMgcGVyZm9ybWFuY2UgZGF0YSBmb3IgYW5hbHlzaXMKIyBBYm91dDogaHR0cHM6Ly9naXRodWIuY29tL3NhbWF0aWxkL0xpbnV4QWlPUGVyZgojIHZlcnNpb246IDIuMy40CiMgRGF0ZTogMzAvTWF5LzIwMjUKIwojIC0tLSBBbGxpYW56IFRlY2hub2xvZ3kgaGFyZGVuaW5nIHBhc3MgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQojIFRoZSBmb2xsb3dpbmcgY2hhbmdlcyB3ZXJlIGFwcGxpZWQgdG8gdGhlIHVwc3RyZWFtIHYyLjMuNCBzY3JpcHQgYWZ0ZXIgYQojIHNlY3VyaXR5IHJldmlldy4gTm8gZnVuY3Rpb25hbCBiZWhhdmlvdXIgd2FzIGNoYW5nZWQ7IGNvbW1hbmRzIGNvbGxlY3RlZAojIGFuZCByZXBvcnQgY29udGVudHMgYXJlIGlkZW50aWNhbCB0byB1cHN0cmVhbS4KIyAgIDEuIENvbnZlcnRlZCBDUkxGIGxpbmUgZW5kaW5ncyB0byBMRiAodGhlIGZpbGUgYXMgcmVjZWl2ZWQgd291bGQgbm90CiMgICAgICBwYXJzZSB1bmRlciBiYXNoOiAiYmFkIGludGVycHJldGVyIiAvIHN5bnRheCBlcnJvciBvbiBldmVyeSBmdW5jdGlvbgojICAgICAgZGVmaW5pdGlvbiBsaW5lIC0tIHRoaXMgaXMgYSBmdW5jdGlvbmFsIGJsb2NrZXIgb24gTGludXgsIG5vdCBqdXN0IGEKIyAgICAgIGNvc21ldGljIGlzc3VlKS4KIyAgIDIuIEFkZGVkIGB1bWFzayAwNzdgIHNvIGV2ZXJ5IGZpbGUvZGlyZWN0b3J5IHRoZSBjb2xsZWN0b3IgY3JlYXRlcwojICAgICAgKGRpYWdub3N0aWMgZHVtcHMgb2YgZG1pZGVjb2RlLCBzeXNjdGwsIG1lbWluZm8sIHByb2Nlc3MgbGlzdHMsIGV0Yy4pCiMgICAgICBkZWZhdWx0cyB0byBvd25lci1vbmx5IGFjY2VzcyBpbnN0ZWFkIG9mIGluaGVyaXRpbmcgdGhlIGNhbGxlcidzCiMgICAgICBhbWJpZW50IHVtYXNrIChvZnRlbiAwMjIgPSB3b3JsZC1yZWFkYWJsZSkuCiMgICAzLiBSZXBsYWNlZCB0aGUgZml4ZWQsIHByZWRpY3RhYmxlIC90bXAgcGF0aHMgdXNlZCBmb3IgdGhlIHdhdGNoZG9nIFBJRAojICAgICAgZmlsZSwgd2F0Y2hkb2cgbG9nIGRpcmVjdG9yeSwgYW5kIHRoZSBwZXItbG9vcCBpb3N0YXQgdGVtcCBmaWxlIHdpdGgKIyAgICAgIGFuIG93bmVyc2hpcC1jaGVja2VkLCBtb2RlLTcwMCBydW50aW1lIGRpcmVjdG9yeS4gVGhlIG9yaWdpbmFsIHBhdGhzCiMgICAgICAoL3RtcC9saW51eGFpb193YXRjaGRvZy5waWQsIC90bXAvbGludXhhaW9fd2F0Y2hkb2dfbG9ncywKIyAgICAgIC90bXAvbGludXhhaW9faW9zdGF0XyRCQVNIUElELnRtcCkgYXJlIHByZWRpY3RhYmxlIG5hbWVzIGluIGEgc2hhcmVkLAojICAgICAgd29ybGQtd3JpdGFibGUgZGlyZWN0b3J5IC0tIG9uIGEgbXVsdGktdXNlciBob3N0IGFub3RoZXIgbG9jYWwgdXNlcgojICAgICAgY2FuIHByZS1jcmVhdGUgYSBzeW1saW5rIGF0IHRoYXQgZXhhY3QgcGF0aCBiZWZvcmUgdGhlIHdhdGNoZG9nCiMgICAgICB3cml0ZXMgdG8gaXQuIFNpbmNlIHRoZSB3YXRjaGRvZyBpcyBkZXNpZ25lZCB0byBydW4gYXMgcm9vdCAocGVyIHRoZQojICAgICAgdXBzdHJlYW0gUkVBRE1FKSwgYSBzeW1saW5rIHBsYW50ZWQgYWhlYWQgb2YgdGltZSBjYW4gY2F1c2UgdGhlCiMgICAgICBjb2xsZWN0b3IgdG8gb3ZlcndyaXRlIGFuIGFyYml0cmFyeSByb290LXdyaXRhYmxlIGZpbGUgdGhlIG5leHQgdGltZQojICAgICAgaXQgcnVucyAoQ1dFLTU5IC8gQ1dFLTM3NyAtLSBpbnNlY3VyZSB0ZW1wb3JhcnkgZmlsZSAvIGxpbmsKIyAgICAgIHJlc29sdXRpb24pLiBUaGUgZml4IGNyZWF0ZXMgYSBwcml2YXRlIGRpcmVjdG9yeSB1bmRlcgojICAgICAgL3J1bi91c2VyLzx1aWQ+IChvciBhIHNlY3VyZWx5LW1hZGUgZmFsbGJhY2sgdW5kZXIgL3RtcCkgYW5kIHZlcmlmaWVzCiMgICAgICBvd25lcnNoaXAgYmVmb3JlIHRydXN0aW5nIGl0IG9uIGV2ZXJ5IHJ1bi4KIyAgIDQuIEFkZGVkIGEgY2hhcmFjdGVyLWNsYXNzIGNoZWNrIG9uIHRoZSBjdXN0b20gY3JvbiBzY2hlZHVsZSAobWVudQojICAgICAgb3B0aW9uIDUpIHNvIG9ubHkgZGlnaXRzLCAqLCAvLCAtLCAsIGFuZCB3aGl0ZXNwYWNlIGFyZSBhY2NlcHRlZCAtLQojICAgICAgcHJldmlvdXNseSBvbmx5IHRoZSA1LWZpZWxkIGNvdW50IHdhcyBjaGVja2VkLCBzbyB1bmV4cGVjdGVkCiMgICAgICBjaGFyYWN0ZXJzIGNvdWxkIHJlYWNoIHRoZSBjcm9udGFiIGVudHJ5IHVuZmlsdGVyZWQuCiMgICA1LiBRdW90ZWQgdGhlIHJlbWFpbmluZyB1bnF1b3RlZCAkb3V0cHV0ZGlyIC8gJGR1cmF0aW9uIGV4cGFuc2lvbnMgaW4KIyAgICAgIGRhdGFDYXB0dXJlKCkgYW5kIGNobW9kJ2QgdGhlIG91dHB1dCBkaXJlY3RvcnkgdG8gNzAwIGltbWVkaWF0ZWx5CiMgICAgICBhZnRlciBjcmVhdGlvbiwgZm9yIGRlZmVuc2UgaW4gZGVwdGggKHRoZSB2YWx1ZXMgYXJlIGJ1aWx0IGZyb20KIyAgICAgIGhvc3RuYW1lK3RpbWVzdGFtcCB0b2RheSwgYnV0IHF1b3RpbmcgcmVtb3ZlcyB0aGUgY2xhc3Mgb2YgYnVnCiMgICAgICBlbnRpcmVseSBpZiB0aGF0IGV2ZXIgY2hhbmdlcykuCiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KCnVtYXNrIDA3NwoKcnVubW9kZT0ibnVsbCIKTEFTVF9DQVBUVVJFX0FSQ0hJVkU9IiIKCiMgRGVjbGFyZSBhIGdsb2JhbCB2YXJpYWJsZSBmb3IgSGlnaCBSZXNvbHV0aW9uIERpc2sgbWV0cmljcwpoaWdoX3Jlc19kaXNrX21ldHJpY3M9Ik9GRiIKCiMgRGVjbGFyZSBhIGdsb2JhbCB2YXJpYWJsZSBmb3Igc2tpcHBpbmcgdmFsaWRhdGlvbiBjaGVja3MKc2tpcF9jaGVja3M9Ik9GRiIKCmZ1bmN0aW9uIHByaW50X3VzYWdlKCkgewogICAgZWNobyAiIgogICAgZWNobyAtZSAiXGVbMTszN21MaW51eCBBbGwtaW4tT25lIFBlcmZvcm1hbmNlIENvbGxlY3RvclxlWzBtIgogICAgZWNobyAtZSAiXGVbMDszNm3ilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIFcZVswbSIKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIlxlWzE7MzNtVXNhZ2U6XGVbMG0iCiAgICBlY2hvIC1lICIgICQwIFtPUFRJT05TXSBDT01NQU5EIgogICAgZWNobyAiIgogICAgZWNobyAtZSAiXGVbMTszM21Db21tYW5kczpcZVswbSIKICAgIGVjaG8gLWUgIiAgXGVbMTszMm0tLXF1aWNrXGVbMG0gICAgICAgICAgICAgICAgICAgICAgICBRdWljayBkYXRhIGNvbGxlY3Rpb24gbW9kZSIKICAgIGVjaG8gLWUgIiAgXGVbMTszMm0tLXdhdGNoZG9nLXN0YXR1c1xlWzBtICAgICAgICAgICAgICBDaGVjayB3YXRjaGRvZyBzdGF0dXMiCiAgICBlY2hvIC1lICIgIFxlWzE7MzJtLS13YXRjaGRvZy1zdG9wXGVbMG0gICAgICAgICAgICAgICAgU3RvcCBydW5uaW5nIHdhdGNoZG9nIgogICAgZWNobyAtZSAiICBcZVsxOzMybS0tY3Jvbi1saXN0XGVbMG0gICAgICAgICAgICAgICAgICAgIExpc3Qgc2NoZWR1bGVkIGNyb24gam9icyIKICAgIGVjaG8gLWUgIiAgXGVbMTszMm0tLWNyb24tcmVtb3ZlXGVbMG0gICAgICAgICAgICAgICAgICBSZW1vdmUgc2NoZWR1bGVkIGNyb24gam9icyIKICAgIGVjaG8gLWUgIiAgXGVbMTszMm0tLXZlcnNpb25cZVswbSAgICAgICAgICAgICAgICAgICAgICBTaG93IHZlcnNpb24gaW5mb3JtYXRpb24iCiAgICBlY2hvICIiCiAgICBlY2hvIC1lICJcZVsxOzMzbU9wdGlvbnM6XGVbMG0iCiAgICBlY2hvIC1lICIgIFxlWzE7MzJtLXQsIC0tdGltZVxlWzBtIFNFQ09ORFMgICAgICAgICAgICBEdXJhdGlvbiBpbiBzZWNvbmRzICgxMC05MDApIgogICAgZWNobyAtZSAiICBcZVsxOzMybS1ocmVzXGVbMG0gVkFMVUUgICAgICAgICAgICAgICAgICAgRW5hYmxlL2Rpc2FibGUgaGlnaCByZXNvbHV0aW9uIGRpc2sgY291bnRlcnMgKE9OL09GRikiCiAgICBlY2hvIC1lICIgIFxlWzE7MzJtLS1oaWdoLXJlc29sdXRpb24tZGlzay1jb3VudGVycz1cZVswbVZBTFVFIgogICAgZWNobyAtZSAiICBcZVsxOzMybS0tc2tpcC1jaGVja3NcZVswbSAgICAgICAgICAgICAgICAgIFNraXAgbG9jYWxlIGFuZCBwYWNrYWdlIHZhbGlkYXRpb24gY2hlY2tzIgogICAgZWNobyAiIgogICAgZWNobyAtZSAiXGVbMTszM21FeGFtcGxlczpcZVswbSIKICAgIGVjaG8gLWUgIiAgXGVbMDszNm0kMCAtLXF1aWNrIC10IDYwIC1ocmVzIE9OXGVbMG0iCiAgICBlY2hvIC1lICIgIFxlWzA7MzZtJDAgLS1xdWljayAtdCAxMjAgLS1za2lwLWNoZWNrc1xlWzBtIgogICAgZWNobyAtZSAiICBcZVswOzM2bSQwIC0td2F0Y2hkb2ctc3RhdHVzXGVbMG0iCiAgICBlY2hvIC1lICIgIFxlWzA7MzZtJDAgLS1jcm9uLWxpc3RcZVswbSIKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIlxlWzA7OTBtTm90ZTogUnVuIHdpdGhvdXQgYXJndW1lbnRzIHRvIHN0YXJ0IGluIGludGVyYWN0aXZlIG1vZGVcZVswbSIKICAgIGVjaG8gIiIKfQpzZXRMb2NhbEluc3RydWN0aW9ucygpewogICAgY2xlYXIKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIlxlWzE7MzdtSW5zdHJ1Y3Rpb25zOiBVcGRhdGUgTG9jYWwgVGltZSBab25lIFNldHRpbmdzXGVbMG0iCiAgICBlY2hvIC1lICJcZVswOzM2beKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgVxlWzBtIgogICAgZWNobyAiIgogICAgZWNobyAtZSAiXGVbMTszN21MaW51eCBHZW5lcmljIFByb2NlZHVyZTpcZVswbSIKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIlxlWzE7MzZt4oaSXGVbMG0gQ2hlY2sgd2hhdCBMYW5ndWFnZSBwYWNrYWdlcyBhcmUgaW5zdGFsbGVkOiIKICAgIGVjaG8gLWUgIiAgXGVbMDs5MG0kXGVbMG0gbG9jYWxlIC1hIgogICAgZWNobyAiIgogICAgZWNobyAtZSAiXGVbMTszNm3ihpJcZVswbSBJbnN0YWxsIGlmIG5lY2Vzc2FyeToiCiAgICBlY2hvIC1lICIgIFxlWzA7OTBtJFxlWzBtIGxvY2FsZWRlZiAtaSBlbl9VUyAtZiBVVEYtOCBlbl9VUy5VVEYtOCIKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIlxlWzE7MzZt4oaSXGVbMG0gQ2hhbmdlIExDX1RJTUUgdG8gZW5fVVMuVVRGLTg6IgogICAgZWNobyAtZSAiICBcZVswOzkwbSRcZVswbSBsb2NhbGVjdGwgc2V0LWxvY2FsZSBMQ19USU1FPWVuX1VTLlVURi04IgogICAgZWNobyAiIgogICAgZWNobyAtZSAiXGVbMTszNm3ihpJcZVswbSBFeGl0IHlvdXIgY3VycmVudCB1c2VyIHNlc3Npb24gYW5kIHJlLWxvZ2luIgogICAgZWNobyAtZSAiICBcZVswOzkwbShzb3VyY2UgbmV3IGxvY2FsZSBzZXR0aW5ncylcZVswbSIKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIlxlWzE7MzZt4oaSXGVbMG0gUmV2ZXJ0IGlmIG5lZWRlZDoiCiAgICBlY2hvIC1lICIgIFxlWzA7OTBtJFxlWzBtIGxvY2FsZWN0bCBzZXQtbG9jYWxlIExDX1RJTUU9PG9yaWdpbmFsIHZhbHVlPiIKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIlxlWzA7OTBtT25jZSBkb25lLCByZS1ydW4gdGhlIENvbGxlY3RvciBzY3JpcHQuXGVbMG0iCiAgICBlY2hvICIiCiAgICBlY2hvIC1lICJQcmVzcyBhbnkga2V5IHRvIGV4aXQuLi4iCiAgICByZWFkIC1zIC1uIDEKICAgIGV4aXQgMCAKfQoKCmxvY2FsZVZhbGlkYXRpb24oKSB7CgogICAgQ1VSUkVOVF9MQ19USU1FPSQobG9jYWxlIHwgZ3JlcCBMQ19USU1FIHwgY3V0IC1kPSAtZjIgfCB0ciAtZCAnIicpCiAgICAKICAgIGlmIFtbICIkQ1VSUkVOVF9MQ19USU1FIiAhPSAiZW5fVVMuVVRGLTgiICYmICIkQ1VSUkVOVF9MQ19USU1FIiAhPSAiQy5VVEYtOCIgJiYgIiRDVVJSRU5UX0xDX1RJTUUiICE9ICJQT1NJWCIgJiYgIiRDVVJSRU5UX0xDX1RJTUUiICE9ICJlbl9HQi5VVEYtOCIgXV07IHRoZW4KICAgICAgICBlY2hvICIiCiAgICAgICAgZWNobyAtZSAiXGVbMTszMW1bRVJST1JdXGVbMG0gSW5jb21wYXRpYmxlIGxvY2FsZSBzZXR0aW5ncyBkZXRlY3RlZCIKICAgICAgICBlY2hvIC1lICIgIEN1cnJlbnQgTENfVElNRTogXGVbMTszN20kQ1VSUkVOVF9MQ19USU1FXGVbMG0iCiAgICAgICAgZWNobyAiIgogICAgICAgIGVjaG8gLWUgIiAgQ29tcGF0aWJsZSBmb3JtYXRzOiIKICAgICAgICBlY2hvIC1lICIgICAg4oCiIGVuX1VTLlVURi04IgogICAgICAgIGVjaG8gLWUgIiAgICDigKIgQy5VVEYtOCIKICAgICAgICBlY2hvIC1lICIgICAg4oCiIFBPU0lYIgogICAgICAgIGVjaG8gLWUgIiAgICDigKIgZW5fR0IuVVRGLTgiCiAgICAgICAgZWNobyAiIgogICAgICAgIGVjaG8gLWUgIiAgVGhlIHNjcmlwdCB3aWxsIG5vdyBleGl0LiBQbGVhc2UgdXBkYXRlIHlvdXIgbG9jYWxlIHNldHRpbmdzLiIKICAgICAgICBlY2hvICIiCiAgICAgICAgcmVhZCAtcCAiJChlY2hvIC1lICIgIFZpZXcgaW5zdHJ1Y3Rpb25zPyBcZVswOzM2bSh5L24pXGVbMG06ICIpIiBjaG9pY2UKICAgICAgICBjYXNlICIkY2hvaWNlIiBpbgogICAgICAgICAgICBbWXldKQogICAgICAgICAgICAgICAgIyBSZWRpcmVjdCB0byBhbm90aGVyIHNjcmlwdCB0byBjaGFuZ2UgbG9jYWxlIHNldHRpbmdzCiAgICAgICAgICAgICAgICBzZXRMb2NhbEluc3RydWN0aW9ucwogICAgICAgICAgICAgICAgOzsKICAgICAgICAgICAgW05uXSkKICAgICAgICAgICAgICAgIGVjaG8gIiIKICAgICAgICAgICAgICAgIGVjaG8gIkV4aXRpbmcuIgogICAgICAgICAgICAgICAgZXhpdCAwCiAgICAgICAgICAgICAgICA7OwogICAgICAgICAgICAqKQogICAgICAgICAgICAgICAgZWNobyAiIgogICAgICAgICAgICAgICAgZWNobyAtZSAiXGVbMTszMW1bRVJST1JdXGVbMG0gSW52YWxpZCBjaG9pY2UuIEV4aXRpbmcuIgogICAgICAgICAgICAgICAgZXhpdCAwCiAgICAgICAgICAgICAgICA7OwogICAgICAgIGVzYWMKICAgIGVsc2UKICAgICAgICBlY2hvICIiCiAgICAgICAgZWNobyAtZSAiXGVbMTszMm1bT0tdXGVbMG0gTG9jYWxlIHNldHRpbmdzIHZhbGlkYXRlZCAoXGVbMDs5MG0kQ1VSUkVOVF9MQ19USU1FXGVbMG0pIgogICAgZmkKfQoKCmZ1bmN0aW9uIHBhY2thZ2VWYWxpZGF0aW9uKCl7CiAgICAKICAgICMgRnVuY3Rpb24gdG8gY2hlY2sgaWYgYSBwYWNrYWdlIGlzIGluc3RhbGxlZAogICAgaXNfcGFja2FnZV9pbnN0YWxsZWQoKSB7CiAgICAgICAgbG9jYWwgcGFja2FnZV9uYW1lPSQxCiAgICAgICAgbG9jYWwgZGlzdHJvPSQoZ3JlcCAtb1AgJyg/PD1eSUQ9KS4rJyAvZXRjL29zLXJlbGVhc2UgfCB0ciAtZCAnIicpCiAgICAgICAgCiAgICAgICAgaWYgW1sgJGRpc3RybyA9PSAidWJ1bnR1IiB8fCAkZGlzdHJvID09ICJkZWJpYW4iIF1dOyB0aGVuCiAgICAgICAgICAgIGRwa2ctcXVlcnkgLVcgLWY9JyR7U3RhdHVzfScgIiRwYWNrYWdlX25hbWUiIDI+L2Rldi9udWxsIHwgZ3JlcCAtcSAib2sgaW5zdGFsbGVkIgogICAgICAgIGVsc2UKICAgICAgICAgICAgaWYgcnBtIC1xICIkcGFja2FnZV9uYW1lIiA+L2Rldi9udWxsIDI+JjE7IHRoZW4KICAgICAgICAgICAgICAgIHJldHVybiAwICAjIFBhY2thZ2UgaXMgaW5zdGFsbGVkCiAgICAgICAgICAgIGVsc2UKICAgICAgICAgICAgICAgIHJldHVybiAxICAjIFBhY2thZ2UgaXMgbm90IGluc3RhbGxlZAogICAgICAgICAgICBmaQogICAgICAgIGZpCiAgICB9CiAgICAKICAgICMgRnVuY3Rpb24gdG8gaW5zdGFsbCBhIHBhY2thZ2UgdXNpbmcgdGhlIHBhY2thZ2UgbWFuYWdlcgogICAgaW5zdGFsbF9wYWNrYWdlKCkgewogICAgICAgIGxvY2FsIHBhY2thZ2VfbWFuYWdlcj0kMQogICAgICAgIGxvY2FsIHBhY2thZ2VfbmFtZT0kMgogICAgICAgIGlmIFtbICIkcGFja2FnZV9tYW5hZ2VyIiA9PSAiYXB0LWdldCIgXV07IHRoZW4KICAgICAgICAgICAgYXB0LWdldCB1cGRhdGUgPi9kZXYvbnVsbCAyPiYxCiAgICAgICAgICAgIGFwdC1nZXQgaW5zdGFsbCAteSAiJHBhY2thZ2VfbmFtZSIgPi9kZXYvbnVsbCAyPiYxCiAgICAgICAgICAgIGVsaWYgW1sgIiRwYWNrYWdlX21hbmFnZXIiID09ICJ6eXBwZXIiIF1dOyB0aGVuCiAgICAgICAgICAgIGVjaG8gIlVzaW5nIHp5cHBlciwgcGxlYXNlIGJlIHBhdGllbnQuLiAuaXQgbWF5IHRha2UgYSB3aGlsZSIKICAgICAgICAgICAgenlwcGVyIC0tbm9uLWludGVyYWN0aXZlIGluc3RhbGwgIiRwYWNrYWdlX25hbWUiID4vZGV2L251bGwgMj4mMQogICAgICAgICAgICBlbGlmIFtbICIkcGFja2FnZV9tYW5hZ2VyIiA9PSAieXVtIiBdXTsgdGhlbgogICAgICAgICAgICB5dW0gLXkgaW5zdGFsbCAiJHBhY2thZ2VfbmFtZSIgPi9kZXYvbnVsbCAyPiYxCiAgICAgICAgZWxzZQogICAgICAgICAgICBlY2hvICJQYWNrYWdlIG1hbmFnZXIgbm90IGZvdW5kLiBDYW5ub3QgaW5zdGFsbCAkcGFja2FnZV9uYW1lLiIKICAgICAgICAgICAgZXhpdCAxCiAgICAgICAgZmkKICAgIH0KICAgIAogICAgIyBDaGVjayB0aGUgZGlzdHJpYnV0aW9uIHRvIGRldGVybWluZSB0aGUgcGFja2FnZSBtYW5hZ2VyIGFuZCBwYWNrYWdlIG5hbWVzCiAgICBkaXN0cm89JChncmVwIC1vUCAnKD88PV5JRD0pLisnIC9ldGMvb3MtcmVsZWFzZSB8IHRyIC1kICciJykKICAgIAogICAgY2FzZSAiJGRpc3RybyIgaW4KICAgICAgICB1YnVudHV8ZGViaWFuKQogICAgICAgICAgICBwYWNrYWdlX21hbmFnZXI9ImFwdC1nZXQiCiAgICAgICAgICAgIHN5c3N0YXRfcGFja2FnZV9uYW1lPSJzeXNzdGF0IgogICAgICAgICAgICBpb3RvcF9wYWNrYWdlX25hbWU9ImlvdG9wIgogICAgICAgIDs7CiAgICAgICAgc2xlcykKICAgICAgICAgICAgcGFja2FnZV9tYW5hZ2VyPSJ6eXBwZXIiCiAgICAgICAgICAgIHN5c3N0YXRfcGFja2FnZV9uYW1lPSJzeXNzdGF0IgogICAgICAgICAgICBpb3RvcF9wYWNrYWdlX25hbWU9ImlvdG9wIgogICAgICAgIDs7CiAgICAgICAgcmhlbHxjZW50b3N8b2wpCiAgICAgICAgICAgIHBhY2thZ2VfbWFuYWdlcj0ieXVtIgogICAgICAgICAgICBzeXNzdGF0X3BhY2thZ2VfbmFtZT0ic3lzc3RhdCIKICAgICAgICAgICAgaW90b3BfcGFja2FnZV9uYW1lPSJpb3RvcCIKICAgICAgICA7OwogICAgICAgICopCiAgICAgICAgICAgIGVjaG8gIiIKICAgICAgICAgICAgZWNobyAtZSAiXGVbMTszMW1bRVJST1JdXGVbMG0gVW5zdXBwb3J0ZWQgZGlzdHJpYnV0aW9uOiAkZGlzdHJvIgogICAgICAgICAgICBlY2hvICJTdXBwb3J0ZWQgZGlzdHJpYnV0aW9uczogVWJ1bnR1LCBEZWJpYW4sIFJIRUwsIENlbnRPUywgT3JhY2xlIExpbnV4LCBTTEVTIgogICAgICAgICAgICBleGl0IDEKICAgICAgICA7OwogICAgZXNhYwogICAgCiAgICAjIENoZWNrIGlmIHN5c3N0YXQgYW5kIGlvdG9wIHBhY2thZXMgYXJlIGluc3RhbGxlZAogICAgc3lzc3RhdF9pbnN0YWxsZWQ9ZmFsc2UKICAgIGlvdG9wX2luc3RhbGxlZD1mYWxzZQogICAgCiAgICBlY2hvICIiCiAgICBlY2hvIC1lICJcZVsxOzM3bUNoZWNraW5nIGRlcGVuZGVuY2llcy4uLlxlWzBtIgogICAgCiAgICBpZiBpc19wYWNrYWdlX2luc3RhbGxlZCAiJHN5c3N0YXRfcGFja2FnZV9uYW1lIjsgdGhlbgogICAgICAgIHN5c3N0YXRfaW5zdGFsbGVkPXRydWUKICAgICAgICBlY2hvIC1lICIgIFxlWzE7MzJt4pyTXGVbMG0gc3lzc3RhdCIKICAgIGVsc2UKICAgICAgICBlY2hvIC1lICIgIFxlWzE7MzFt4pyXXGVbMG0gc3lzc3RhdCIKICAgIGZpCiAgICAKICAgIGlmIGlzX3BhY2thZ2VfaW5zdGFsbGVkICIkaW90b3BfcGFja2FnZV9uYW1lIjsgdGhlbgogICAgICAgIGlvdG9wX2luc3RhbGxlZD10cnVlCiAgICAgICAgZWNobyAtZSAiICBcZVsxOzMybeKck1xlWzBtIGlvdG9wIgogICAgZWxzZQogICAgICAgIGVjaG8gLWUgIiAgXGVbMTszMW3inJdcZVswbSBpb3RvcCIKICAgIGZpCiAgICAKICAgIGlmICEgJHN5c3N0YXRfaW5zdGFsbGVkOyB0aGVuCiAgICAgICAgZWNobyAiIgogICAgICAgIHJlYWQgLXJwICIkKGVjaG8gLWUgIlxlWzE7MzNtW1dBUk5JTkddXGVbMG0gc3lzc3RhdCBpcyByZXF1aXJlZC4gSW5zdGFsbCBub3c/IFxlWzA7MzZtKHkvbilcZVswbTogIikiIGNob2ljZQogICAgICAgIGlmIFtbICRjaG9pY2UgPT0gW1l5XSBdXTsgdGhlbgogICAgICAgICAgICBlY2hvICIiCiAgICAgICAgICAgIGVjaG8gLWUgIlxlWzE7MzZt4oaSXGVbMG0gSW5zdGFsbGluZyBzeXNzdGF0Li4uIgogICAgICAgICAgICBpbnN0YWxsX3BhY2thZ2UgIiRwYWNrYWdlX21hbmFnZXIiICIkc3lzc3RhdF9wYWNrYWdlX25hbWUiCiAgICAgICAgICAgIHN5c3N0YXRfaW5zdGFsbGVkPXRydWUKICAgICAgICAgICAgZWNobyAtZSAiICBcZVsxOzMybVtPS11cZVswbSBzeXNzdGF0IGluc3RhbGxlZCIKICAgICAgICBlbHNlCiAgICAgICAgICAgIGVjaG8gIiIKICAgICAgICAgICAgZWNobyAtZSAiXGVbMTszMW1bRVJST1JdXGVbMG0gc3lzc3RhdCBpcyByZXF1aXJlZC4gRXhpdGluZy4iCiAgICAgICAgICAgIGV4aXQgMAogICAgICAgIGZpCiAgICBmaQoKICAgIGlmICEgJGlvdG9wX2luc3RhbGxlZDsgdGhlbgogICAgICAgIGVjaG8gIiIKICAgICAgICByZWFkIC1ycCAiJChlY2hvIC1lICJcZVsxOzMzbVtXQVJOSU5HXVxlWzBtIGlvdG9wIGlzIG9wdGlvbmFsLiBJbnN0YWxsIG5vdz8gXGVbMDszNm0oeS9za2lwKVxlWzBtOiAiKSIgY2hvaWNlCiAgICAgICAgY2FzZSAiJGNob2ljZSIgaW4KICAgICAgICAgICAgW1l5XSkKICAgICAgICAgICAgICAgIGVjaG8gIiIKICAgICAgICAgICAgICAgIGVjaG8gLWUgIlxlWzE7MzZt4oaSXGVbMG0gSW5zdGFsbGluZyBpb3RvcC4uLiIKICAgICAgICAgICAgICAgIGluc3RhbGxfcGFja2FnZSAiJHBhY2thZ2VfbWFuYWdlciIgIiRpb3RvcF9wYWNrYWdlX25hbWUiCiAgICAgICAgICAgICAgICBpb3RvcF9pbnN0YWxsZWQ9dHJ1ZQogICAgICAgICAgICAgICAgZWNobyAtZSAiICBcZVsxOzMybVtPS11cZVswbSBpb3RvcCBpbnN0YWxsZWQiCiAgICAgICAgICAgICAgICA7OwogICAgICAgICAgICBbU3NdfFtTc11bS2tdW0lpXVtQcF0pCiAgICAgICAgICAgICAgICBlY2hvIC1lICIgIFxlWzE7MzNtW1NLSVBdXGVbMG0gaW90b3AgcHJvY2VzcyBJL08gY2FwdHVyZSIKICAgICAgICAgICAgICAgIDs7CiAgICAgICAgICAgICopCiAgICAgICAgICAgICAgICBlY2hvICIiCiAgICAgICAgICAgICAgICBlY2hvIC1lICJcZVsxOzMxbVtFUlJPUl1cZVswbSBJbnZhbGlkIGNob2ljZS4gRXhpdGluZy4iCiAgICAgICAgICAgICAgICBleGl0IDAKICAgICAgICAgICAgICAgIDs7CiAgICAgICAgZXNhYwogICAgZmkKCiAgICBpZiAkc3lzc3RhdF9pbnN0YWxsZWQgJiYgJGlvdG9wX2luc3RhbGxlZDsgdGhlbgogICAgICAgIGVjaG8gIiIKICAgICAgICBlY2hvIC1lICJcZVsxOzMybVtPS11cZVswbSBBbGwgZGVwZW5kZW5jaWVzIGluc3RhbGxlZCIKICAgIGVsc2UKICAgICAgICBlY2hvICIiCiAgICAgICAgZWNobyAtZSAiXGVbMTszMm1bT0tdXGVbMG0gUmVxdWlyZWQgZGVwZW5kZW5jaWVzIGluc3RhbGxlZCIKICAgIGZpCiAgICBkaXNwbGF5TWVudQp9CgpmdW5jdGlvbiBtb3RkKCl7CiAgICBjbGVhcgogICAgZWNobyAiIgogICAgZWNobyAtZSAiXGVbMTszN21MaW51eCBBbGwtaW4tT25lIFBlcmZvcm1hbmNlIENvbGxlY3RvclxlWzBtIgogICAgZWNobyAtZSAiXGVbMDs5MG1VbmxvY2tpbmcgYWR2YW5jZWQgTGludXggbWV0cmljcyBmb3IgaHVtYW5zXGVbMG0iCiAgICBlY2hvIC1lICJcZVswOzM2beKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgVxlWzBtIgoKICAgICMgQ2hlY2sgaWYgd2Ugc2hvdWxkIHNraXAgdmFsaWRhdGlvbnMKICAgIGlmIFsgIiRza2lwX2NoZWNrcyIgPT0gIk9GRiIgXTsgdGhlbgogICAgICAgICMgV2UgYWx3YXlzIG5lZWQgdG8gdmFsaWRhdGUgVFogZmlyc3QKICAgICAgICBsb2NhbGVWYWxpZGF0aW9uCgogICAgICAgICMgVmFsaWRhdGUgUGFja2FnZXMKICAgICAgICBwYWNrYWdlVmFsaWRhdGlvbgogICAgZWxzZQogICAgICAgIGVjaG8gIiIKICAgICAgICBlY2hvIC1lICJcZVsxOzMzbVtXQVJOSU5HXVxlWzBtIFZhbGlkYXRpb24gY2hlY2tzIHNraXBwZWQiCiAgICAgICAgZGlzcGxheU1lbnUKICAgIGZpCgp9CgojIERlZmluZSB0aGUgbGl2ZURhdGEgZnVuY3Rpb24KZnVuY3Rpb24gbGl2ZURhdGEoKSB7CiAgICAjIERBVEEgQ0FQVFVSRSBTVEFSVFMgSEVSRQogICAgZWNobyAiIgogICAgZWNobyAtZSAiXGVbMTszN21MaXZlIERhdGEgQ2FwdHVyZVxlWzBtIgogICAgZWNobyAtZSAiXGVbMDszNm3ilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIFcZVswbSIKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIkVudGVyIGNhcHR1cmUgZHVyYXRpb24gXGVbMDs5MG0oMTAtOTAwIHNlY29uZHMpXGVbMG0iCiAgICByZWFkIC1wICJEdXJhdGlvbjogIiBkdXJhdGlvbgogICAgCiAgICBpZiAoKCBkdXJhdGlvbiA8IDEwIHx8IGR1cmF0aW9uID4gOTAwICkpOyB0aGVuCiAgICAgICAgZWNobyAtZSAiXGVbMTszMW1bRVJST1JdXGVbMG0gSW52YWxpZCBkdXJhdGlvbi4gTXVzdCBiZSBiZXR3ZWVuIDEwIGFuZCA5MDAgc2Vjb25kcy4iCiAgICAgICAgZXhpdCAxCiAgICBmaQoKICAgICMgUmVjb3JkIHJ1bm1vZGUKICAgIHJ1bm1vZGU9IkxpdmUgRGF0YSBDYXB0dXJlIC0gJGR1cmF0aW9uIHNlY29uZHMiCiAgICAKICAgICMgQ2FsbCB0aGUgZGF0YUNhcHR1cmUgZnVuY3Rpb24gd2l0aCB0aGUgcHJvdmlkZWQgZHVyYXRpb24KICAgIGRhdGFDYXB0dXJlICRkdXJhdGlvbiAkaGlnaF9yZXNfZGlza19tZXRyaWNzCn0KIyBGdW5jdGlvbiB0byBjb2xsZWN0IGhpZ2ggZ3JhbnVsYXJpdHkgZGlzayBzdGF0aXN0aWNzCmZ1bmN0aW9uIGNvbGxlY3REaXNrU3RhdHMoKSB7CiAgICBlY2hvIC1lICJcZVsxOzM2beKGklxlWzBtIFN0YXJ0aW5nIGhpZ2ggcmVzb2x1dGlvbiBkaXNrIG1vbml0b3JpbmcuLi4iCiAgICBsb2NhbCBvdXRwdXRfZGlyPSQxCiAgICBsb2NhbCBkdXJhdGlvbj0kMgogICAgbG9jYWwgb3V0cHV0X2ZpbGU9IiRvdXRwdXRfZGlyL2Rpc2tzdGF0c19sb2cudHh0IgoKICAgICMgV3JpdGUgdGhlIGhlYWRlciBsaW5lIHRvIHRoZSBvdXRwdXQgZmlsZQogICAgZWNobyAiVGltZXN0YW1wIE1ham9yIE1pbm9yIERldmljZSBSZWFkc19Db21wbGV0ZWQgUmVhZHNfTWVyZ2VkIFNlY3RvcnNfUmVhZCBUaW1lX1JlYWRpbmcgV3JpdGVzX0NvbXBsZXRlZCBXcml0ZXNfTWVyZ2VkIFNlY3RvcnNfV3JpdHRlbiBUaW1lX1dyaXRpbmcgSU9fQ3VycmVudGx5IElPX1RpbWUgV2VpZ2h0ZWRfSU9fVGltZSBEaXNjYXJkc19Db21wbGV0ZWQgRGlzY2FyZHNfTWVyZ2VkIFNlY3RvcnNfRGlzY2FyZGVkIFRpbWVfRGlzY2FyZGluZyBGbHVzaF9SZXF1ZXN0cyBUaW1lX0ZsdXNoaW5nIiA+ICIkb3V0cHV0X2ZpbGUiCgogICAgIyBDYWxjdWxhdGUgZW5kIHRpbWUKICAgIGxvY2FsIGVuZF90aW1lPSQoKFNFQ09ORFMgKyBkdXJhdGlvbikpCgogICAgIyBDb2xsZWN0IGRhdGEgdW50aWwgZHVyYXRpb24gZXhwaXJlcwogICAgd2hpbGUgWyAkU0VDT05EUyAtbHQgJGVuZF90aW1lIF07IGRvCiAgICAgICAgY2F0IC9wcm9jL2Rpc2tzdGF0cyB8IGF3ayAtdiB0cz0iJChkYXRlICcrJVktJW0tJWQtJUg6JU06JVMuJTNOJykiICcKICAgICAgICAgICAgJDMgfiAvXnNkW2Etel0rJC8gfHwgJDMgfiAvXm52bWVbMC05XStuWzAtOV0rJC8ge3ByaW50IHRzLCAkMH0KICAgICAgICAnID4+ICIkb3V0cHV0X2ZpbGUiCiAgICAgICAgc2xlZXAgMC4wNQogICAgZG9uZQogICAgZWNobyAtZSAiXGVbMTszNm3ihpJcZVswbSBTdG9wcGluZyBoaWdoIHJlc29sdXRpb24gZGlzayBtb25pdG9yaW5nLi4uIgp9CgpmdW5jdGlvbiBkYXRhQ2FwdHVyZSgpIHsKICAgIGxvY2FsIGR1cmF0aW9uPSQxCiAgICBsb2NhbCBoaWdoX3Jlc19kaXNrX21ldHJpY3M9JDIKCiAgICAjIEluZm9ybSB0aGUgdXNlciBhYm91dCB0aGUgY29sbGVjdGlvbiBhbmQgZHVyYXRpb24KICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIlxlWzE7MzdtRGF0YSBDYXB0dXJlXGVbMG0gXGVbMDs5MG0oJGR1cmF0aW9uIHNlY29uZHMpXGVbMG0iCiAgICBlY2hvIC1lICJcZVswOzM2beKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgVxlWzBtIgogICAgCiAgICAjIFNob3cgaWYgdmFsaWRhdGlvbiBjaGVja3Mgd2VyZSBza2lwcGVkCiAgICBpZiBbICIkc2tpcF9jaGVja3MiID09ICJPTiIgXTsgdGhlbgogICAgICAgIGVjaG8gIiIKICAgICAgICBlY2hvIC1lICJcZVsxOzMzbVtXQVJOSU5HXVxlWzBtIFZhbGlkYXRpb24gY2hlY2tzIHNraXBwZWQiCiAgICBmaQogICAgCiAgICAjIE91dHB1dCBEaXIKICAgIG91dHB1dGRpcj0iJChob3N0bmFtZSlfJChkYXRlICsnJVklbSVkXyVIJU0lUycpX2xpbnV4YWlvcGVyZmNoZWNrIgogICAgbWtkaXIgLXAgIiRvdXRwdXRkaXIiCiAgICBjaG1vZCA3MDAgIiRvdXRwdXRkaXIiIDI+L2Rldi9udWxsICMgaGFyZGVuaW5nOiBvd25lci1vbmx5LCBvbiB0b3Agb2YgdW1hc2sgMDc3CgogICAgIyBFbnN1cmUgYWxsIGZpbGVzIGFyZSBjcmVhdGVkIGJlZm9yZSBhcHBlbmRpbmcgY29udGVudHMKICAgIHRvdWNoICIkb3V0cHV0ZGlyL2luZm8udHh0IiAiJG91dHB1dGRpci9kYXRlLnR4dCIgIiRvdXRwdXRkaXIvZGYtaC50eHQiICIkb3V0cHV0ZGlyL2ZyZWUudHh0IiAiJG91dHB1dGRpci9pb3N0YXQtZGF0YS5vdXQiICIkb3V0cHV0ZGlyL2lvdG9wLnR4dCIgIiRvdXRwdXRkaXIvbHMtbC1kZXYtbWFwcGVyLnR4dCIgIiRvdXRwdXRkaXIvbHNibGstZi50eHQiICIkb3V0cHV0ZGlyL2x2ZGlzcGxheS50eHQiICIkb3V0cHV0ZGlyL2x2cy50eHQiICIkb3V0cHV0ZGlyL21wc3RhdC50eHQiICIkb3V0cHV0ZGlyL29zLXJlbGVhc2UiICIkb3V0cHV0ZGlyL3BhcnRlZC1sLnR4dCIgIiRvdXRwdXRkaXIvcGlkc3RhdC50eHQiICIkb3V0cHV0ZGlyL3BzLnR4dCIgIiRvdXRwdXRkaXIvcHZkaXNwbGF5LnR4dCIgIiRvdXRwdXRkaXIvcHZzLnR4dCIgIiRvdXRwdXRkaXIvc2FyLWxvYWQtYXZnLnR4dCIgIiRvdXRwdXRkaXIvc2FybmV0d29yay50eHQiICIkb3V0cHV0ZGlyL3RvcC50eHQiICIkb3V0cHV0ZGlyL3VwdGltZS50eHQiICIkb3V0cHV0ZGlyL3ZnZGlzcGxheS50eHQiICIkb3V0cHV0ZGlyL3Zncy50eHQiICIkb3V0cHV0ZGlyL3Ztc3RhdC1kYXRhLm91dCIgIiRvdXRwdXRkaXIvbHNody50eHQiICIkb3V0cHV0ZGlyL2RtaWRlY29kZS50eHQiICIkb3V0cHV0ZGlyL2xzc2NzaS50eHQiICIkb3V0cHV0ZGlyL2xzY3B1LnR4dCIgIiRvdXRwdXRkaXIvbWVtaW5mby50eHQiICIkb3V0cHV0ZGlyL3N5c2N0bC50eHQiICIkb3V0cHV0ZGlyL2xzbW9kLnR4dCIgIiRvdXRwdXRkaXIvcGlkc3RhdC1pby50eHQiICIkb3V0cHV0ZGlyL3BpZHN0YXQtbWVtb3J5LnR4dCIgIiRvdXRwdXRkaXIvc2VzdGF0dXMudHh0IiAiJG91dHB1dGRpci9hcHBhcm1vcl9zdGF0dXMudHh0IgoKICAgICMgTG9nIEhvc3RuYW1lCgogICAgZWNobyAiSG9zdG5hbWU6ICAgICAgICAgJChob3N0bmFtZSkiID4+ICIkb3V0cHV0ZGlyL2luZm8udHh0IgogICAgIyBMb2cgU3RhcnQgVGltZQogICAgZWNobyAiU3RhcnQgVGltZTogICAgICAgJChkYXRlKSIgPj4gIiRvdXRwdXRkaXIvaW5mby50eHQiCgogICAgIyBDYWxjdWxhdGUgZW5kIHRpbWUKICAgIHJlbWFpbmluZ19zZWNvbmRzPSRkdXJhdGlvbgogICAgCiAgICAjIEZ1bmN0aW9uIHRvIGNoZWNrIHRoZSBsYXN0IHBhY2thZ2UgdXBkYXRlIHRpbWVzdGFtcCBvbiBVYnVudHUKICAgIGNoZWNrX3VidW50dV9sYXN0X3VwZGF0ZSgpIHsKICAgICAgICBscyAtbHQgLS10aW1lPWN0aW1lIC92YXIvbG9nL2FwdC9oaXN0b3J5LmxvZyB8IGF3ayAnTlI9PTIge3ByaW50ICQ2LCAkNywgJDh9JyA+PiAiJG91dHB1dGRpci9hcHQtaGlzdG9yeS50eHQiCiAgICB9CiAgICAKICAgICMgRnVuY3Rpb24gdG8gY2hlY2sgdGhlIGxhc3QgcGFja2FnZSB1cGRhdGUgdGltZXN0YW1wIG9uIFNMRVMKICAgIGNoZWNrX3NsZXNfbGFzdF91cGRhdGUoKSB7CiAgICAgICAgcnBtIC1xYSAtLWxhc3QgfCBncmVwICJwYWNrYWdlIGluc3RhbGxlZCIgfCBhd2sgJ3twcmludCAkMSwgJDIsICQzfScgPj4gIiRvdXRwdXRkaXIvenlwcGVyLWhpc3RvcnkudHh0IgogICAgfQogICAgCiAgICAjIEZ1bmN0aW9uIHRvIGNoZWNrIHRoZSBsYXN0IHBhY2thZ2UgdXBkYXRlIHRpbWVzdGFtcCBvbiBSSEVML0NlbnRPUwogICAgY2hlY2tfcmhlbF9sYXN0X3VwZGF0ZSgpIHsKICAgICAgICBncmVwIC1vUCAiSW5zdGFsbGVkOiBcSy4qIiAvdmFyL2xvZy95dW0ubG9nKiAyPi9kZXYvbnVsbCB8IHRhaWwgLTEgPj4gIiRvdXRwdXRkaXIveXVtLWhpc3RvcnkudHh0IgogICAgICAgIGdyZXAgLW9QICJJbnN0YWxsZWQ6IFxLLioiIC92YXIvbG9nL2RuZi5sb2cqIDI+L2Rldi9udWxsIHwgdGFpbCAtMSA+PiAiJG91dHB1dGRpci95dW0taGlzdG9yeS50eHQiCiAgICAgICAgZWNobyAieXVtIGhpc3RvcnkiID4+ICIkb3V0cHV0ZGlyL3l1bS1oaXN0b3J5LnR4dCIKICAgICAgICB5dW0gaGlzdG9yeSA+PiAiJG91dHB1dGRpci95dW0taGlzdG9yeS50eHQiCiAgICB9CiAgICAKICAgICMgRGV0ZXJtaW5lIHRoZSBMaW51eCBkaXN0cmlidXRpb24KICAgIGRpc3Rybz0kKGdyZXAgLW9QICcoPzw9XklEPSkuKycgL2V0Yy9vcy1yZWxlYXNlIHwgdHIgLWQgJyInKQogICAgCiAgICBlY2hvICIiCiAgICBlY2hvIC1lICJcZVsxOzM2beKGklxlWzBtIEdhdGhlcmluZyBzeXN0ZW0gaW5mb3JtYXRpb24uLi4iCiAgICAKICAgICMgQ2hlY2sgdGhlIGxhc3QgcGFja2FnZSB1cGRhdGUgdGltZXN0YW1wIGJhc2VkIG9uIHRoZSBkaXN0cmlidXRpb24gKHllcyB3ZSBuZWVkIHRvIGNoZWNrIGFjY29yZGluZyB0byBkaXN0cm8pCiAgICBjYXNlICRkaXN0cm8gaW4KICAgICAgICB1YnVudHV8ZGViaWFuKQogICAgICAgICAgICBjaGVja191YnVudHVfbGFzdF91cGRhdGUKICAgICAgICA7OwogICAgICAgIHNsZXMpCiAgICAgICAgICAgIGNoZWNrX3NsZXNfbGFzdF91cGRhdGUKICAgICAgICA7OwogICAgICAgIHJoZWx8Y2VudG9zKQogICAgICAgICAgICBjaGVja19yaGVsX2xhc3RfdXBkYXRlCiAgICAgICAgOzsKICAgICAgICAqKQogICAgICAgICAgICBlY2hvICJTa2lwcGluZyBjaGVja2luZyBmb3IgbGFzdCBwYWNrYWdlIHVwZGF0ZXMuIgogICAgICAgIDs7CiAgICBlc2FjCiAgICAKICAgICMgR2VuZXJhbCBzeXNpbmZvCiAgICBjcCAvZXRjL29zLXJlbGVhc2UgIiRvdXRwdXRkaXIvIgoKICAgICMgSGFyZHdhcmUgSW5mbwogICAgbHNodyAtc2hvcnQgMj4vZGV2L251bGwgPj4gIiRvdXRwdXRkaXIvbHNody50eHQiCiAgICBkbWlkZWNvZGUgPj4gIiRvdXRwdXRkaXIvZG1pZGVjb2RlLnR4dCIKCgogICAgIyBTdG9yYWdlIGluZm8KICAgIGRmIC1oYSA+PiAiJG91dHB1dGRpci9kZi1oLnR4dCIKICAgIGxzYmxrIC1mID4+ICIkb3V0cHV0ZGlyL2xzYmxrLWYudHh0IgogICAgcGFydGVkIC0tc2NyaXB0IC1sIDI+L2Rldi9udWxsID4+ICIkb3V0cHV0ZGlyL3BhcnRlZC1sLnR4dCIKICAgIHB2ZGlzcGxheSA+PiAiJG91dHB1dGRpci9wdmRpc3BsYXkudHh0IgogICAgdmdkaXNwbGF5ID4+ICIkb3V0cHV0ZGlyL3ZnZGlzcGxheS50eHQiCiAgICBsdmRpc3BsYXkgPj4gIiRvdXRwdXRkaXIvbHZkaXNwbGF5LnR4dCIKICAgIHB2cyA+PiAiJG91dHB1dGRpci9wdnMudHh0IgogICAgdmdzID4+ICIkb3V0cHV0ZGlyL3Zncy50eHQiCiAgICBsdnMgLWEgLW8gK2RldmljZXMsc3RyaXBlcyxzdHJpcGVfc2l6ZSxzZWd0eXBlID4+ICIkb3V0cHV0ZGlyL2x2cy50eHQiCiAgICBscyAtbCAvZGV2L21hcHBlci8qID4+ICIkb3V0cHV0ZGlyL2xzLWwtZGV2LW1hcHBlci50eHQiCiAgICBsc3Njc2kgMj4vZGV2L251bGwgPj4gIiRvdXRwdXRkaXIvbHNzY3NpLnR4dCIKCiAgICAjIENQVSBhbmQgbWVtb3J5IGluZm8KICAgIGxzY3B1ID4+ICIkb3V0cHV0ZGlyL2xzY3B1LnR4dCIKICAgIGNhdCAvcHJvYy9tZW1pbmZvID4+ICIkb3V0cHV0ZGlyL21lbWluZm8udHh0IgogICAgCiAgICAjIEtlcm5lbCBwYXJhbWV0ZXJzIGFuZCBtb2R1bGVzCiAgICBzeXNjdGwgLWEgPj4gIiRvdXRwdXRkaXIvc3lzY3RsLnR4dCIKICAgIGxzbW9kID4+ICIkb3V0cHV0ZGlyL2xzbW9kLnR4dCIKCiAgICAjIFNFTGludXggb3IgQXBwQXJtb3Igc3RhdHVzCiAgICBpZiBjb21tYW5kIC12IHNlc3RhdHVzICY+IC9kZXYvbnVsbDsgdGhlbgogICAgICAgIHNlc3RhdHVzID4+ICIkb3V0cHV0ZGlyL3Nlc3RhdHVzLnR4dCIKICAgIGZpCiAgICBpZiBjb21tYW5kIC12IGFwcGFybW9yX3N0YXR1cyAmPiAvZGV2L251bGw7IHRoZW4KICAgICAgICBhcHBhcm1vcl9zdGF0dXMgPj4gIiRvdXRwdXRkaXIvYXBwYXJtb3Jfc3RhdHVzLnR4dCIKICAgIGZpCgogICAgIyBIaWdoIGdyYW51bGFyaXR5IERpc2sgVXNhZ2UgQ2FwdHVyZQogICAgaWYgWyAiJGhpZ2hfcmVzX2Rpc2tfbWV0cmljcyIgPSAiT04iIF07IHRoZW4KICAgICAgICBjb2xsZWN0RGlza1N0YXRzICIkb3V0cHV0ZGlyIiAiJGR1cmF0aW9uIiAmCiAgICBmaQogICAgCiAgICAjIFBlcmYgY2FwdHVyZXMKICAgIGVjaG8gLWUgIlxlWzE7MzZt4oaSXGVbMG0gSW5pdGlhbGl6aW5nIHBlcmZvcm1hbmNlIG1vbml0b3JpbmcuLi4iCiAgICBlbGFwc2VkX3NlY29uZHM9MQogICAgaW9zdGF0IC14ayAxIHwgYXdrICcvLyB7cHJpbnQgc3RyZnRpbWUoIiVZLSVtLSVkLSVIOiVNOiVTIiksJDB9JyA+PiAiJG91dHB1dGRpci9pb3N0YXQtZGF0YS5vdXQiICYKICAgIHZtc3RhdCAtYSAxIHwgYXdrICcvLyB7cHJpbnQgc3RyZnRpbWUoIiVZLSVtLSVkLSVIOiVNOiVTIiksJDB9JyA+PiAiJG91dHB1dGRpci92bXN0YXQtZGF0YS5vdXQiICYKICAgIGlmIGNvbW1hbmQgLXYgaW90b3AgJj4gL2Rldi9udWxsOyB0aGVuCiAgICAgICAgaW90b3AgLW9idGQgMSA+PiAiJG91dHB1dGRpci9pb3RvcC50eHQiICYKICAgIGVsc2UKICAgICAgICBlY2hvIC1lICIgIFxlWzE7MzNtW1NLSVBdXGVbMG0gaW90b3AgcHJvY2VzcyBJL08gY2FwdHVyZSAoaW90b3Agbm90IGluc3RhbGxlZCkiCiAgICBmaQoKICAgICMgbXBzdGF0LCBwaWRzdGF0LCBhbmQgc2FyIHNob3VsZCBiZSBleGVjdXRlZCBvbiBhIHN1YnNoZWxsCiAgICAoCiAgICAgICAgbXBzdGF0IC1QIEFMTCAxID4+ICIkb3V0cHV0ZGlyL21wc3RhdC50eHQiICYKICAgICAgICAjIFByb2Nlc3Mgc3RhdHMgcGVyIENQVQogICAgICAgIHBpZHN0YXQgLXAgQUxMIDEgPj4gIiRvdXRwdXRkaXIvcGlkc3RhdC50eHQiICYKICAgICAgICAjIFByb2Nlc3MgSU8gc3RhdHMKICAgICAgICBwaWRzdGF0IC1kIDEgPj4gIiRvdXRwdXRkaXIvcGlkc3RhdC1pby50eHQiICYKICAgICAgICAjIFByb2Nlc3MgbWVtb3J5IHN0YXRzCiAgICAgICAgcGlkc3RhdCAtciAxID4+ICIkb3V0cHV0ZGlyL3BpZHN0YXQtbWVtb3J5LnR4dCIgJgogICAgICAgIHNhciAtbiBERVYgMSA+PiAiJG91dHB1dGRpci9zYXJuZXR3b3JrLnR4dCIgJgogICAgICAgIGRpc293biAlMSAlMiAlMwogICAgKSAyPi9kZXYvbnVsbAoKICAgICMgUmVwZWF0IGN5Y2xlIGV2ZXJ5IHNlY29uZCB1bnRpbCBlbmQgdGltZSBpcyByZWFjaGVkCiAgICB3aGlsZSBbWyAkcmVtYWluaW5nX3NlY29uZHMgLWd0IDAgXV07IGRvCiAgICAgICAgCiAgICAgICAgaWYgKCggZWxhcHNlZF9zZWNvbmRzICUgMTAgPT0gMCApKTsgdGhlbgogICAgICAgICAgICBlY2hvIC1lICIgIFxlWzA7OTBtQ29sbGVjdGluZy4uLiAke2VsYXBzZWRfc2Vjb25kc31zIC8gJHtkdXJhdGlvbn1zXGVbMG0iCiAgICAgICAgZmkKICAgICAgICAKICAgICAgICAjIEdlbmVyaWMgb3V0cHV0cwogICAgICAgIGVjaG8gIiQoZGF0ZSkiID4+ICIkb3V0cHV0ZGlyL2RhdGUudHh0IgogICAgICAgIHVwdGltZSA+PiAiJG91dHB1dGRpci91cHRpbWUudHh0IgogICAgICAgIGZyZWUgLWggPj4gIiRvdXRwdXRkaXIvZnJlZS50eHQiCiAgICAgICAgdG9wIC1iIC1uIDEgPj4gIiRvdXRwdXRkaXIvdG9wLnR4dCIKICAgICAgICBwcyBIIC1lbyB1c2VyLHBpZCxwcGlkLHN0YXJ0X3RpbWUsJWNwdSwlbWVtLHdjaGFuLGNtZCAtLXNvcnQ9JWNwdSA+PiAiJG91dHB1dGRpci9wcy50eHQiCiAgICAgICAgc2FyIC1xIDAgPj4gIiRvdXRwdXRkaXIvc2FyLWxvYWQtYXZnLnR4dCIKICAgICAgICAKICAgICAgICAjIFNsZWVwIGZvciAxIHNlY29uZAogICAgICAgIHNsZWVwIDEKICAgICAgICAoKHJlbWFpbmluZ19zZWNvbmRzLS0pKQogICAgICAgICgoZWxhcHNlZF9zZWNvbmRzKyspKQogICAgICAgIAogICAgZG9uZQogICAgCiAgICBwa2lsbCBpb3N0YXQKICAgIHBraWxsIHZtc3RhdAogICAgcGtpbGwgbXBzdGF0CiAgICBwa2lsbCBwaWRzdGF0CiAgICBwa2lsbCBzYXIKICAgIGlmIGNvbW1hbmQgLXYgaW90b3AgJj4gL2Rldi9udWxsOyB0aGVuCiAgICAgICAgcGtpbGwgaW90b3AKICAgIGZpCgogICAgIyBMb2cgRW5kIFRpbWUKICAgIGVjaG8gIkVuZCBUaW1lOiAgICAgICAgICQoZGF0ZSkiID4+ICIkb3V0cHV0ZGlyL2luZm8udHh0IgoKICAgICMgTG9nIHJ1bm1vZGUKICAgIGVjaG8gIlJ1bnRpbWUgSW5mbzogICAgICRydW5tb2RlIiA+PiAiJG91dHB1dGRpci9pbmZvLnR4dCIKICAgIAogICAgZWNobyAiIgogICAgZWNobyAtZSAiXGVbMTszMm1bT0tdXGVbMG0gQ2FwdHVyZSBjb21wbGV0ZSIKICAgIGNyZWF0ZVJlcG9ydAp9CgpmdW5jdGlvbiBjcmVhdGVSZXBvcnQoKSB7CiAgICBlY2hvIC1lICJcZVsxOzM2beKGklxlWzBtIENyZWF0aW5nIGFyY2hpdmUuLi4iCiAgICAjIENyZWF0ZSB0aGUgemlwIGZpbGUKICAgIHppcF9maWxlbmFtZT0iJChob3N0bmFtZSlfJChkYXRlICsnJVklbSVkXyVIJU0lUycpX2xpbnV4YWlvcGVyZmNoZWNrLnRhci5neiIKICAgIHRhciBjZnogIiR6aXBfZmlsZW5hbWUiICIkb3V0cHV0ZGlyIgogICAgCiAgICAjIFJlbW92ZSB0aGUgb3V0cHV0IGRpcmVjdG9yeQogICAgcm0gLXJmICIkb3V0cHV0ZGlyIgogICAgCiAgICBlY2hvICIiCiAgICBlY2hvIC1lICJcZVsxOzMybVtPS11cZVswbSBDb2xsZWN0aW9uIGNvbXBsZXRlIgogICAgZWNobyAiIgogICAgTEFTVF9DQVBUVVJFX0FSQ0hJVkU9IiQocHdkIC1QKS8kemlwX2ZpbGVuYW1lIgogICAgZWNobyAtZSAiT3V0cHV0OiBcZVsxOzM3bSRMQVNUX0NBUFRVUkVfQVJDSElWRVxlWzBtIgogICAgZWNobyAiIgp9CgojID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KIyBDcm9uIEpvYiBNYW5hZ2VtZW50CiMgPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQoKIyBBZGQgYSBuZXcgY3JvbiBqb2IKZnVuY3Rpb24gZGVmaW5lQ3JvbigpIHsKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIlxlWzE7MzdtQ3JvbmpvYiBTZXR1cFxlWzBtIgogICAgZWNobyAtZSAiXGVbMDszNm3ilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIFcZVswbSIKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIlxlWzE7MzdtQ29tbW9uIFNjaGVkdWxlczpcZVswbSIKICAgIGVjaG8gLWUgIiAgXGVbMTszMm0xXGVbMG0gIEV2ZXJ5IGhvdXIgICAgICAgICAgIFxlWzA7OTBtKDAgKiAqICogKilcZVswbSIKICAgIGVjaG8gLWUgIiAgXGVbMTszMm0yXGVbMG0gIEV2ZXJ5IDYgaG91cnMgICAgICAgIFxlWzA7OTBtKDAgKi82ICogKiAqKVxlWzBtIgogICAgZWNobyAtZSAiICBcZVsxOzMybTNcZVswbSAgRGFpbHkgYXQgMjowMCBBTSAgICAgXGVbMDs5MG0oMCAyICogKiAqKVxlWzBtIgogICAgZWNobyAtZSAiICBcZVsxOzMybTRcZVswbSAgRGFpbHkgYXQgc3BlY2lmaWMgdGltZSIKICAgIGVjaG8gLWUgIiAgXGVbMTszMm01XGVbMG0gIEN1c3RvbSBzY2hlZHVsZSIKICAgIGVjaG8gIiIKICAgIHJlYWQgLXJwICJTZWxlY3Qgc2NoZWR1bGUgKDEtNSk6ICIgc2NoZWR1bGVfY2hvaWNlCiAgICAKICAgIGxvY2FsIGNyb25fc2NoZWR1bGU9IiIKICAgIGNhc2UgJHNjaGVkdWxlX2Nob2ljZSBpbgogICAgICAgIDEpCiAgICAgICAgICAgIGNyb25fc2NoZWR1bGU9IjAgKiAqICogKiIKICAgICAgICAgICAgOzsKICAgICAgICAyKQogICAgICAgICAgICBjcm9uX3NjaGVkdWxlPSIwICovNiAqICogKiIKICAgICAgICAgICAgOzsKICAgICAgICAzKQogICAgICAgICAgICBjcm9uX3NjaGVkdWxlPSIwIDIgKiAqICoiCiAgICAgICAgICAgIDs7CiAgICAgICAgNCkKICAgICAgICAgICAgZWNobyAiIgogICAgICAgICAgICByZWFkIC1ycCAiRW50ZXIgaG91ciAoMC0yMyk6ICIgaG91cgogICAgICAgICAgICByZWFkIC1ycCAiRW50ZXIgbWludXRlICgwLTU5KTogIiBtaW51dGUKICAgICAgICAgICAgCiAgICAgICAgICAgIGlmICEgW1sgIiRob3VyIiA9fiBeWzAtOV0rJCBdXSB8fCBbICIkaG91ciIgLWx0IDAgXSB8fCBbICIkaG91ciIgLWd0IDIzIF07IHRoZW4KICAgICAgICAgICAgICAgIGVjaG8gLWUgIlxlWzE7MzFtW0VSUk9SXVxlWzBtIEludmFsaWQgaG91ci4gTXVzdCBiZSAwLTIzLiIKICAgICAgICAgICAgICAgIHJldHVybiAxCiAgICAgICAgICAgIGZpCiAgICAgICAgICAgIGlmICEgW1sgIiRtaW51dGUiID1+IF5bMC05XSskIF1dIHx8IFsgIiRtaW51dGUiIC1sdCAwIF0gfHwgWyAiJG1pbnV0ZSIgLWd0IDU5IF07IHRoZW4KICAgICAgICAgICAgICAgIGVjaG8gLWUgIlxlWzE7MzFtW0VSUk9SXVxlWzBtIEludmFsaWQgbWludXRlLiBNdXN0IGJlIDAtNTkuIgogICAgICAgICAgICAgICAgcmV0dXJuIDEKICAgICAgICAgICAgZmkKICAgICAgICAgICAgCiAgICAgICAgICAgIGNyb25fc2NoZWR1bGU9IiRtaW51dGUgJGhvdXIgKiAqICoiCiAgICAgICAgICAgIDs7CiAgICAgICAgNSkKICAgICAgICAgICAgZWNobyAiIgogICAgICAgICAgICBlY2hvIC1lICJFbnRlciBjcm9uIHNjaGVkdWxlIFxlWzA7OTBtKGZvcm1hdDogbWludXRlIGhvdXIgZGF5IG1vbnRoIGRheS1vZi13ZWVrKVxlWzBtIgogICAgICAgICAgICBlY2hvIC1lICJFeGFtcGxlOiBcZVswOzM2bTMwIDE0ICogKiAqXGVbMG0gXGVbMDs5MG0oZGFpbHkgYXQgMjozMCBQTSlcZVswbSIKICAgICAgICAgICAgZWNobyAtZSAiICAgICAgICAgXGVbMDszNm0wICovNCAqICogKlxlWzBtIFxlWzA7OTBtKGV2ZXJ5IDQgaG91cnMpXGVbMG0iCiAgICAgICAgICAgIGVjaG8gLWUgIiAgICAgICAgIFxlWzA7MzZtMCA5ICogKiAxXGVbMG0gICBcZVswOzkwbShNb25kYXlzIGF0IDk6MDAgQU0pXGVbMG0iCiAgICAgICAgICAgIHJlYWQgLXJwICJTY2hlZHVsZTogIiBjcm9uX3NjaGVkdWxlCiAgICAgICAgICAgIAogICAgICAgICAgICAjIEJhc2ljIHZhbGlkYXRpb24gKDUgZmllbGRzKQogICAgICAgICAgICBpZiBbICQoZWNobyAiJGNyb25fc2NoZWR1bGUiIHwgd2MgLXcpIC1uZSA1IF07IHRoZW4KICAgICAgICAgICAgICAgIGVjaG8gLWUgIlxlWzE7MzFtW0VSUk9SXVxlWzBtIEludmFsaWQgY3JvbiBzY2hlZHVsZS4gTXVzdCBoYXZlIDUgZmllbGRzLiIKICAgICAgICAgICAgICAgIHJldHVybiAxCiAgICAgICAgICAgIGZpCiAgICAgICAgICAgICMgSGFyZGVuZWQ6IHJlc3RyaWN0IHRvIGNoYXJhY3RlcnMgdmFsaWQgaW4gYSBjcm9uIHRpbWUgc3BlYwogICAgICAgICAgICAjIChkaWdpdHMsICogLCAtIC8pIHNvIHVuZXhwZWN0ZWQgY29udGVudCBjYW5ub3QgcmlkZSBhbG9uZyBpbnRvCiAgICAgICAgICAgICMgdGhlIGNyb250YWIgZW50cnkgKHNlZSBoYXJkZW5pbmcgbm90ZSAjNCBhdCB0aGUgdG9wIG9mIHRoaXMgZmlsZSkuCiAgICAgICAgICAgIGlmICEgW1sgIiRjcm9uX3NjaGVkdWxlIiA9fiBeWzAtOSovLFwgLV0rJCBdXTsgdGhlbgogICAgICAgICAgICAgICAgZWNobyAtZSAiXGVbMTszMW1bRVJST1JdXGVbMG0gSW52YWxpZCBjaGFyYWN0ZXJzIGluIGNyb24gc2NoZWR1bGUuIE9ubHkgZGlnaXRzLCAqLCAvLCAtLCBhbmQgLCBhcmUgYWxsb3dlZC4iCiAgICAgICAgICAgICAgICByZXR1cm4gMQogICAgICAgICAgICBmaQogICAgICAgICAgICA7OwogICAgICAgICopCiAgICAgICAgICAgIGVjaG8gLWUgIlxlWzE7MzFtW0VSUk9SXVxlWzBtIEludmFsaWQgY2hvaWNlIgogICAgICAgICAgICByZXR1cm4gMQogICAgICAgICAgICA7OwogICAgZXNhYwogICAgCiAgICAjIEdldCBkdXJhdGlvbgogICAgZWNobyAiIgogICAgcmVhZCAtcnAgIkNhcHR1cmUgZHVyYXRpb24gKDEwLTkwMCBzZWNvbmRzKTogIiBkdXJhdGlvbgogICAgaWYgISBbWyAiJGR1cmF0aW9uIiA9fiBeWzAtOV0rJCBdXSB8fCAoKCBkdXJhdGlvbiA8IDEwIHx8IGR1cmF0aW9uID4gOTAwICkpOyB0aGVuCiAgICAgICAgZWNobyAtZSAiXGVbMTszMW1bRVJST1JdXGVbMG0gSW52YWxpZCBkdXJhdGlvbi4gTXVzdCBiZSBiZXR3ZWVuIDEwIGFuZCA5MDAgc2Vjb25kcy4iCiAgICAgICAgcmV0dXJuIDEKICAgIGZpCiAgICAKICAgICMgQXNrIGFib3V0IHZhbGlkYXRpb24gY2hlY2tzCiAgICBlY2hvICIiCiAgICByZWFkIC1ycCAiU2tpcCB2YWxpZGF0aW9uIGNoZWNrcz8gXGVbMDs5MG0ocmVjb21tZW5kZWQgZm9yIGF1dG9tYXRlZCBydW5zKVxlWzBtICh5L24pOiAiIHNraXBfY2hvaWNlCiAgICBsb2NhbCBza2lwX2ZsYWc9IiIKICAgIGlmIFtbICIkc2tpcF9jaG9pY2UiID09IFtZeV0gXV07IHRoZW4KICAgICAgICBza2lwX2ZsYWc9IiAtLXNraXAtY2hlY2tzIgogICAgZmkKICAgIAogICAgIyBCdWlsZCB0aGUgY29tbWFuZAogICAgbG9jYWwgc2NyaXB0X3BhdGg9IiQoY2QgIiQoZGlybmFtZSAiJHtCQVNIX1NPVVJDRVswXX0iKSIgJiYgcHdkKS8kKGJhc2VuYW1lICIke0JBU0hfU09VUkNFWzBdfSIpIgogICAgbG9jYWwgY3Jvbl9jb21tYW5kPSIkY3Jvbl9zY2hlZHVsZSAkc2NyaXB0X3BhdGggLS1xdWljayAtdCAkZHVyYXRpb24kc2tpcF9mbGFnIgogICAgCiAgICAjIEFkZCB0byBjcm9udGFiIHNhZmVseQogICAgbG9jYWwgdGVtcF9jcm9uPSQobWt0ZW1wKQogICAgKGNyb250YWIgLWwgMj4vZGV2L251bGwgfHwgdHJ1ZSkgPiAiJHRlbXBfY3JvbiIKICAgIAogICAgIyBDaGVjayBpZiB0aGlzIGV4YWN0IGpvYiBhbHJlYWR5IGV4aXN0cwogICAgaWYgZ3JlcCAtRnEgIiRzY3JpcHRfcGF0aCAtLXF1aWNrIC10ICRkdXJhdGlvbiIgIiR0ZW1wX2Nyb24iOyB0aGVuCiAgICAgICAgZWNobyAiIgogICAgICAgIGVjaG8gLWUgIlxlWzE7MzNtW1dBUk5JTkddXGVbMG0gQSBzaW1pbGFyIGpvYiBhbHJlYWR5IGV4aXN0cyIKICAgICAgICByZWFkIC1ycCAiQWRkIGFueXdheT8gKHkvbik6ICIgY29uZmlybQogICAgICAgIGlmIFtbICIkY29uZmlybSIgIT0gW1l5XSBdXTsgdGhlbgogICAgICAgICAgICBybSAtZiAiJHRlbXBfY3JvbiIKICAgICAgICAgICAgZWNobyAiQ2FuY2VsbGVkLiIKICAgICAgICAgICAgcmV0dXJuIDAKICAgICAgICBmaQogICAgZmkKICAgIAogICAgIyBBZGQgY29tbWVudCBhbmQgam9iCiAgICBlY2hvICIiID4+ICIkdGVtcF9jcm9uIgogICAgZWNobyAiIyBMaW51eEFpTyBQZXJmb3JtYW5jZSBDb2xsZWN0b3IgLSBBZGRlZCAkKGRhdGUgJyslWS0lbS0lZCAlSDolTTolUycpIiA+PiAiJHRlbXBfY3JvbiIKICAgIGVjaG8gIiRjcm9uX2NvbW1hbmQiID4+ICIkdGVtcF9jcm9uIgogICAgCiAgICAjIEluc3RhbGwgbmV3IGNyb250YWIKICAgIGlmIGNyb250YWIgIiR0ZW1wX2Nyb24iOyB0aGVuCiAgICAgICAgcm0gLWYgIiR0ZW1wX2Nyb24iCiAgICAgICAgZWNobyAiIgogICAgICAgIGVjaG8gLWUgIlxlWzE7MzJtW09LXVxlWzBtIENyb24gam9iIGFkZGVkIHN1Y2Nlc3NmdWxseSIKICAgICAgICBlY2hvICIiCiAgICAgICAgZWNobyAtZSAiICBTY2hlZHVsZTogXGVbMTszN20kY3Jvbl9zY2hlZHVsZVxlWzBtIgogICAgICAgIGVjaG8gLWUgIiAgRHVyYXRpb246IFxlWzE7MzdtJHtkdXJhdGlvbn1zXGVbMG0iCiAgICAgICAgZWNobyAtZSAiICBDb21tYW5kOiAgXGVbMDs5MG0kc2NyaXB0X3BhdGggLS1xdWljayAtdCAkZHVyYXRpb24kc2tpcF9mbGFnXGVbMG0iCiAgICAgICAgZWNobyAiIgogICAgICAgIGVjaG8gLWUgIlRvIGxpc3Qgam9iczogICBcZVswOzM2bS4vJChiYXNlbmFtZSAkMCkgLS1jcm9uLWxpc3RcZVswbSIKICAgICAgICBlY2hvIC1lICJUbyByZW1vdmUgam9iczogXGVbMDszNm0uLyQoYmFzZW5hbWUgJDApIC0tY3Jvbi1yZW1vdmVcZVswbSIKICAgICAgICBlY2hvICIiCiAgICBlbHNlCiAgICAgICAgcm0gLWYgIiR0ZW1wX2Nyb24iCiAgICAgICAgZWNobyAtZSAiXGVbMTszMW1bRVJST1JdXGVbMG0gRmFpbGVkIHRvIGluc3RhbGwgY3JvbiBqb2IiCiAgICAgICAgcmV0dXJuIDEKICAgIGZpCn0KCiMgTGlzdCBjcm9uIGpvYnMgZm9yIHRoaXMgc2NyaXB0CmZ1bmN0aW9uIGxpc3RDcm9uSm9icygpIHsKICAgIGxvY2FsIHNjcmlwdF9uYW1lPSQoYmFzZW5hbWUgIiR7QkFTSF9TT1VSQ0VbMF19IikKICAgIAogICAgZWNobyAiIgogICAgZWNobyAtZSAiXGVbMTszN21TY2hlZHVsZWQgQ29sbGVjdGlvbiBKb2JzXGVbMG0iCiAgICBlY2hvIC1lICJcZVswOzM2beKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgeKUgVxlWzBtIgogICAgZWNobyAiIgogICAgCiAgICBsb2NhbCBqb2JzPSQoY3JvbnRhYiAtbCAyPi9kZXYvbnVsbCB8IGdyZXAgLW4gIiRzY3JpcHRfbmFtZSIpCiAgICAKICAgIGlmIFsgLXogIiRqb2JzIiBdOyB0aGVuCiAgICAgICAgZWNobyAtZSAiXGVbMTszM21bSU5GT11cZVswbSBObyBzY2hlZHVsZWQgam9icyBmb3VuZCIKICAgICAgICBlY2hvICIiCiAgICAgICAgcmV0dXJuIDAKICAgIGZpCiAgICAKICAgIGVjaG8gIiRqb2JzIiB8IHdoaWxlIElGUz06IHJlYWQgLXIgbGluZV9udW0gY29udGVudDsgZG8KICAgICAgICAjIFNraXAgY29tbWVudHMKICAgICAgICBpZiBbWyAiJGNvbnRlbnQiID1+IF5bWzpzcGFjZTpdXSojIF1dOyB0aGVuCiAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgZmkKICAgICAgICAKICAgICAgICBlY2hvIC1lICIgIFxlWzE7MzdtTGluZSAkbGluZV9udW06XGVbMG0iCiAgICAgICAgZWNobyAtZSAiICAkY29udGVudCIKICAgICAgICBlY2hvICIiCiAgICBkb25lCiAgICAKICAgIGVjaG8gLWUgIlRvIHJlbW92ZSBhIGpvYjogXGVbMDszNm0uLyQoYmFzZW5hbWUgJDApIC0tY3Jvbi1yZW1vdmVcZVswbSIKICAgIGVjaG8gIiIKfQoKIyBSZW1vdmUgY3JvbiBqb2JzIGZvciB0aGlzIHNjcmlwdApmdW5jdGlvbiByZW1vdmVDcm9uSm9icygpIHsKICAgIGxvY2FsIHNjcmlwdF9uYW1lPSQoYmFzZW5hbWUgIiR7QkFTSF9TT1VSQ0VbMF19IikKICAgIAogICAgZWNobyAiIgogICAgZWNobyAtZSAiXGVbMTszN21SZW1vdmUgU2NoZWR1bGVkIEpvYnNcZVswbSIKICAgIGVjaG8gLWUgIlxlWzA7MzZt4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSB4pSBXGVbMG0iCiAgICBlY2hvICIiCiAgICAKICAgIGxvY2FsIHRlbXBfY3Jvbj0kKG1rdGVtcCkKICAgIGNyb250YWIgLWwgMj4vZGV2L251bGwgPiAiJHRlbXBfY3JvbiIKICAgIAogICAgbG9jYWwgam9icz0kKGdyZXAgLW4gIiRzY3JpcHRfbmFtZSIgIiR0ZW1wX2Nyb24iIHwgZ3JlcCAtdiAiXltbOnNwYWNlOl1dKiMiKQogICAgCiAgICBpZiBbIC16ICIkam9icyIgXTsgdGhlbgogICAgICAgIGVjaG8gLWUgIlxlWzE7MzNtW0lORk9dXGVbMG0gTm8gc2NoZWR1bGVkIGpvYnMgZm91bmQiCiAgICAgICAgZWNobyAiIgogICAgICAgIHJtIC1mICIkdGVtcF9jcm9uIgogICAgICAgIHJldHVybiAwCiAgICBmaQogICAgCiAgICBlY2hvICJGb3VuZCBqb2JzOiIKICAgIGVjaG8gIiIKICAgIGVjaG8gIiRqb2JzIiB8IHdoaWxlIElGUz06IHJlYWQgLXIgbGluZV9udW0gY29udGVudDsgZG8KICAgICAgICBlY2hvIC1lICIgIFxlWzE7MzdtWyRsaW5lX251bV1cZVswbSAkY29udGVudCIKICAgIGRvbmUKICAgIGVjaG8gIiIKICAgIAogICAgcmVhZCAtcnAgIlJlbW92ZSBhbGwgTGludXhBaU8gY3JvbiBqb2JzPyAoeS9uKTogIiBjb25maXJtCiAgICBpZiBbWyAiJGNvbmZpcm0iID09IFtZeV0gXV07IHRoZW4KICAgICAgICBncmVwIC12ICIkc2NyaXB0X25hbWUiICIkdGVtcF9jcm9uIiA+ICIke3RlbXBfY3Jvbn0ubmV3IgogICAgICAgIAogICAgICAgICMgQWxzbyByZW1vdmUgYXNzb2NpYXRlZCBjb21tZW50cwogICAgICAgIGdyZXAgLXYgIiMgTGludXhBaU8gUGVyZm9ybWFuY2UgQ29sbGVjdG9yIiAiJHt0ZW1wX2Nyb259Lm5ldyIgPiAiJHRlbXBfY3JvbiIKICAgICAgICAKICAgICAgICBpZiBjcm9udGFiICIkdGVtcF9jcm9uIjsgdGhlbgogICAgICAgICAgICBlY2hvICIiCiAgICAgICAgICAgIGVjaG8gLWUgIlxlWzE7MzJtW09LXVxlWzBtIENyb24gam9icyByZW1vdmVkIgogICAgICAgICAgICBlY2hvICIiCiAgICAgICAgZWxzZQogICAgICAgICAgICBlY2hvIC1lICJcZVsxOzMxbVtFUlJPUl1cZVswbSBGYWlsZWQgdG8gdXBkYXRlIGNyb250YWIiCiAgICAgICAgZmkKICAgIGVsc2UKICAgICAgICBlY2hvICJDYW5jZWxsZWQuIgogICAgZmkKICAgIAogICAgcm0gLWYgIiR0ZW1wX2Nyb24iICIke3RlbXBfY3Jvbn0ubmV3Igp9CgojID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KIyBSZXNvdXJjZSBXYXRjaGRvZyBJbXBsZW1lbnRhdGlvbgojID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KCiMgUElEIGZpbGUgbG9jYXRpb24KIyBIYXJkZW5lZDogdXNlIGEgcHJpdmF0ZSwgb3duZXJzaGlwLWNoZWNrZWQgcnVudGltZSBkaXJlY3RvcnkgaW5zdGVhZCBvZiBhCiMgZml4ZWQsIHByZWRpY3RhYmxlIC90bXAgcGF0aCAoc2VlIGhhcmRlbmluZyBub3RlICMzIGF0IHRoZSB0b3Agb2YgdGhpcyBmaWxlKS4KX2xpbnV4YWlvX3NlY3VyZV9ydW5kaXIoKSB7CiAgICBsb2NhbCBjYW5kaWRhdGUKICAgIGZvciBjYW5kaWRhdGUgaW4gIiR7WERHX1JVTlRJTUVfRElSOi0vcnVuL3VzZXIvJChpZCAtdSl9L2xpbnV4YWlvIiAiL3RtcC8ubGludXhhaW8tJChpZCAtdSkiOyBkbwogICAgICAgIGlmIFsgLWUgIiRjYW5kaWRhdGUiIF07IHRoZW4KICAgICAgICAgICAgIyBSZWZ1c2UgdG8gcmV1c2UgYW55dGhpbmcgdGhhdCBpc24ndCBhIHJlYWwsIG93bmVyLW9ubHkgZGlyZWN0b3J5IHdlIG93bi4KICAgICAgICAgICAgaWYgWyAtTCAiJGNhbmRpZGF0ZSIgXSB8fCBbICEgLWQgIiRjYW5kaWRhdGUiIF0gfHwgWyAhIC1PICIkY2FuZGlkYXRlIiBdOyB0aGVuCiAgICAgICAgICAgICAgICBjb250aW51ZQogICAgICAgICAgICBmaQogICAgICAgICAgICBsb2NhbCBwZXJtcwogICAgICAgICAgICBwZXJtcz0kKHN0YXQgLWMgJyVhJyAiJGNhbmRpZGF0ZSIgMj4vZGV2L251bGwpCiAgICAgICAgICAgIFsgIiRwZXJtcyIgPSAiNzAwIiBdIHx8IGNvbnRpbnVlCiAgICAgICAgZWxzZQogICAgICAgICAgICBta2RpciAtbSA3MDAgIiRjYW5kaWRhdGUiIDI+L2Rldi9udWxsIHx8IGNvbnRpbnVlCiAgICAgICAgZmkKICAgICAgICBwcmludGYgJyVzXG4nICIkY2FuZGlkYXRlIgogICAgICAgIHJldHVybiAwCiAgICBkb25lCiAgICByZXR1cm4gMQp9CkxJTlVYQUlPX1JVTl9ESVI9IiQoX2xpbnV4YWlvX3NlY3VyZV9ydW5kaXIpIgppZiBbIC16ICIkTElOVVhBSU9fUlVOX0RJUiIgXTsgdGhlbgogICAgZWNobyAtZSAiXGVbMTszMW1bRVJST1JdXGVbMG0gQ291bGQgbm90IGNyZWF0ZSBhIHNlY3VyZSBydW50aW1lIGRpcmVjdG9yeSBmb3IgdGhlIHdhdGNoZG9nIChjaGVja2VkIFwkWERHX1JVTlRJTUVfRElSIGFuZCAvdG1wKS4iCiAgICBleGl0IDEKZmkKV0FUQ0hET0dfUElEX0ZJTEU9IiRMSU5VWEFJT19SVU5fRElSL3dhdGNoZG9nLnBpZCIKV0FUQ0hET0dfTE9HX0RJUj0iJExJTlVYQUlPX1JVTl9ESVIvd2F0Y2hkb2dfbG9ncyIKV0FUQ0hET0dfU0NSSVBUX1BBVEg9IiQocmVhZGxpbmsgLWYgIiQwIiAyPi9kZXYvbnVsbCB8fCBwcmludGYgJyVzJyAiJDAiKSIKCmlzV2F0Y2hkb2dQcm9jZXNzKCkgewogICAgbG9jYWwgcGlkPSQxCiAgICBsb2NhbCBwcm9jZXNzX3N0YXRlCiAgICBsb2NhbCBjb21tYW5kX2xpbmUKCiAgICBbWyAiJHBpZCIgPX4gXlswLTldKyQgXV0gfHwgcmV0dXJuIDEKICAgIGtpbGwgLTAgIiRwaWQiIDI+L2Rldi9udWxsIHx8IHJldHVybiAxCgogICAgcHJvY2Vzc19zdGF0ZT0kKHBzIC1vIHN0YXQ9IC1wICIkcGlkIiAyPi9kZXYvbnVsbCkgfHwgcmV0dXJuIDEKICAgIFtbICIkcHJvY2Vzc19zdGF0ZSIgIT0gWiogXV0gfHwgcmV0dXJuIDEKCiAgICBjb21tYW5kX2xpbmU9JCh0ciAnXDAnICcgJyA8ICIvcHJvYy8kcGlkL2NtZGxpbmUiIDI+L2Rldi9udWxsKSB8fCByZXR1cm4gMQogICAgaWYgW1sgIiRjb21tYW5kX2xpbmUiID09ICoiLS13YXRjaGRvZy1ydW4iKiBdXTsgdGhlbgogICAgICAgIHJldHVybiAwCiAgICBmaQoKICAgICMgUmVjb2duaXplIHdhdGNoZG9ncyBzdGFydGVkIGJ5IHZlcnNpb25zIGJlZm9yZSB0aGUgZGV0YWNoZWQgcnVubmVyIGV4aXN0ZWQuCiAgICBbWyAiJGNvbW1hbmRfbGluZSIgPT0gKiIkV0FUQ0hET0dfU0NSSVBUX1BBVEgiKiBdXSAmJgogICAgICAgIGdyZXAgLUZxICJXYXRjaGRvZyBzdGFydGVkIChQSUQ6ICRwaWQpIiAiJFdBVENIRE9HX0xPR19ESVIvd2F0Y2hkb2dfJHBpZC5sb2ciIDI+L2Rldi9udWxsCn0KCmNsZWFudXBSZXNvdXJjZVdhdGNoZG9nKCkgewogICAgbG9jYWwgdGVtcF9pb3N0YXQ9JDEKICAgIGxvY2FsIHdhdGNoZG9nX3BpZD0kMgogICAgbG9jYWwgcmVjb3JkZWRfcGlkCgogICAgcm0gLWYgIiR0ZW1wX2lvc3RhdCIKICAgIGlmIFsgLXIgIiRXQVRDSERPR19QSURfRklMRSIgXSAmJgogICAgICAgcmVhZCAtciByZWNvcmRlZF9waWQgPCAiJFdBVENIRE9HX1BJRF9GSUxFIiAmJgogICAgICAgWyAiJHJlY29yZGVkX3BpZCIgPSAiJHdhdGNoZG9nX3BpZCIgXTsgdGhlbgogICAgICAgIHJtIC1mICIkV0FUQ0hET0dfUElEX0ZJTEUiCiAgICBmaQp9CgpyZWFkV2F0Y2hkb2dUaHJlc2hvbGQoKSB7CiAgICBsb2NhbCByZXNvdXJjZV9uYW1lPSQxCgogICAgd2hpbGUgdHJ1ZTsgZG8KICAgICAgICBpZiAhIHJlYWQgLXAgIiAgJHJlc291cmNlX25hbWUgdGhyZXNob2xkICgwLTEwMCk6ICIgV0FUQ0hET0dfVEhSRVNIT0xEX1JFU1VMVDsgdGhlbgogICAgICAgICAgICByZXR1cm4gMQogICAgICAgIGZpCiAgICAgICAgaWYgW1sgIiRXQVRDSERPR19USFJFU0hPTERfUkVTVUxUIiA9fiBeWzAtOV0rJCBdXSAmJgogICAgICAgICAgIFsgIiRXQVRDSERPR19USFJFU0hPTERfUkVTVUxUIiAtbGUgMTAwIF07IHRoZW4KICAgICAgICAgICAgcmV0dXJuIDAKICAgICAgICBmaQogICAgICAgIGVjaG8gLWUgIiAgXGVbMTszMW1bRVJST1JdXGVbMG0gVmFsdWUgbXVzdCBiZSBiZXR3ZWVuIDAgYW5kIDEwMCIKICAgIGRvbmUKfQoKcmVhZFdhdGNoZG9nWWVzTm8oKSB7CiAgICBsb2NhbCBwcm9tcHQ9JDEKCiAgICB3aGlsZSB0cnVlOyBkbwogICAgICAgIGlmICEgcmVhZCAtcnAgIiRwcm9tcHQiIFdBVENIRE9HX0NIT0lDRV9SRVNVTFQ7IHRoZW4KICAgICAgICAgICAgcmV0dXJuIDEKICAgICAgICBmaQogICAgICAgIGNhc2UgIiRXQVRDSERPR19DSE9JQ0VfUkVTVUxUIiBpbgogICAgICAgICAgICBbWXldfFtZeV1bRWVdW1NzXSkKICAgICAgICAgICAgICAgIFdBVENIRE9HX0NIT0lDRV9SRVNVTFQ9MQogICAgICAgICAgICAgICAgcmV0dXJuIDAKICAgICAgICAgICAgICAgIDs7CiAgICAgICAgICAgIFtObl18W05uXVtPb10pCiAgICAgICAgICAgICAgICBXQVRDSERPR19DSE9JQ0VfUkVTVUxUPTAKICAgICAgICAgICAgICAgIHJldHVybiAwCiAgICAgICAgICAgICAgICA7OwogICAgICAgICAgICAqKQogICAgICAgICAgICAgICAgZWNobyAtZSAiICBcZVsxOzMxbVtFUlJPUl1cZVswbSBQbGVhc2UgZW50ZXIgeWVzIG9yIG5vIgogICAgICAgICAgICAgICAgOzsKICAgICAgICBlc2FjCiAgICBkb25lCn0KCiMgU2V0dXAgV2F0Y2hkb2cgCnNldHVwUmVzb3VyY2VXYXRjaGRvZygpIHsKICAgIAogICAgbG9jYWwgbW9uaXRvcl9jcHU9MAogICAgbG9jYWwgbW9uaXRvcl9tZW09MAogICAgbG9jYWwgbW9uaXRvcl9pbz0wCiAgICBsb2NhbCBjcHVfdGhyZXNob2xkPTgwCiAgICBsb2NhbCBtZW1fdGhyZXNob2xkPTgwCiAgICBsb2NhbCBpb190aHJlc2hvbGQ9ODAKICAgIGxvY2FsIGR1cmF0aW9uPTYwCiAgICBsb2NhbCBtYXhfY2FwdHVyZXM9MQoKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIlxlWzE7MzdtUmVzb3VyY2UgV2F0Y2hkb2cgTW9kZVxlWzBtIgogICAgZWNobyAtZSAiXGVbMDszNm3ilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIFcZVswbSIKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIiAgXGVbMTszMm0xXGVbMG0gIEF1dG8gICAtIENQVSwgbWVtb3J5LCBkaXNrIGF0IDgwJSB0aHJlc2hvbGQgKDYwcyBkdXJhdGlvbikiCiAgICBlY2hvIC1lICIgIFxlWzE7MzJtMlxlWzBtICBNYW51YWwgLSBDaG9vc2UgcmVzb3VyY2VzIGFuZCB0aHJlc2hvbGRzICgxLTMwMHMgZHVyYXRpb24pIgogICAgZWNobyAiIgogICAgcmVhZCAtcCAiU2VsZWN0IG1vZGUgKDEgb3IgMik6ICIgbW9kZQoKCiAgICBpZiBbWyAiJG1vZGUiICE9ICIxIiAmJiAiJG1vZGUiICE9ICIyIiBdXTsgdGhlbgogICAgICAgIGVjaG8gLWUgIlxlWzE7MzFtW0VSUk9SXVxlWzBtIEludmFsaWQgY2hvaWNlIgogICAgICAgIGV4aXQgMQogICAgZmkKCiAgICBpZiBbICIkbW9kZSIgPT0gIjIiIF07IHRoZW4KICAgICAgICBlY2hvICIiCiAgICAgICAgZWNobyAtZSAiXGVbMTszN21NYW51YWwgQ29uZmlndXJhdGlvblxlWzBtIgogICAgICAgIGVjaG8gIiIKICAgICAgICAKICAgICAgICByZWFkIC1wICJNb25pdG9yIENQVT8gKHllcy9ubyk6ICIgY3B1X2Nob2ljZQogICAgICAgIGlmIFtbICIkY3B1X2Nob2ljZSIgPX4gXihbWXldfFtZeV1bRWVdW1NzXSkkIF1dOyB0aGVuCiAgICAgICAgICAgIG1vbml0b3JfY3B1PTEKICAgICAgICAgICAgcmVhZFdhdGNoZG9nVGhyZXNob2xkICJDUFUiIHx8IHJldHVybiAxCiAgICAgICAgICAgIGNwdV90aHJlc2hvbGQ9JFdBVENIRE9HX1RIUkVTSE9MRF9SRVNVTFQKICAgICAgICBmaQogICAgICAgIAogICAgICAgIHJlYWQgLXAgIk1vbml0b3IgTWVtb3J5PyAoeWVzL25vKTogIiBtZW1fY2hvaWNlCiAgICAgICAgaWYgW1sgIiRtZW1fY2hvaWNlIiA9fiBeKFtZeV18W1l5XVtFZV1bU3NdKSQgXV07IHRoZW4KICAgICAgICAgICAgbW9uaXRvcl9tZW09MQogICAgICAgICAgICByZWFkV2F0Y2hkb2dUaHJlc2hvbGQgIk1lbW9yeSIgfHwgcmV0dXJuIDEKICAgICAgICAgICAgbWVtX3RocmVzaG9sZD0kV0FUQ0hET0dfVEhSRVNIT0xEX1JFU1VMVAogICAgICAgIGZpCiAgICAgICAgCiAgICAgICAgcmVhZCAtcCAiTW9uaXRvciBEaXNrIElPPyAoeWVzL25vKTogIiBpb19jaG9pY2UKICAgICAgICBpZiBbWyAiJGlvX2Nob2ljZSIgPX4gXihbWXldfFtZeV1bRWVdW1NzXSkkIF1dOyB0aGVuCiAgICAgICAgICAgIG1vbml0b3JfaW89MQogICAgICAgICAgICByZWFkV2F0Y2hkb2dUaHJlc2hvbGQgIkRpc2sgSU8iIHx8IHJldHVybiAxCiAgICAgICAgICAgIGlvX3RocmVzaG9sZD0kV0FUQ0hET0dfVEhSRVNIT0xEX1JFU1VMVAogICAgICAgIGZpCgogICAgICAgIGlmIFsgIiRtb25pdG9yX2NwdSIgLWVxIDAgXSAmJiBbICIkbW9uaXRvcl9tZW0iIC1lcSAwIF0gJiYgWyAiJG1vbml0b3JfaW8iIC1lcSAwIF07IHRoZW4KICAgICAgICAgICAgZWNobyAiIgogICAgICAgICAgICBlY2hvIC1lICJcZVsxOzMxbVtFUlJPUl1cZVswbSBTZWxlY3QgYXQgbGVhc3Qgb25lIHJlc291cmNlIHRvIG1vbml0b3IiCiAgICAgICAgICAgIGVjaG8gIiIKICAgICAgICAgICAgcmV0dXJuIDEKICAgICAgICBmaQoKICAgICAgICB3aGlsZSB0cnVlOyBkbwogICAgICAgICAgICByZWFkIC1wICJDYXB0dXJlIGR1cmF0aW9uICgxLTMwMCBzZWNvbmRzKTogIiBkdXJhdGlvbgogICAgICAgICAgICBpZiBbWyAiJGR1cmF0aW9uIiA9fiBeWzAtOV0rJCBdXTsgdGhlbgogICAgICAgICAgICAgICAgaWYgWyAiJGR1cmF0aW9uIiAtZ2UgMSBdICYmIFsgIiRkdXJhdGlvbiIgLWxlIDMwMCBdOyB0aGVuCiAgICAgICAgICAgICAgICAgICAgYnJlYWsKICAgICAgICAgICAgICAgIGVsc2UKICAgICAgICAgICAgICAgICAgICBlY2hvIC1lICIgIFxlWzE7MzFtW0VSUk9SXVxlWzBtIFZhbHVlIG11c3QgYmUgYmV0d2VlbiAxIGFuZCAzMDAiCiAgICAgICAgICAgICAgICBmaQogICAgICAgICAgICBlbHNlCiAgICAgICAgICAgICAgICBlY2hvIC1lICIgIFxlWzE7MzFtW0VSUk9SXVxlWzBtIFBsZWFzZSBlbnRlciBhIHZhbGlkIG51bWJlciIKICAgICAgICAgICAgZmkKICAgICAgICBkb25lCiAgICAgICAgZWNobyAiIgogICAgCiAgICBlbHNlCiAgICAgICAgbW9uaXRvcl9jcHU9MQogICAgICAgIG1vbml0b3JfbWVtPTEKICAgICAgICBtb25pdG9yX2lvPTEKICAgICAgICBjcHVfdGhyZXNob2xkPTgwCiAgICAgICAgbWVtX3RocmVzaG9sZD04MAogICAgICAgIGlvX3RocmVzaG9sZD04MAogICAgICAgIGR1cmF0aW9uPTYwCiAgICBmaQoKICAgIGVjaG8gIiIKICAgIHJlYWRXYXRjaGRvZ1llc05vICJDYXB0dXJlIGhpZ2ggcmVzb2x1dGlvbiBkaXNrIGNvdW50ZXJzPyAoeWVzL25vKTogIiB8fCByZXR1cm4gMQogICAgaWYgWyAiJFdBVENIRE9HX0NIT0lDRV9SRVNVTFQiIC1lcSAxIF07IHRoZW4KICAgICAgICBoaWdoX3Jlc19kaXNrX21ldHJpY3M9Ik9OIgogICAgZWxzZQogICAgICAgIGhpZ2hfcmVzX2Rpc2tfbWV0cmljcz0iT0ZGIgogICAgZmkKCiAgICByZWFkV2F0Y2hkb2dZZXNObyAiUmUtYXJtIHdhdGNoZG9nIGFmdGVyIGVhY2ggY2FwdHVyZT8gKHllcy9ubyk6ICIgfHwgcmV0dXJuIDEKICAgIGlmIFsgIiRXQVRDSERPR19DSE9JQ0VfUkVTVUxUIiAtZXEgMSBdOyB0aGVuCiAgICAgICAgd2hpbGUgdHJ1ZTsgZG8KICAgICAgICAgICAgcmVhZCAtcnAgIk1heGltdW0gY2FwdHVyZXMgKDAgZm9yIHVubGltaXRlZCwgMiBvciBtb3JlIGZvciBsaW1pdGVkKTogIiBtYXhfY2FwdHVyZXMKICAgICAgICAgICAgaWYgW1sgIiRtYXhfY2FwdHVyZXMiID1+IF5bMC05XSskIF1dICYmCiAgICAgICAgICAgICAgIHsgWyAiJG1heF9jYXB0dXJlcyIgLWVxIDAgXSB8fCBbICIkbWF4X2NhcHR1cmVzIiAtZ2UgMiBdOyB9OyB0aGVuCiAgICAgICAgICAgICAgICBicmVhawogICAgICAgICAgICBmaQogICAgICAgICAgICBlY2hvIC1lICIgIFxlWzE7MzFtW0VSUk9SXVxlWzBtIEVudGVyIDAgZm9yIHVubGltaXRlZCBvciBhIHZhbHVlIG9mIDIgb3IgbW9yZSIKICAgICAgICBkb25lCiAgICBmaQoKICAgIGxvY2FsIGV4aXN0aW5nX3BpZAogICAgaWYgWyAtciAiJFdBVENIRE9HX1BJRF9GSUxFIiBdICYmCiAgICAgICByZWFkIC1yIGV4aXN0aW5nX3BpZCA8ICIkV0FUQ0hET0dfUElEX0ZJTEUiOyB0aGVuCiAgICAgICAgaWYgaXNXYXRjaGRvZ1Byb2Nlc3MgIiRleGlzdGluZ19waWQiOyB0aGVuCiAgICAgICAgICAgIGVjaG8gIiIKICAgICAgICAgICAgZWNobyAtZSAiXGVbMTszMW1bRVJST1JdXGVbMG0gQSB3YXRjaGRvZyBpcyBhbHJlYWR5IHJ1bm5pbmcgKFBJRDogJGV4aXN0aW5nX3BpZCkiCiAgICAgICAgICAgIGVjaG8gIiIKICAgICAgICAgICAgcmV0dXJuIDEKICAgICAgICBmaQogICAgICAgIHJtIC1mICIkV0FUQ0hET0dfUElEX0ZJTEUiCiAgICBmaQoKICAgIGlmICEgbWtkaXIgLXAgIiRXQVRDSERPR19MT0dfRElSIiB8fCBbICEgLXcgIiRXQVRDSERPR19MT0dfRElSIiBdOyB0aGVuCiAgICAgICAgZWNobyAiIgogICAgICAgIGVjaG8gLWUgIlxlWzE7MzFtW0VSUk9SXVxlWzBtIENhbm5vdCB3cml0ZSB3YXRjaGRvZyBsb2dzIHRvICRXQVRDSERPR19MT0dfRElSIgogICAgICAgIGVjaG8gIiIKICAgICAgICByZXR1cm4gMQogICAgZmkKCiAgICAjIFJ1biB0aHJvdWdoIGEgbmV3IHNoZWxsIHByb2Nlc3Mgc28gdGhlIHdhdGNoZG9nIHN1cnZpdmVzIHRlcm1pbmFsIGxvZ291dC4KICAgIG5vaHVwIC9iaW4vYmFzaCAiJFdBVENIRE9HX1NDUklQVF9QQVRIIiAtLXdhdGNoZG9nLXJ1biBcCiAgICAgICAgIiRtb25pdG9yX2NwdSIgIiRtb25pdG9yX21lbSIgIiRtb25pdG9yX2lvIiBcCiAgICAgICAgIiRjcHVfdGhyZXNob2xkIiAiJG1lbV90aHJlc2hvbGQiICIkaW9fdGhyZXNob2xkIiAiJGR1cmF0aW9uIiBcCiAgICAgICAgIiRoaWdoX3Jlc19kaXNrX21ldHJpY3MiICIkbWF4X2NhcHR1cmVzIiA8L2Rldi9udWxsID4vZGV2L251bGwgMj4mMSAmCiAgICBsb2NhbCB3YXRjaGRvZ19waWQ9JCEKICAgIGxvY2FsIGxvZ19maWxlPSIkV0FUQ0hET0dfTE9HX0RJUi93YXRjaGRvZ18kd2F0Y2hkb2dfcGlkLmxvZyIKICAgIGxvY2FsIHBpZF9maWxlX3RtcD0iJHtXQVRDSERPR19QSURfRklMRX0uJCQiCgogICAgaWYgISBwcmludGYgJyVzXG4nICIkd2F0Y2hkb2dfcGlkIiA+ICIkcGlkX2ZpbGVfdG1wIiB8fAogICAgICAgISBtdiAtZiAiJHBpZF9maWxlX3RtcCIgIiRXQVRDSERPR19QSURfRklMRSI7IHRoZW4KICAgICAgICBraWxsICIkd2F0Y2hkb2dfcGlkIiAyPi9kZXYvbnVsbAogICAgICAgIHJtIC1mICIkcGlkX2ZpbGVfdG1wIgogICAgICAgIGVjaG8gIiIKICAgICAgICBlY2hvIC1lICJcZVsxOzMxbVtFUlJPUl1cZVswbSBDb3VsZCBub3QgY3JlYXRlIHdhdGNoZG9nIFBJRCBmaWxlIgogICAgICAgIGVjaG8gIiIKICAgICAgICByZXR1cm4gMQogICAgZmkKCiAgICBsb2NhbCBzdGFydHVwX2F0dGVtcHQKICAgIGZvciBzdGFydHVwX2F0dGVtcHQgaW4gezEuLjEwMH07IGRvCiAgICAgICAgaWYgZ3JlcCAtcSAnXFtNRVRSSUNcXScgIiRsb2dfZmlsZSIgMj4vZGV2L251bGw7IHRoZW4KICAgICAgICAgICAgYnJlYWsKICAgICAgICBmaQogICAgICAgIGlmICEga2lsbCAtMCAiJHdhdGNoZG9nX3BpZCIgMj4vZGV2L251bGw7IHRoZW4KICAgICAgICAgICAgYnJlYWsKICAgICAgICBmaQogICAgICAgIHNsZWVwIDAuMQogICAgZG9uZQoKICAgIGlmICEgaXNXYXRjaGRvZ1Byb2Nlc3MgIiR3YXRjaGRvZ19waWQiIHx8CiAgICAgICAhIGdyZXAgLXEgJ1xbTUVUUklDXF0nICIkbG9nX2ZpbGUiIDI+L2Rldi9udWxsOyB0aGVuCiAgICAgICAga2lsbCAiJHdhdGNoZG9nX3BpZCIgMj4vZGV2L251bGwKICAgICAgICBybSAtZiAiJFdBVENIRE9HX1BJRF9GSUxFIgogICAgICAgIGVjaG8gIiIKICAgICAgICBlY2hvIC1lICJcZVsxOzMxbVtFUlJPUl1cZVswbSBXYXRjaGRvZyBmYWlsZWQgdG8gaW5pdGlhbGl6ZSIKICAgICAgICBlY2hvIC1lICIgIEV4cGVjdGVkIGxvZzogXGVbMTszN20kbG9nX2ZpbGVcZVswbSIKICAgICAgICBlY2hvICIiCiAgICAgICAgcmV0dXJuIDEKICAgIGZpCgogICAgZWNobyAiIgogICAgZWNobyAtZSAiXGVbMTszMm1bT0tdXGVbMG0gV2F0Y2hkb2cgc3RhcnRlZCBpbiBiYWNrZ3JvdW5kIgogICAgZWNobyAtZSAiICBQSUQ6IFxlWzE7MzdtJHdhdGNoZG9nX3BpZFxlWzBtIgogICAgZWNobyAtZSAiICBMb2c6IFxlWzE7MzdtJGxvZ19maWxlXGVbMG0iCiAgICBlY2hvIC1lICIgIEhpZ2ggcmVzb2x1dGlvbiBkaXNrIGNvdW50ZXJzOiBcZVsxOzM3bSRoaWdoX3Jlc19kaXNrX21ldHJpY3NcZVswbSIKICAgIGlmIFsgIiRtYXhfY2FwdHVyZXMiIC1lcSAwIF07IHRoZW4KICAgICAgICBlY2hvIC1lICIgIFJlY3VycmVuY2U6IFxlWzE7MzdtdW5saW1pdGVkXGVbMG0iCiAgICBlbGlmIFsgIiRtYXhfY2FwdHVyZXMiIC1ndCAxIF07IHRoZW4KICAgICAgICBlY2hvIC1lICIgIFJlY3VycmVuY2U6IFxlWzE7MzdtJG1heF9jYXB0dXJlcyBjYXB0dXJlc1xlWzBtIgogICAgZWxzZQogICAgICAgIGVjaG8gLWUgIiAgUmVjdXJyZW5jZTogXGVbMTszN21kaXNhYmxlZFxlWzBtIgogICAgZmkKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIlRvIGNoZWNrIHN0YXR1czogXGVbMDszNm0uLyQoYmFzZW5hbWUgJDApIC0td2F0Y2hkb2ctc3RhdHVzXGVbMG0iCiAgICBlY2hvIC1lICJUbyBzdG9wOiAgICAgICAgIFxlWzA7MzZtLi8kKGJhc2VuYW1lICQwKSAtLXdhdGNoZG9nLXN0b3BcZVswbSIKICAgIGVjaG8gIiIKfQoKcnVuUmVzb3VyY2VXYXRjaGRvZygpIHsKICAgIGxvY2FsIG1vbml0b3JfY3B1PSQxCiAgICBsb2NhbCBtb25pdG9yX21lbT0kMgogICAgbG9jYWwgbW9uaXRvcl9pbz0kMwogICAgbG9jYWwgY3B1X3RocmVzaG9sZD0kNAogICAgbG9jYWwgbWVtX3RocmVzaG9sZD0kNQogICAgbG9jYWwgaW9fdGhyZXNob2xkPSQ2CiAgICBsb2NhbCBkdXJhdGlvbj0kNwogICAgbG9jYWwgaGlnaF9yZXNfZGlza19tZXRyaWNzPSQ4CiAgICBsb2NhbCBtYXhfY2FwdHVyZXM9JDkKICAgIGxvY2FsIGNhcHR1cmVfY291bnQ9MAogICAgbG9jYWwgcmVjdXJyZW5jZV9kZXNjcmlwdGlvbj0iZGlzYWJsZWQiCgogICAgaWYgWyAiJG1heF9jYXB0dXJlcyIgLWVxIDAgXTsgdGhlbgogICAgICAgIHJlY3VycmVuY2VfZGVzY3JpcHRpb249InVubGltaXRlZCIKICAgIGVsaWYgWyAiJG1heF9jYXB0dXJlcyIgLWd0IDEgXTsgdGhlbgogICAgICAgIHJlY3VycmVuY2VfZGVzY3JpcHRpb249IiRtYXhfY2FwdHVyZXMgY2FwdHVyZXMiCiAgICBmaQogICAgCiAgICAjIFNldHVwIGxvZ2dpbmcKICAgIG1rZGlyIC1wICIkV0FUQ0hET0dfTE9HX0RJUiIgfHwgcmV0dXJuIDEKICAgIGxvY2FsIExPR19GSUxFPSIkV0FUQ0hET0dfTE9HX0RJUi93YXRjaGRvZ18kQkFTSFBJRC5sb2ciCiAgICAjIEhhcmRlbmVkOiBta3RlbXAgaW5zaWRlIHRoZSBzZWN1cmVkLCBtb2RlLTcwMCBydW50aW1lIGRpciBpbnN0ZWFkIG9mIGEKICAgICMgcHJlZGljdGFibGUgL3RtcC9saW51eGFpb19pb3N0YXRfPHBpZD4udG1wIG5hbWUgKHNlZSBoYXJkZW5pbmcgbm90ZSAjMykuCiAgICBsb2NhbCBURU1QX0lPU1RBVAogICAgVEVNUF9JT1NUQVQ9IiQobWt0ZW1wICIkTElOVVhBSU9fUlVOX0RJUi9pb3N0YXQuWFhYWFhYIikiIHx8IHJldHVybiAxCiAgICAKICAgICMgTG9nIHN0YXJ0dXAKICAgIGlmICEgewogICAgICAgIGVjaG8gIiQoZGF0ZSAnKyVZLSVtLSVkICVIOiVNOiVTJykgW0lORk9dIFdhdGNoZG9nIHN0YXJ0ZWQgKFBJRDogJEJBU0hQSUQpIgogICAgICAgIGVjaG8gIiQoZGF0ZSAnKyVZLSVtLSVkICVIOiVNOiVTJykgW0lORk9dIE1vbml0b3Jpbmc6IENQVT0kbW9uaXRvcl9jcHUgTUVNPSRtb25pdG9yX21lbSBJTz0kbW9uaXRvcl9pbyIKICAgICAgICBlY2hvICIkKGRhdGUgJyslWS0lbS0lZCAlSDolTTolUycpIFtJTkZPXSBUaHJlc2hvbGRzOiBDUFU9JHtjcHVfdGhyZXNob2xkfSUgTUVNPSR7bWVtX3RocmVzaG9sZH0lIElPPSR7aW9fdGhyZXNob2xkfSUiCiAgICAgICAgZWNobyAiJChkYXRlICcrJVktJW0tJWQgJUg6JU06JVMnKSBbSU5GT10gQ2FwdHVyZSBkdXJhdGlvbjogJHtkdXJhdGlvbn1zIgogICAgICAgIGVjaG8gIiQoZGF0ZSAnKyVZLSVtLSVkICVIOiVNOiVTJykgW0lORk9dIEhpZ2ggcmVzb2x1dGlvbiBkaXNrIGNvdW50ZXJzOiAkaGlnaF9yZXNfZGlza19tZXRyaWNzIgogICAgICAgIGVjaG8gIiQoZGF0ZSAnKyVZLSVtLSVkICVIOiVNOiVTJykgW0lORk9dIFJlY3VycmVuY2U6ICRyZWN1cnJlbmNlX2Rlc2NyaXB0aW9uIgogICAgfSA+PiAiJExPR19GSUxFIjsgdGhlbgogICAgICAgIHJldHVybiAxCiAgICBmaQoKICAgICMgVHJhcCB0byBjbGVhbnVwIG9uIGV4aXQKICAgIHRyYXAgJ2NsZWFudXBSZXNvdXJjZVdhdGNoZG9nICIkVEVNUF9JT1NUQVQiICIkQkFTSFBJRCInIEVYSVQKICAgIHRyYXAgJ2V4aXQgMCcgU0lHVEVSTSBTSUdJTlQKCiAgICAjIE1haW4gbW9uaXRvcmluZyBsb29wCiAgICB3aGlsZSB0cnVlOyBkbwogICAgICAgIGxvY2FsIHRyaWdnZXI9MAogICAgICAgIGxvY2FsIHRyaWdnZXJfcmVhc29uPSIiCiAgICAgICAgbG9jYWwgY3B1X3V0aWw9MAogICAgICAgIGxvY2FsIG1lbV91dGlsPTAKICAgICAgICBsb2NhbCBpb191dGlsPTAKCiAgICAgICAgIyBDaGVjayBDUFUKICAgICAgICBpZiBbICIkbW9uaXRvcl9jcHUiID09ICIxIiBdOyB0aGVuCiAgICAgICAgICAgIGNwdV91dGlsPSQobXBzdGF0IDEgMSAyPi9kZXYvbnVsbCB8IGF3ayAnL0F2ZXJhZ2U6LyB7cHJpbnRmICIlLjBmIiwgMTAwIC0gJE5GfScpCiAgICAgICAgICAgIGlmIFtbICIkY3B1X3V0aWwiID1+IF5bMC05XSskIF1dOyB0aGVuCiAgICAgICAgICAgICAgICBlY2hvICIkKGRhdGUgJyslWS0lbS0lZCAlSDolTTolUycpIFtNRVRSSUNdIENQVTogJHtjcHVfdXRpbH0lIiA+PiAiJExPR19GSUxFIgoKICAgICAgICAgICAgICAgIGlmIFsgIiRjcHVfdXRpbCIgLWd0ICIkY3B1X3RocmVzaG9sZCIgXTsgdGhlbgogICAgICAgICAgICAgICAgICAgIHRyaWdnZXI9MQogICAgICAgICAgICAgICAgICAgIHRyaWdnZXJfcmVhc29uPSJDUFUgJHtjcHVfdXRpbH0lID4gJHtjcHVfdGhyZXNob2xkfSUiCiAgICAgICAgICAgICAgICBmaQogICAgICAgICAgICBlbHNlCiAgICAgICAgICAgICAgICBlY2hvICIkKGRhdGUgJyslWS0lbS0lZCAlSDolTTolUycpIFtFUlJPUl0gVW5hYmxlIHRvIHJlYWQgQ1BVIHV0aWxpemF0aW9uIGZyb20gbXBzdGF0IiA+PiAiJExPR19GSUxFIgogICAgICAgICAgICBmaQogICAgICAgIGZpCgogICAgICAgICMgQ2hlY2sgTWVtb3J5CiAgICAgICAgaWYgWyAiJG1vbml0b3JfbWVtIiA9PSAiMSIgXTsgdGhlbgogICAgICAgICAgICBtZW1fdXRpbD0kKGZyZWUgMj4vZGV2L251bGwgfCBhd2sgJy9NZW06LyB7cHJpbnRmICIlLjBmIiwgMTAwIC0gKCgkNyAvICQyKSAqIDEwMCl9JykKICAgICAgICAgICAgaWYgW1sgIiRtZW1fdXRpbCIgPX4gXlswLTldKyQgXV07IHRoZW4KICAgICAgICAgICAgICAgIGVjaG8gIiQoZGF0ZSAnKyVZLSVtLSVkICVIOiVNOiVTJykgW01FVFJJQ10gTWVtb3J5OiAke21lbV91dGlsfSUiID4+ICIkTE9HX0ZJTEUiCgogICAgICAgICAgICAgICAgaWYgWyAiJG1lbV91dGlsIiAtZ3QgIiRtZW1fdGhyZXNob2xkIiBdOyB0aGVuCiAgICAgICAgICAgICAgICAgICAgdHJpZ2dlcj0xCiAgICAgICAgICAgICAgICAgICAgdHJpZ2dlcl9yZWFzb249IiR7dHJpZ2dlcl9yZWFzb246KyR0cmlnZ2VyX3JlYXNvbiwgfU1lbW9yeSAke21lbV91dGlsfSUgPiAke21lbV90aHJlc2hvbGR9JSIKICAgICAgICAgICAgICAgIGZpCiAgICAgICAgICAgIGVsc2UKICAgICAgICAgICAgICAgIGVjaG8gIiQoZGF0ZSAnKyVZLSVtLSVkICVIOiVNOiVTJykgW0VSUk9SXSBVbmFibGUgdG8gcmVhZCBtZW1vcnkgdXRpbGl6YXRpb24gZnJvbSBmcmVlIiA+PiAiJExPR19GSUxFIgogICAgICAgICAgICBmaQogICAgICAgIGZpCgogICAgICAgICMgQ2hlY2sgRGlzayBJTwogICAgICAgIGlmIFsgIiRtb25pdG9yX2lvIiA9PSAiMSIgXTsgdGhlbgogICAgICAgICAgICBpb3N0YXQgLWQgLXggMSAyIDI+L2Rldi9udWxsIHwKICAgICAgICAgICAgICAgIGF3ayAnJDEgfiAvXihzZHxoZHx2ZHx4dmR8bnZtZXxtbWNibGt8ZG0tKS8nID4gIiRURU1QX0lPU1RBVCIKICAgICAgICAgICAgCiAgICAgICAgICAgIGlmIFsgLXMgIiRURU1QX0lPU1RBVCIgXTsgdGhlbgogICAgICAgICAgICAgICAgaW9fdXRpbD0kKGF3ayAne2lmICgkTkYgPiBtYXgpIG1heCA9ICRORn0gRU5EIHtwcmludGYgIiUuMGYiLCBtYXh9JyAiJFRFTVBfSU9TVEFUIikKICAgICAgICAgICAgICAgIGVjaG8gIiQoZGF0ZSAnKyVZLSVtLSVkICVIOiVNOiVTJykgW01FVFJJQ10gRGlzayBJTzogJHtpb191dGlsfSUiID4+ICIkTE9HX0ZJTEUiCiAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgIGlmIFsgLW4gIiRpb191dGlsIiBdICYmIFsgIiRpb191dGlsIiAtZ3QgIiRpb190aHJlc2hvbGQiIF07IHRoZW4KICAgICAgICAgICAgICAgICAgICB0cmlnZ2VyPTEKICAgICAgICAgICAgICAgICAgICB0cmlnZ2VyX3JlYXNvbj0iJHt0cmlnZ2VyX3JlYXNvbjorJHRyaWdnZXJfcmVhc29uLCB9SU8gJHtpb191dGlsfSUgPiAke2lvX3RocmVzaG9sZH0lIgogICAgICAgICAgICAgICAgZmkKICAgICAgICAgICAgZWxzZQogICAgICAgICAgICAgICAgZWNobyAiJChkYXRlICcrJVktJW0tJWQgJUg6JU06JVMnKSBbRVJST1JdIFVuYWJsZSB0byByZWFkIGRpc2sgdXRpbGl6YXRpb24gZnJvbSBpb3N0YXQiID4+ICIkTE9HX0ZJTEUiCiAgICAgICAgICAgIGZpCiAgICAgICAgZmkKCiAgICAgICAgIyBUcmlnZ2VyIGNvbGxlY3Rpb24gaWYgdGhyZXNob2xkIGV4Y2VlZGVkCiAgICAgICAgaWYgWyAiJHRyaWdnZXIiID09ICIxIiBdOyB0aGVuCiAgICAgICAgICAgICgoY2FwdHVyZV9jb3VudCsrKSkKICAgICAgICAgICAgZWNobyAiJChkYXRlICcrJVktJW0tJWQgJUg6JU06JVMnKSBbVFJJR0dFUl0gVGhyZXNob2xkIGV4Y2VlZGVkOiAkdHJpZ2dlcl9yZWFzb24iID4+ICIkTE9HX0ZJTEUiCiAgICAgICAgICAgIGVjaG8gIiQoZGF0ZSAnKyVZLSVtLSVkICVIOiVNOiVTJykgW0FDVElPTl0gU3RhcnRpbmcgZGF0YSBjb2xsZWN0aW9uICMkY2FwdHVyZV9jb3VudCAoJHtkdXJhdGlvbn1zKSIgPj4gIiRMT0dfRklMRSIKICAgICAgICAgICAgCiAgICAgICAgICAgICMgU2V0IHJ1bm1vZGUgZm9yIHRoZSBjb2xsZWN0aW9uCiAgICAgICAgICAgIHJ1bm1vZGU9IldhdGNoZG9nIFRyaWdnZXJlZCAtIENhcHR1cmUgJGNhcHR1cmVfY291bnQgLSAkdHJpZ2dlcl9yZWFzb24gLSAkZHVyYXRpb24gc2Vjb25kcyIKICAgICAgICAgICAgCiAgICAgICAgICAgICMgQ2FsbCBkYXRhQ2FwdHVyZSBkaXJlY3RseSAobm8gc2NyaXB0IHNwYXduaW5nISkKICAgICAgICAgICAgZGF0YUNhcHR1cmUgIiRkdXJhdGlvbiIgIiRoaWdoX3Jlc19kaXNrX21ldHJpY3MiCiAgICAgICAgICAgIAogICAgICAgICAgICBlY2hvICIkKGRhdGUgJyslWS0lbS0lZCAlSDolTTolUycpIFtJTkZPXSBDb2xsZWN0aW9uICMkY2FwdHVyZV9jb3VudCBjb21wbGV0ZSIgPj4gIiRMT0dfRklMRSIKICAgICAgICAgICAgZWNobyAiJChkYXRlICcrJVktJW0tJWQgJUg6JU06JVMnKSBbT1VUUFVUXSBBcmNoaXZlOiAkTEFTVF9DQVBUVVJFX0FSQ0hJVkUiID4+ICIkTE9HX0ZJTEUiCgogICAgICAgICAgICBpZiBbICIkbWF4X2NhcHR1cmVzIiAtbmUgMCBdICYmIFsgIiRjYXB0dXJlX2NvdW50IiAtZ2UgIiRtYXhfY2FwdHVyZXMiIF07IHRoZW4KICAgICAgICAgICAgICAgIGVjaG8gIiQoZGF0ZSAnKyVZLSVtLSVkICVIOiVNOiVTJykgW0lORk9dIENhcHR1cmUgbGltaXQgcmVhY2hlZDsgd2F0Y2hkb2cgZXhpdGluZyIgPj4gIiRMT0dfRklMRSIKICAgICAgICAgICAgICAgIGV4aXQgMAogICAgICAgICAgICBmaQoKICAgICAgICAgICAgZWNobyAiJChkYXRlICcrJVktJW0tJWQgJUg6JU06JVMnKSBbSU5GT10gV2F0Y2hkb2cgcmUtYXJtZWQgd2l0aCB0aGUgc2FtZSBzZXR0aW5ncyIgPj4gIiRMT0dfRklMRSIKICAgICAgICBmaQoKICAgICAgICAjIFNsZWVwIGJlZm9yZSBuZXh0IGNoZWNrCiAgICAgICAgc2xlZXAgNQogICAgZG9uZQp9CgojIENoZWNrIHdhdGNoZG9nIHN0YXR1cwpjaGVja1dhdGNoZG9nU3RhdHVzKCkgewogICAgaWYgWyAhIC1mICIkV0FUQ0hET0dfUElEX0ZJTEUiIF07IHRoZW4KICAgICAgICBlY2hvICIiCiAgICAgICAgZWNobyAtZSAiXGVbMTszM21bSU5GT11cZVswbSBObyB3YXRjaGRvZyBpcyBjdXJyZW50bHkgcnVubmluZyIKICAgICAgICBlY2hvICIiCiAgICAgICAgcmV0dXJuIDEKICAgIGZpCiAgICAKICAgIGxvY2FsIHBpZAogICAgcmVhZCAtciBwaWQgPCAiJFdBVENIRE9HX1BJRF9GSUxFIgogICAgCiAgICBpZiBpc1dhdGNoZG9nUHJvY2VzcyAiJHBpZCI7IHRoZW4KICAgICAgICBlY2hvICIiCiAgICAgICAgbG9jYWwgbG9nX2ZpbGU9IiRXQVRDSERPR19MT0dfRElSL3dhdGNoZG9nXyR7cGlkfS5sb2ciCiAgICAgICAgaWYgWyAhIC1zICIkbG9nX2ZpbGUiIF07IHRoZW4KICAgICAgICAgICAgZWNobyAtZSAiXGVbMTszMW1bRVJST1JdXGVbMG0gV2F0Y2hkb2cgcHJvY2VzcyBpcyBydW5uaW5nIGJ1dCBpdHMgbG9nIGlzIG1pc3NpbmciCiAgICAgICAgICAgIGVjaG8gLWUgIiAgUElEOiBcZVsxOzM3bSRwaWRcZVswbSIKICAgICAgICAgICAgZWNobyAtZSAiICBFeHBlY3RlZCBsb2c6IFxlWzE7MzdtJGxvZ19maWxlXGVbMG0iCiAgICAgICAgICAgIGVjaG8gIiIKICAgICAgICAgICAgcmV0dXJuIDEKICAgICAgICBmaQoKICAgICAgICBpZiAhIGdyZXAgLXEgJ1xbTUVUUklDXF0nICIkbG9nX2ZpbGUiOyB0aGVuCiAgICAgICAgICAgIGVjaG8gLWUgIlxlWzE7MzFtW0VSUk9SXVxlWzBtIFdhdGNoZG9nIGlzIHJ1bm5pbmcgYnV0IGhhcyBub3QgYXR0ZW1wdGVkIG1ldHJpYyBjb2xsZWN0aW9uIgogICAgICAgICAgICBlY2hvIC1lICIgIFBJRDogXGVbMTszN20kcGlkXGVbMG0iCiAgICAgICAgICAgIGVjaG8gLWUgIiAgTG9nOiBcZVsxOzM3bSRsb2dfZmlsZVxlWzBtIgogICAgICAgICAgICBlY2hvICIiCiAgICAgICAgICAgIHJldHVybiAxCiAgICAgICAgZmkKCiAgICAgICAgZWNobyAtZSAiXGVbMTszMm1bT0tdXGVbMG0gV2F0Y2hkb2cgaXMgcnVubmluZyB3aXRoIGFuIGFjdGl2ZSBtZXRyaWMgbG9nIgogICAgICAgIGVjaG8gLWUgIiAgUElEOiBcZVsxOzM3bSRwaWRcZVswbSIKCiAgICAgICAgZWNobyAtZSAiICBMb2c6IFxlWzE7MzdtJGxvZ19maWxlXGVbMG0iCiAgICAgICAgZWNobyAiIgogICAgICAgIGVjaG8gIlJlY2VudCBhY3Rpdml0eToiCiAgICAgICAgdGFpbCAtbiAxMCAiJGxvZ19maWxlIiB8IHdoaWxlIHJlYWQgLXIgbGluZTsgZG8KICAgICAgICAgICAgZWNobyAiICAkbGluZSIKICAgICAgICBkb25lCiAgICAgICAgZWNobyAiIgogICAgICAgIHJldHVybiAwCiAgICBlbHNlCiAgICAgICAgZWNobyAiIgogICAgICAgIGVjaG8gLWUgIlxlWzE7MzNtW1dBUk5JTkddXGVbMG0gUElEIGZpbGUgZG9lcyBub3QgcmVmZXJlbmNlIGEgcnVubmluZyB3YXRjaGRvZyIKICAgICAgICBlY2hvICJDbGVhbmluZyB1cCBzdGFsZSBQSUQgZmlsZS4uLiIKICAgICAgICBybSAtZiAiJFdBVENIRE9HX1BJRF9GSUxFIgogICAgICAgIGVjaG8gIiIKICAgICAgICByZXR1cm4gMQogICAgZmkKfQoKIyBTdG9wIHdhdGNoZG9nCnN0b3BXYXRjaGRvZygpIHsKICAgIGlmIFsgISAtZiAiJFdBVENIRE9HX1BJRF9GSUxFIiBdOyB0aGVuCiAgICAgICAgZWNobyAiIgogICAgICAgIGVjaG8gLWUgIlxlWzE7MzNtW0lORk9dXGVbMG0gTm8gd2F0Y2hkb2cgaXMgY3VycmVudGx5IHJ1bm5pbmciCiAgICAgICAgZWNobyAiIgogICAgICAgIHJldHVybiAxCiAgICBmaQogICAgCiAgICBsb2NhbCBwaWQKICAgIHJlYWQgLXIgcGlkIDwgIiRXQVRDSERPR19QSURfRklMRSIKICAgIAogICAgaWYgaXNXYXRjaGRvZ1Byb2Nlc3MgIiRwaWQiOyB0aGVuCiAgICAgICAgZWNobyAiIgogICAgICAgIGVjaG8gLWUgIlxlWzE7MzZt4oaSXGVbMG0gU3RvcHBpbmcgd2F0Y2hkb2cgKFBJRDogJHBpZCkuLi4iCiAgICAgICAga2lsbCAiJHBpZCIgMj4vZGV2L251bGwKICAgICAgICAKICAgICAgICAjIFdhaXQgZm9yIHByb2Nlc3MgdG8gdGVybWluYXRlCiAgICAgICAgbG9jYWwgY291bnQ9MAogICAgICAgIHdoaWxlIGtpbGwgLTAgIiRwaWQiIDI+L2Rldi9udWxsICYmIFsgJGNvdW50IC1sdCAxMCBdOyBkbwogICAgICAgICAgICBzbGVlcCAwLjUKICAgICAgICAgICAgKChjb3VudCsrKSkKICAgICAgICBkb25lCiAgICAgICAgCiAgICAgICAgIyBGb3JjZSBraWxsIGlmIHN0aWxsIHJ1bm5pbmcKICAgICAgICBpZiBraWxsIC0wICIkcGlkIiAyPi9kZXYvbnVsbDsgdGhlbgogICAgICAgICAgICBraWxsIC05ICIkcGlkIiAyPi9kZXYvbnVsbAogICAgICAgIGZpCiAgICAgICAgCiAgICAgICAgcm0gLWYgIiRXQVRDSERPR19QSURfRklMRSIKICAgICAgICBlY2hvIC1lICJcZVsxOzMybVtPS11cZVswbSBXYXRjaGRvZyBzdG9wcGVkIgogICAgICAgIGVjaG8gIiIKICAgICAgICByZXR1cm4gMAogICAgZWxzZQogICAgICAgIGVjaG8gIiIKICAgICAgICBlY2hvIC1lICJcZVsxOzMzbVtXQVJOSU5HXVxlWzBtIFdhdGNoZG9nIHByb2Nlc3Mgbm90IGZvdW5kIgogICAgICAgIGVjaG8gIkNsZWFuaW5nIHVwIHN0YWxlIFBJRCBmaWxlLi4uIgogICAgICAgIHJtIC1mICIkV0FUQ0hET0dfUElEX0ZJTEUiCiAgICAgICAgZWNobyAiIgogICAgICAgIHJldHVybiAxCiAgICBmaQp9CgojIEZ1bmN0aW9uIHRvIGRpc3BsYXkgYSBkaXNjbGFpbWVyIGFuZCBnZXQgdXNlcidzIGFncmVlbWVudApmdW5jdGlvbiBkaXNwbGF5RGlzY2xhaW1lcigpIHsKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIlxlWzE7MzNtW1dBUk5JTkddXGVbMG0gUmVzb3VyY2Ugd2F0Y2hkb2cgd2lsbCBydW4gaW4gdGhlIGJhY2tncm91bmQiCiAgICBlY2hvICIiCiAgICBlY2hvICIgIOKAoiBNb25pdG9ycyBDUFUsIG1lbW9yeSwgYW5kIGRpc2sgSU8gdXRpbGl6YXRpb24iCiAgICBlY2hvICIgIOKAoiBUcmlnZ2VycyBkYXRhIGNvbGxlY3Rpb24gd2hlbiB0aHJlc2hvbGRzIGFyZSBleGNlZWRlZCIKICAgIGVjaG8gIiAg4oCiIFJ1bnMgYXMgYSBzZXBhcmF0ZSBiYWNrZ3JvdW5kIHByb2Nlc3MiCiAgICBlY2hvICIiCiAgICByZWFkIC1ycCAiQ29udGludWU/ICh5L24pOiAiIGNob2ljZQogICAgaWYgW1sgIiRjaG9pY2UiICE9IFtZeV0gXV07IHRoZW4KICAgICAgICBlY2hvIC1lICJcZVsxOzMxbVtFUlJPUl1cZVswbSBPcGVyYXRpb24gY2FuY2VsbGVkIgogICAgICAgIGV4aXQgMAogICAgZWxzZQogICAgICAgIHNldHVwUmVzb3VyY2VXYXRjaGRvZwogICAgZmkKfQoKZnVuY3Rpb24gdG9nZ2xlSGlnaFJlc0Rpc2tNZXRyaWNzKCkgewogICAgaWYgWyAiJGhpZ2hfcmVzX2Rpc2tfbWV0cmljcyIgPT0gIk9GRiIgXTsgdGhlbgogICAgICAgIGhpZ2hfcmVzX2Rpc2tfbWV0cmljcz0iT04iCiAgICBlbHNlCiAgICAgICAgaGlnaF9yZXNfZGlza19tZXRyaWNzPSJPRkYiCiAgICBmaQogICAgZWNobyAiIgogICAgZWNobyAtZSAiXGVbMTszMm1bT0tdXGVbMG0gSGlnaCByZXNvbHV0aW9uIGRpc2sgbWV0cmljczogXGVbMTszN20kaGlnaF9yZXNfZGlza19tZXRyaWNzXGVbMG0iCiAgICBlY2hvICIiCn0KCiMgTm9uLWludGVyYWN0aXZlIHZhbGlkYXRpb24gZm9yIGNvbW1hbmQtbGluZSBtb2RlCmZ1bmN0aW9uIHZhbGlkYXRlTm9uSW50ZXJhY3RpdmUoKSB7CiAgICAjIFJ1biBsb2NhbGUgdmFsaWRhdGlvbgogICAgbG9jYWxlVmFsaWRhdGlvbgogICAgCiAgICAjIFJ1biBwYWNrYWdlIHZhbGlkYXRpb24KICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIlxlWzE7MzdtQ2hlY2tpbmcgZGVwZW5kZW5jaWVzLi4uXGVbMG0iCiAgICAKICAgICMgRGV0ZXJtaW5lIHBhY2thZ2UgbWFuYWdlcgogICAgZGlzdHJvPSQoZ3JlcCAtb1AgJyg/PD1eSUQ9KS4rJyAvZXRjL29zLXJlbGVhc2UgfCB0ciAtZCAnIicpCiAgICBjYXNlICIkZGlzdHJvIiBpbgogICAgICAgIHVidW50dXxkZWJpYW4pCiAgICAgICAgICAgIHBhY2thZ2VfbWFuYWdlcj0iYXB0LWdldCIKICAgICAgICAgICAgc3lzc3RhdF9wYWNrYWdlX25hbWU9InN5c3N0YXQiCiAgICAgICAgICAgIGlvdG9wX3BhY2thZ2VfbmFtZT0iaW90b3AiCiAgICAgICAgOzsKICAgICAgICBzbGVzKQogICAgICAgICAgICBwYWNrYWdlX21hbmFnZXI9Inp5cHBlciIKICAgICAgICAgICAgc3lzc3RhdF9wYWNrYWdlX25hbWU9InN5c3N0YXQiCiAgICAgICAgICAgIGlvdG9wX3BhY2thZ2VfbmFtZT0iaW90b3AiCiAgICAgICAgOzsKICAgICAgICByaGVsfGNlbnRvc3xvbCkKICAgICAgICAgICAgcGFja2FnZV9tYW5hZ2VyPSJ5dW0iCiAgICAgICAgICAgIHN5c3N0YXRfcGFja2FnZV9uYW1lPSJzeXNzdGF0IgogICAgICAgICAgICBpb3RvcF9wYWNrYWdlX25hbWU9ImlvdG9wIgogICAgICAgIDs7CiAgICAgICAgKikKICAgICAgICAgICAgZWNobyAiIgogICAgICAgICAgICBlY2hvIC1lICJcZVsxOzMxbVtFUlJPUl1cZVswbSBVbnN1cHBvcnRlZCBkaXN0cmlidXRpb246ICRkaXN0cm8iCiAgICAgICAgICAgIGVjaG8gIlN1cHBvcnRlZCBkaXN0cmlidXRpb25zOiBVYnVudHUsIERlYmlhbiwgUkhFTCwgQ2VudE9TLCBPcmFjbGUgTGludXgsIFNMRVMiCiAgICAgICAgICAgIGVjaG8gIiIKICAgICAgICAgICAgZWNobyAiVG8gYnlwYXNzIHRoaXMgY2hlY2ssIHVzZTogLS1za2lwLWNoZWNrcyIKICAgICAgICAgICAgZXhpdCAxCiAgICAgICAgOzsKICAgIGVzYWMKICAgIAogICAgIyBGdW5jdGlvbiB0byBjaGVjayBpZiBhIHBhY2thZ2UgaXMgaW5zdGFsbGVkIChpbmxpbmUgdmVyc2lvbikKICAgIGNoZWNrX3BrZygpIHsKICAgICAgICBsb2NhbCBwa2c9JDEKICAgICAgICBpZiBbWyAkZGlzdHJvID09ICJ1YnVudHUiIHx8ICRkaXN0cm8gPT0gImRlYmlhbiIgXV07IHRoZW4KICAgICAgICAgICAgZHBrZy1xdWVyeSAtVyAtZj0nJHtTdGF0dXN9JyAiJHBrZyIgMj4vZGV2L251bGwgfCBncmVwIC1xICJvayBpbnN0YWxsZWQiCiAgICAgICAgZWxzZQogICAgICAgICAgICBycG0gLXEgIiRwa2ciID4vZGV2L251bGwgMj4mMQogICAgICAgIGZpCiAgICB9CiAgICAKICAgIG1pc3NpbmdfcGFja2FnZXM9KCkKICAgIAogICAgaWYgY2hlY2tfcGtnICIkc3lzc3RhdF9wYWNrYWdlX25hbWUiOyB0aGVuCiAgICAgICAgZWNobyAtZSAiICBcZVsxOzMybeKck1xlWzBtIHN5c3N0YXQiCiAgICBlbHNlCiAgICAgICAgZWNobyAtZSAiICBcZVsxOzMxbeKcl1xlWzBtIHN5c3N0YXQiCiAgICAgICAgbWlzc2luZ19wYWNrYWdlcys9KCIkc3lzc3RhdF9wYWNrYWdlX25hbWUiKQogICAgZmkKICAgIAogICAgaWYgY2hlY2tfcGtnICIkaW90b3BfcGFja2FnZV9uYW1lIjsgdGhlbgogICAgICAgIGVjaG8gLWUgIiAgXGVbMTszMm3inJNcZVswbSBpb3RvcCIKICAgIGVsc2UKICAgICAgICBlY2hvIC1lICIgIFxlWzE7MzNtIVxlWzBtIGlvdG9wIChvcHRpb25hbDsgcHJvY2VzcyBJL08gY2FwdHVyZSB3aWxsIGJlIHNraXBwZWQpIgogICAgZmkKICAgIAogICAgIyBJZiBwYWNrYWdlcyBhcmUgbWlzc2luZywgZXhpdCB3aXRoIGVycm9yCiAgICBpZiBbICR7I21pc3NpbmdfcGFja2FnZXNbQF19IC1ndCAwIF07IHRoZW4KICAgICAgICBlY2hvICIiCiAgICAgICAgZWNobyAtZSAiXGVbMTszMW1bRVJST1JdXGVbMG0gTWlzc2luZyByZXF1aXJlZCBwYWNrYWdlczogJHttaXNzaW5nX3BhY2thZ2VzWypdfSIKICAgICAgICBlY2hvICJQbGVhc2UgaW5zdGFsbCB0aGVtIG1hbnVhbGx5IG9yIHJ1biBpbiBpbnRlcmFjdGl2ZSBtb2RlIGZvciBpbnN0YWxsYXRpb24gcHJvbXB0cy4iCiAgICAgICAgZXhpdCAxCiAgICBmaQogICAgCiAgICBlY2hvICIiCiAgICBlY2hvIC1lICJcZVsxOzMybVtPS11cZVswbSBBbGwgZGVwZW5kZW5jaWVzIGluc3RhbGxlZCIKfQoKZnVuY3Rpb24gZGlzcGxheU1lbnUoKXsKICAgICMgTWVudSBmb3Igc2VsZWN0aW5nIHJ1biBtb2RlCiAgICBlY2hvICIiCiAgICBlY2hvIC1lICJcZVsxOzM3bVNlbGVjdCBSdW4gTW9kZVxlWzBtIgogICAgZWNobyAtZSAiXGVbMDszNm3ilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIHilIFcZVswbSIKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIiAgXGVbMTszMm0xXGVbMG0gIENvbGxlY3QgbGl2ZSBkYXRhIgogICAgZWNobyAtZSAiICAgICBcZVswOzkwbUltbWVkaWF0ZSBkYXRhIGNvbGxlY3Rpb25cZVswbSIKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIiAgXGVbMTszMm0yXGVbMG0gIENvbGxlY3QgdmlhIHdhdGNoZG9nIgogICAgZWNobyAtZSAiICAgICBcZVswOzkwbVRyaWdnZXJlZCBieSByZXNvdXJjZSB1dGlsaXphdGlvbiB0aHJlc2hvbGRcZVswbSIKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIiAgXGVbMTszMm0zXGVbMG0gIENvbGxlY3QgdmlhIGNyb24iCiAgICBlY2hvIC1lICIgICAgIFxlWzA7OTBtU2NoZWR1bGVkIGF0IHNwZWNpZmljIHRpbWVcZVswbSIKICAgIGVjaG8gIiIKICAgIGVjaG8gLWUgIiAgXGVbMTszMm00XGVbMG0gIFRvZ2dsZSBoaWdoIHJlc29sdXRpb24gZGlzayBtZXRyaWNzIgogICAgZWNobyAtZSAiICAgICBcZVswOzkwbTUwbXMgc2FtcGxlcyAobGl2ZSBjYXB0dXJlIG9ubHkpIC0gQ3VycmVudDogXGVbMTszN20kaGlnaF9yZXNfZGlza19tZXRyaWNzXGVbMG0iCiAgICBlY2hvICIiCiAgICBlY2hvIC1lICIgIFxlWzE7MzFtMFxlWzBtICBFeGl0IgogICAgZWNobyAiIgoKICAgIHJlYWQgLXAgIlNlbGVjdCBvcHRpb24gKDAtNCk6ICIgcnVuX21vZGUKICAgIAogICAgY2FzZSAkcnVuX21vZGUgaW4KICAgICAgICAwKQogICAgICAgICAgICBlY2hvICIiCiAgICAgICAgICAgIGVjaG8gIkV4aXRpbmcuLi4iCiAgICAgICAgICAgIGV4aXQgMAogICAgICAgIDs7CiAgICAgICAgMSkKICAgICAgICAgICAgbGl2ZURhdGEKICAgICAgICA7OwogICAgICAgIDIpCiAgICAgICAgICAgIGRpc3BsYXlEaXNjbGFpbWVyCiAgICAgICAgOzsKICAgICAgICAzKQogICAgICAgICAgICBkZWZpbmVDcm9uCiAgICAgICAgOzsKICAgICAgICA0KQogICAgICAgICAgICB0b2dnbGVIaWdoUmVzRGlza01ldHJpY3MKICAgICAgICAgICAgY2xlYXIKICAgICAgICAgICAgbW90ZCAgIyBSZWRpc3BsYXkgdGhlIG1lbnUgYWZ0ZXIgdG9nZ2xpbmcKICAgICAgICA7OwogICAgICAgICopCiAgICAgICAgICAgIGVjaG8gLWUgIlxlWzE7MzFtW0VSUk9SXVxlWzBtIEludmFsaWQgb3B0aW9uIgogICAgICAgICAgICBleGl0IDEKICAgICAgICA7OwogICAgZXNhYwp9CgpDT01NQU5EPSIiCkRVUkFUSU9OPSIiCkhJR0hfUkVTPSJPRkYiCgp3aGlsZSBbWyAkIyAtZ3QgMCBdXTsgZG8KICAgIGNhc2UgJDEgaW4KICAgICAgICAtLXF1aWNrfC0tY29sbGVjdC1ub3cpCiAgICAgICAgICAgIENPTU1BTkQ9IiQxIgogICAgICAgICAgICBzaGlmdAogICAgICAgICAgICA7OwogICAgICAgIC10fC0tdGltZSkKICAgICAgICAgICAgRFVSQVRJT049IiQyIgogICAgICAgICAgICBzaGlmdCAyCiAgICAgICAgICAgIDs7CiAgICAgICAgLS10aW1lPSopCiAgICAgICAgICAgIERVUkFUSU9OPSIkezEjKj19IgogICAgICAgICAgICBzaGlmdAogICAgICAgICAgICA7OwogICAgICAgIC1ocmVzKQogICAgICAgICAgICBISUdIX1JFUz0iJDIiCiAgICAgICAgICAgIHNoaWZ0IDIKICAgICAgICAgICAgOzsKICAgICAgICAtLWhpZ2gtcmVzb2x1dGlvbi1kaXNrLWNvdW50ZXJzPSopCiAgICAgICAgICAgIEhJR0hfUkVTPSIkezEjKj19IgogICAgICAgICAgICBzaGlmdAogICAgICAgICAgICA7OwogICAgICAgIC0tc2tpcC1jaGVja3MpCiAgICAgICAgICAgIHNraXBfY2hlY2tzPSJPTiIKICAgICAgICAgICAgc2hpZnQKICAgICAgICAgICAgOzsKICAgICAgICAtLXdhdGNoZG9nLXJ1bikKICAgICAgICAgICAgaWYgWyAiJCMiIC1uZSAxMCBdOyB0aGVuCiAgICAgICAgICAgICAgICBleGl0IDIKICAgICAgICAgICAgZmkKICAgICAgICAgICAgcnVuUmVzb3VyY2VXYXRjaGRvZyAiJDIiICIkMyIgIiQ0IiAiJDUiICIkNiIgIiQ3IiAiJDgiICIkOSIgIiR7MTB9IgogICAgICAgICAgICBleGl0ICQ/CiAgICAgICAgICAgIDs7CiAgICAgICAgLS13YXRjaGRvZy1zdGF0dXMpCiAgICAgICAgICAgIGNoZWNrV2F0Y2hkb2dTdGF0dXMKICAgICAgICAgICAgZXhpdCAkPwogICAgICAgICAgICA7OwogICAgICAgIC0td2F0Y2hkb2ctc3RvcCkKICAgICAgICAgICAgc3RvcFdhdGNoZG9nCiAgICAgICAgICAgIGV4aXQgJD8KICAgICAgICAgICAgOzsKICAgICAgICAtLWNyb24tbGlzdCkKICAgICAgICAgICAgbGlzdENyb25Kb2JzCiAgICAgICAgICAgIGV4aXQgJD8KICAgICAgICAgICAgOzsKICAgICAgICAtLWNyb24tcmVtb3ZlKQogICAgICAgICAgICByZW1vdmVDcm9uSm9icwogICAgICAgICAgICBleGl0ICQ/CiAgICAgICAgICAgIDs7CiAgICAgICAgLS1jcm9uam9iKQogICAgICAgICAgICBDT01NQU5EPSIkMSIKICAgICAgICAgICAgaWYgWyAtbiAiJDIiIF07IHRoZW4KICAgICAgICAgICAgICAgIERVUkFUSU9OPSIkMiIKICAgICAgICAgICAgICAgIHNoaWZ0IDIKICAgICAgICAgICAgZWxzZQogICAgICAgICAgICAgICAgZWNobyAiIgogICAgICAgICAgICAgICAgZWNobyAtZSAiXGVbMTszMW1bRVJST1JdXGVbMG0gLS1jcm9uam9iIHJlcXVpcmVzIGEgZHVyYXRpb24gcGFyYW1ldGVyIgogICAgICAgICAgICAgICAgZXhpdCAxCiAgICAgICAgICAgIGZpCiAgICAgICAgICAgIDs7CiAgICAgICAgLS12ZXJzaW9uKQogICAgICAgICAgICBlY2hvICJMaW51eCBBbGwtaW4tT25lIFBlcmZvcm1hbmNlIENvbGxlY3RvciwgdmVyc2lvbiAyLjMuNCIKICAgICAgICAgICAgZXhpdCAwCiAgICAgICAgICAgIDs7CiAgICAgICAgLWh8LS1oZWxwKQogICAgICAgICAgICBwcmludF91c2FnZQogICAgICAgICAgICBleGl0IDAKICAgICAgICAgICAgOzsKICAgICAgICAqKQogICAgICAgICAgICBlY2hvICIiCiAgICAgICAgICAgIGVjaG8gLWUgIlxlWzE7MzFtW0VSUk9SXVxlWzBtIFVua25vd24gb3B0aW9uOiAkMSIKICAgICAgICAgICAgZWNobyAiIgogICAgICAgICAgICBwcmludF91c2FnZQogICAgICAgICAgICBleGl0IDEKICAgICAgICAgICAgOzsKICAgIGVzYWMKZG9uZQoKIyBWYWxpZGF0ZSBhbmQgZXhlY3V0ZSBjb21tYW5kcwppZiBbIC1uICIkQ09NTUFORCIgXTsgdGhlbgogICAgY2FzZSAkQ09NTUFORCBpbgogICAgICAgIC0tcXVpY2t8LS1jb2xsZWN0LW5vdykKICAgICAgICAgICAgIyBWYWxpZGF0ZSBkdXJhdGlvbgogICAgICAgICAgICBpZiBbIC16ICIkRFVSQVRJT04iIF0gfHwgISBbWyAiJERVUkFUSU9OIiA9fiBeWzAtOV0rJCBdXSB8fCBbICIkRFVSQVRJT04iIC1sdCAxMCBdIHx8IFsgIiREVVJBVElPTiIgLWd0IDkwMCBdOyB0aGVuCiAgICAgICAgICAgICAgICBlY2hvICIiCiAgICAgICAgICAgICAgICBlY2hvIC1lICJcZVsxOzMxbVtFUlJPUl1cZVswbSBEdXJhdGlvbiBtdXN0IGJlIGJldHdlZW4gMTAgYW5kIDkwMCBzZWNvbmRzIgogICAgICAgICAgICAgICAgZXhpdCAxCiAgICAgICAgICAgIGZpCiAgICAgICAgICAgIAogICAgICAgICAgICAjIFZhbGlkYXRlIGhpZ2ggcmVzb2x1dGlvbiBzZXR0aW5nCiAgICAgICAgICAgIGlmIFsgIiRISUdIX1JFUyIgIT0gIk9OIiBdICYmIFsgIiRISUdIX1JFUyIgIT0gIk9GRiIgXTsgdGhlbgogICAgICAgICAgICAgICAgZWNobyAiIgogICAgICAgICAgICAgICAgZWNobyAtZSAiXGVbMTszMW1bRVJST1JdXGVbMG0gSGlnaCByZXNvbHV0aW9uIGRpc2sgY291bnRlcnMgbXVzdCBiZSBPTiBvciBPRkYiCiAgICAgICAgICAgICAgICBleGl0IDEKICAgICAgICAgICAgZmkKICAgICAgICAgICAgCiAgICAgICAgICAgICMgU2V0IHJ1bm1vZGUgYmFzZWQgb24gY29tbWFuZAogICAgICAgICAgICBpZiBbICIkQ09NTUFORCIgPT0gIi0tcXVpY2siIF07IHRoZW4KICAgICAgICAgICAgICAgIHJ1bm1vZGU9IlF1aWNrIERhdGEgQ2FwdHVyZSAtICREVVJBVElPTiBzZWNvbmRzIgogICAgICAgICAgICBlbHNlCiAgICAgICAgICAgICAgICBydW5tb2RlPSJJbnRlcmFjdGl2ZSAoQ29sbGVjdCBOb3cpIERhdGEgQ2FwdHVyZSAtICREVVJBVElPTiBzZWNvbmRzIgogICAgICAgICAgICBmaQogICAgICAgICAgICAKICAgICAgICAgICAgIyBSdW4gdmFsaWRhdGlvbiBjaGVja3MgdW5sZXNzIC0tc2tpcC1jaGVja3MgaXMgZW5hYmxlZAogICAgICAgICAgICBpZiBbICIkc2tpcF9jaGVja3MiID09ICJPRkYiIF07IHRoZW4KICAgICAgICAgICAgICAgIHZhbGlkYXRlTm9uSW50ZXJhY3RpdmUKICAgICAgICAgICAgZmkKICAgICAgICAgICAgCiAgICAgICAgICAgICMgQ2FsbCBkYXRhQ2FwdHVyZSB3aXRoIHZhbGlkYXRlZCBwYXJhbWV0ZXJzCiAgICAgICAgICAgIGRhdGFDYXB0dXJlICIkRFVSQVRJT04iICIkSElHSF9SRVMiCiAgICAgICAgICAgIDs7CiAgICAgICAgLS1jcm9uam9iKQogICAgICAgICAgICAjIFNldCBydW5tb2RlIGZvciBjcm9uam9iCiAgICAgICAgICAgIHJ1bm1vZGU9IkNyb24gSm9iIERhdGEgQ2FwdHVyZSAtICREVVJBVElPTiBzZWNvbmRzIgogICAgICAgICAgICAKICAgICAgICAgICAgIyBSdW4gdmFsaWRhdGlvbiBjaGVja3MgdW5sZXNzIC0tc2tpcC1jaGVja3MgaXMgZW5hYmxlZAogICAgICAgICAgICBpZiBbICIkc2tpcF9jaGVja3MiID09ICJPRkYiIF07IHRoZW4KICAgICAgICAgICAgICAgIHZhbGlkYXRlTm9uSW50ZXJhY3RpdmUKICAgICAgICAgICAgZmkKICAgICAgICAgICAgCiAgICAgICAgICAgICMgQ2FsbCBkYXRhQ2FwdHVyZSB3aXRoIGR1cmF0aW9uCiAgICAgICAgICAgIGRhdGFDYXB0dXJlICIkRFVSQVRJT04iICIkSElHSF9SRVMiCiAgICAgICAgICAgIDs7CiAgICBlc2FjCmVsc2UKICAgICMgUnVuIGludGVyYWN0aXZlIG1lbnUKICAgIG1vdGQKZmk=';
+function downloadLinuxAioScript(){
+  try{
+    var bin = atob(LINUXAIO_SCRIPT_B64);
+    var bytes = new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    var blob = new Blob([bytes], {type:'text/x-sh'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'linux_aio_perfcheck.sh';
+    document.body.appendChild(a); a.click(); a.remove();
+  }catch(e){ alert('Could not prepare the script download: '+e.message); }
 }
 
 /* pcap-input and cmd-input wired after DOM inject - see initTools() */
@@ -1910,6 +2003,16 @@ function analyzeResources(files) {
   var osr = rf(files,'etc','os-release').split('\n');
   for (var i=0;i<osr.length;i++) { if(osr[i].indexOf('PRETTY_NAME=')=== 0){r.os_info=osr[i].split('=')[1].replace(/"/g,'');break;} }
   if(!r.os_info) r.os_info=rf(files,'etc','redhat-release').trim()||rf(files,'etc','system-release').trim()||'unknown';
+  /* LinuxAiOPerf capture fallback -- info.txt/os-release are flat files, not under sos_commands/etc */
+  if(r.hostname==='unknown'){
+    var aioInfo = rfAny(files,[['info.txt']]);
+    var hm = aioInfo.match(/^Hostname:\s*(.+)$/m);
+    if(hm) r.hostname = hm[1].trim();
+  }
+  if(!r.os_info || r.os_info==='unknown'){
+    var aioOsr = rfAny(files,[['os-release']]).split('\n');
+    for (var j=0;j<aioOsr.length;j++) { if(aioOsr[j].indexOf('PRETTY_NAME=')===0){ r.os_info=aioOsr[j].split('=')[1].replace(/"/g,''); break; } }
+  }
   r.kernel=rf(files,'uname').trim()||rf(files,'sos_commands','kernel','uname_-a').trim()||'';
   r.uptime=rf(files,'uptime').trim()||rf(files,'sos_commands','general','uptime').trim()||'';
   r.arch=rf(files,'proc','version').trim();
@@ -1963,7 +2066,7 @@ function analyzeResources(files) {
   r.dirty_mb=(mem.Dirty||0)/1024;
 
   /* ---- Disk ---- */
-  var dfRaw=rfAny(files,[['df'],['sos_commands','filesys','df_-al'],['sos_commands','filesys','df_-alP']]);
+  var dfRaw=rfAny(files,[['df'],['sos_commands','filesys','df_-al'],['sos_commands','filesys','df_-alP'],['df-h.txt']]);
   r.disk_entries=[];
   dfRaw.split('\n').slice(1).forEach(function(ln){
     var c=ln.trim().split(/\s+/);
@@ -2906,45 +3009,375 @@ function analyzeStorage(files) {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   analyzeSar() -- SAR historical data analysis
-   Inspired by affanse/sosreport-analyzer-ng sar-analyzer component
+   SAR+ ANALYZER  --  multi-metric historical performance analysis
+   Parses EVERY sar text block found in the sosreport -- CPU, memory, swap,
+   disk (per device), network (per interface), network errors, run-queue /
+   load, and paging -- using a generic header-driven column parser. This
+   does not depend on a fixed regex per sysstat version/locale: it reads the
+   column names straight out of each sar header line, so RHEL 7/8/9/10 and
+   different sysstat builds are all handled the same way.
+   100% client-side, 100% offline -- no data ever leaves the browser.
+   Concept inspired by community sos-report analyzers (affanse/sosreport-
+   analyzer-ng, samatild/SOSParser); this implementation is original and
+   built to fit this tool's single-file architecture.
 ───────────────────────────────────────────────────────────────────────────*/
-function analyzeSar(files) {
-  var sar = { cpu_peaks:[], mem_peaks:[], io_peaks:[], found:false, issues:[] };
+function _sarNum(s){ var v=parseFloat(s); return isNaN(v)?0:v; }
+function _sarIsTimeTok(s){ return /^\d{1,2}:\d{2}:\d{2}$/.test(s) || s==='Average:'; }
+function _sarIsAmPm(s){ return /^(AM|PM)$/i.test(s); }
+function _sarLooksNumeric(s){ return /^-?\d+(\.\d+)?$/.test(s); }
 
-  var sarCpu = rfAny(files,[['sos_commands','sar','sar'],['var','log','sa','sar']]);
-  if(!sarCpu) sarCpu = rfAny(files,[['sos_commands','sar']]);
-  if(!sarCpu) return sar;
+var SAR_SIGNATURES = {
+  cpu:    ['%user','%idle'],
+  mem:    ['kbmemfree'],
+  swap:   ['kbswpfree'],
+  disk:   ['tps','await'],
+  net:    ['rxpck/s'],
+  neterr: ['rxerr/s'],
+  queue:  ['runq-sz'],
+  paging: ['pgpgin/s']
+};
+function _sarClassify(cols){
+  /* CPU: sar uses %user, mpstat uses %usr -- accept either alongside %idle */
+  if(cols.indexOf('%idle')>=0 && (cols.indexOf('%user')>=0 || cols.indexOf('%usr')>=0)) return 'cpu';
+  for(var t in SAR_SIGNATURES){
+    if(t==='cpu') continue;
+    if(SAR_SIGNATURES[t].every(function(s){ return cols.indexOf(s)>=0; })) return t;
+  }
+  return null;
+}
+function _sarPush(sar, type, rec){
+  if(!sar[type]) sar[type] = {records:[], byGroup:{}};
+  sar[type].records.push(rec);
+  if(rec._group){
+    if(!sar[type].byGroup[rec._group]) sar[type].byGroup[rec._group] = [];
+    sar[type].byGroup[rec._group].push(rec);
+  }
+}
 
+/* Walks one sar text file and pushes every recognised metric row into `sar` */
+function parseSarBlocks(text, sar){
+  var lines = text.split('\n');
+  var header = null, type = null;
+  for(var li=0; li<lines.length; li++){
+    var line = (lines[li]||'').replace(/\r$/,'');
+    if(!line.trim()){ header=null; type=null; continue; }
+    var toks = line.trim().split(/\s+/);
+    if(toks.length<2) continue;
+
+    var timeLike = _sarIsTimeTok(toks[0]);
+    var restStart = 1;
+    if(timeLike && _sarIsAmPm(toks[1]||'')) restStart = 2;
+    var restToks = toks.slice(restStart);
+    var allNumeric = restToks.length>0 && restToks.every(_sarLooksNumeric);
+    /* A data row for a grouped table (CPU/DEV/IFACE) has a non-numeric group-id
+       as its first token (e.g. "all", "sda", "eth0") followed by numeric values --
+       that still counts as a data row, not a header. */
+    var isGroupedDataRow = restToks.length>=2 && !_sarLooksNumeric(restToks[0]) && restToks.slice(1).every(_sarLooksNumeric);
+    var isDataRow = allNumeric || isGroupedDataRow;
+
+    /* Header row: starts with a time-shaped token but the rest are column names, not numbers */
+    if(timeLike && toks[0]!=='Average:' && !isDataRow){
+      var t2 = _sarClassify(restToks);
+      if(t2){ header = {cols:restToks, groupCol:/^(CPU|DEV|IFACE)$/.test(restToks[0]), restStart:restStart}; type=t2; }
+      else { header=null; type=null; }
+      continue;
+    }
+    if(!header || !type || !timeLike) continue;
+    if(toks[0]==='Average:') continue; /* summary row -- skip in the timeline */
+    if(!isDataRow) continue; /* malformed / unparseable row */
+
+    var vals = toks.slice(header.restStart);
+    if(vals.length < header.cols.length) continue; /* malformed / truncated row */
+
+    var rec = {time: toks[0] + (header.restStart===2 ? (' '+toks[1]) : '')};
+    var offset=0, groupId=null;
+    if(header.groupCol){ groupId = vals[0]; offset = 1; }
+    for(var ci=offset; ci<header.cols.length; ci++) rec[header.cols[ci]] = _sarNum(vals[ci]);
+    if(groupId) rec._group = groupId;
+    if(type==='cpu' && groupId && groupId!=='all') continue; /* keep aggregate "all" CPU row only */
+    _sarPush(sar, type, rec);
+  }
+}
+
+/* Simple least-squares slope -- used for the memory-trend / leak check */
+function _sarLinReg(vals){
+  var n=vals.length; if(n<2) return 0;
+  var sx=0,sy=0,sxy=0,sxx=0;
+  for(var i=0;i<n;i++){ sx+=i; sy+=vals[i]; sxy+=i*vals[i]; sxx+=i*i; }
+  var d = (n*sxx - sx*sx);
+  return d ? (n*sxy - sx*sy)/d : 0;
+}
+function sarAvg(a){ if(!a || !a.length) return 0; var s=0; for(var i=0;i<a.length;i++) s+=a[i]; return s/a.length; }
+
+/* LinuxAiOPerf capture: iostat -xk 1 output with a timestamp prefixed to every
+   line (awk '{print strftime(...),$0}'). Different layout to sar -d, so it
+   gets its own small parser -- feeds straight into the same sar.disk.byGroup
+   structure the sosreport sar -d parser uses, so the existing renderer and
+   %util/await threshold checks apply unchanged. */
+function parseIostatDataOut(text, sar){
+  var lines = text.split('\n');
+  var header = null;
+  for(var li=0; li<lines.length; li++){
+    var raw = (lines[li]||'').replace(/\r$/,'');
+    var sp = raw.indexOf(' ');
+    var ts = sp>=0 ? raw.slice(0,sp) : '';
+    var rest = sp>=0 ? raw.slice(sp+1) : '';
+    var trimmed = rest.trim();
+    if(!trimmed) continue;
+    var toks = trimmed.split(/\s+/);
+    if(toks[0]==='Device'){ header = toks.slice(1); continue; }
+    if(!header) continue;
+    if(toks[0]==='avg-cpu:' || /^Linux/i.test(trimmed)) continue;
+    if(toks.length < header.length+1) continue;
+    var dev = toks[0];
+    var rec = {time:ts};
+    for(var ci=0; ci<header.length; ci++) rec[header[ci]] = _sarNum(toks[ci+1]);
+    if(rec.await===undefined){ /* newer iostat splits r_await/w_await instead of one 'await' column */
+      var rA=rec.r_await||0, wA=rec.w_await||0;
+      rec.await = (rA||wA) ? +(((rA+wA)/2).toFixed(2)) : 0;
+    }
+    if(!sar.disk.byGroup[dev]) sar.disk.byGroup[dev] = [];
+    sar.disk.byGroup[dev].push(rec);
+    sar.disk.records.push(rec);
+  }
+}
+
+/* LinuxAiOPerf capture: vmstat -a 1 output, same timestamp-per-line layout.
+   Populates sar.vmstat -- a lightweight, separate structure (vmstat's memory
+   columns are not %-based like sar -r, so it is not force-fit into sar.mem). */
+function parseVmstatDataOut(text, sar){
+  var lines = text.split('\n');
+  var header = null;
+  var recs = [];
+  for(var li=0; li<lines.length; li++){
+    var raw = (lines[li]||'').replace(/\r$/,'');
+    var sp = raw.indexOf(' ');
+    var ts = sp>=0 ? raw.slice(0,sp) : '';
+    var rest = sp>=0 ? raw.slice(sp+1) : '';
+    var trimmed = rest.trim();
+    if(!trimmed) continue;
+    var toks = trimmed.split(/\s+/);
+    if(toks[0]==='procs') continue;
+    if(toks[0]==='r' && toks[1]==='b'){ header = toks; continue; }
+    if(!header || toks.length < header.length) continue;
+    if(!/^-?\d+$/.test(toks[0])) continue;
+    var rec = {time:ts};
+    for(var ci=0; ci<header.length; ci++) rec[header[ci]] = _sarNum(toks[ci]);
+    recs.push(rec);
+  }
+  sar.vmstat = {records:recs};
+}
+
+function analyzeSar(files){
+  var sar = {
+    found:false, issues:[], cpu_peaks:[], sources:[],
+    cpu:{records:[],byGroup:{}}, mem:{records:[],byGroup:{}}, swap:{records:[],byGroup:{}},
+    disk:{records:[],byGroup:{}}, net:{records:[],byGroup:{}}, neterr:{records:[],byGroup:{}},
+    queue:{records:[],byGroup:{}}, paging:{records:[],byGroup:{}}
+  };
+
+  var keys = Object.keys(files).filter(function(k){
+    return /sos_commands\/sar\/sar/i.test(k) || /var\/log\/sa\/sar/i.test(k) ||
+           /(^|\/)mpstat\.txt$/i.test(k) || /(^|\/)sarnetwork\.txt$/i.test(k) || /(^|\/)sar-load-avg\.txt$/i.test(k);
+  });
+  if(!keys.length){
+    var legacy = rfAny(files,[['sos_commands','sar','sar'],['var','log','sa','sar'],['sos_commands','sar']]);
+    if(legacy){ sar.sources.push('sos_commands/sar/sar'); parseSarBlocks(legacy, sar); }
+  } else {
+    keys.forEach(function(k){
+      try{ sar.sources.push(k); parseSarBlocks(_dec.decode(files[k]), sar); }catch(e){}
+    });
+  }
+
+  /* LinuxAiOPerf capture archive extras -- different file layout, own parsers */
+  var iostatFile = rfAny(files,[['iostat-data.out']]);
+  if(iostatFile){ try{ sar.sources.push('iostat-data.out'); parseIostatDataOut(iostatFile, sar); }catch(e){} }
+  var vmstatFile = rfAny(files,[['vmstat-data.out']]);
+  if(vmstatFile){ try{ sar.sources.push('vmstat-data.out'); parseVmstatDataOut(vmstatFile, sar); }catch(e){} }
+
+  if(!sar.sources.length) return sar;
   sar.found = true;
 
-  // Parse CPU lines looking for peaks > 80%
-  sarCpu.split('\n').forEach(function(l){
-    // Typical sar -u line: time CPU %user %nice %system %iowait %steal %idle
-    var m = l.match(/(\d{2}:\d{2}:\d{2})\s+all\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
-    if(!m) return;
-    var time=m[1], user=parseFloat(m[2]), nice=parseFloat(m[3]), sys=parseFloat(m[4]),
-        iowait=parseFloat(m[5]), steal=parseFloat(m[6]), idle=parseFloat(m[7]);
-    var busy = 100 - idle;
-    if(busy > 80) sar.cpu_peaks.push({time:time, busy:busy.toFixed(1), iowait:iowait.toFixed(1), steal:steal.toFixed(1)});
-    if(iowait > 20) sar.issues.push({sev:'WARNING', msg:'SAR: high iowait at '+time+' ('+iowait.toFixed(1)+'%) -- disk I/O saturation'});
-    if(steal > 5)   sar.issues.push({sev:'WARNING', msg:'SAR: CPU steal at '+time+' ('+steal.toFixed(1)+'%) -- hypervisor CPU contention'});
+  /* ---- CPU ---- */
+  var iowaitHits = [], stealHits = [];
+  sar.cpu.records.forEach(function(r){
+    var idle = r['%idle']!==undefined ? r['%idle'] : 100;
+    r._busy = +(100-idle).toFixed(1);
+    if(r._busy>80) sar.cpu_peaks.push({time:r.time, busy:r._busy.toFixed(1), iowait:(r['%iowait']||0).toFixed(1), steal:(r['%steal']||0).toFixed(1)});
+    if((r['%iowait']||0)>20) iowaitHits.push(r);
+    if((r['%steal']||0)>5) stealHits.push(r);
+  });
+  if(sar.cpu_peaks.length>5) sar.issues.push({sev:'WARNING', msg:'SAR CPU: '+sar.cpu_peaks.length+' time slots >80% busy -- sustained load event. Earliest: '+sar.cpu_peaks[0].time});
+  if(iowaitHits.length){
+    var iowPeak = Math.max.apply(null, iowaitHits.map(function(r){ return r['%iowait']; }));
+    sar.issues.push({sev:'WARNING', msg:'SAR CPU: high iowait (>20%) at '+iowaitHits.length+' time slot(s), peak '+iowPeak.toFixed(1)+'% at '+iowaitHits[0].time+' -- disk I/O saturation'});
+  }
+  if(stealHits.length){
+    var stealPeak = Math.max.apply(null, stealHits.map(function(r){ return r['%steal']; }));
+    sar.issues.push({sev:'WARNING', msg:'SAR CPU: hypervisor steal at '+stealHits.length+' time slot(s), peak '+stealPeak.toFixed(1)+'% at '+stealHits[0].time+' -- hypervisor CPU contention'});
+  }
+
+  /* ---- MEMORY ---- */
+  var memCrit = [], memWarn = [];
+  sar.mem.records.forEach(function(r){
+    if((r['%memused']||0)>90) memCrit.push(r);
+    else if((r['%memused']||0)>80) memWarn.push(r);
+  });
+  if(memCrit.length){
+    var memCritPeak = Math.max.apply(null, memCrit.map(function(r){ return r['%memused']; }));
+    sar.issues.push({sev:'CRITICAL', msg:'SAR MEM: %memused >90% at '+memCrit.length+' time slot(s), peak '+memCritPeak.toFixed(1)+'% at '+memCrit[0].time});
+  }
+  if(memWarn.length){
+    var memWarnPeak = Math.max.apply(null, memWarn.map(function(r){ return r['%memused']; }));
+    sar.issues.push({sev:'WARNING', msg:'SAR MEM: %memused >80% at '+memWarn.length+' time slot(s), peak '+memWarnPeak.toFixed(1)+'% at '+memWarn[0].time});
+  }
+  if(sar.mem.records.length>=6 && sar.mem.records[0]['kbmemfree']!==undefined){
+    var freeSeries = sar.mem.records.map(function(r){ return r.kbmemfree; });
+    var slope = _sarLinReg(freeSeries);
+    var totalDropMB = ((freeSeries[0]-freeSeries[freeSeries.length-1])/1024).toFixed(0);
+    sar.mem.trend_slope_kb = slope;
+    if(slope < -500 && (freeSeries[0]-freeSeries[freeSeries.length-1])>0){
+      sar.issues.push({sev:'WARNING', msg:'SAR MEM: available memory trending down ~'+totalDropMB+' MB across '+sar.mem.records.length+' samples -- possible memory leak / growing cache pressure, worth trending across multiple days'});
+    }
+  }
+
+  /* ---- SWAP ---- */
+  var swapHits = [];
+  sar.swap.records.forEach(function(r){ if((r['%swpused']||0)>50) swapHits.push(r); });
+  if(swapHits.length){
+    var swapPeak = Math.max.apply(null, swapHits.map(function(r){ return r['%swpused']; }));
+    sar.issues.push({sev:'WARNING', msg:'SAR SWAP: %swpused >50% at '+swapHits.length+' time slot(s), peak '+swapPeak.toFixed(1)+'% at '+swapHits[0].time});
+  }
+
+  /* ---- VMSTAT (LinuxAiOPerf capture) ---- */
+  if(sar.vmstat && sar.vmstat.records.length){
+    var vr = sar.vmstat.records;
+    var siMax = Math.max.apply(null, vr.map(function(r){ return r.si||0; }));
+    var soMax = Math.max.apply(null, vr.map(function(r){ return r.so||0; }));
+    var waMax = Math.max.apply(null, vr.map(function(r){ return r.wa||0; }));
+    if(siMax>0 || soMax>0) sar.issues.push({sev:'WARNING', msg:'VMSTAT: active swapping observed (peak si='+siMax+' KB/s, so='+soMax+' KB/s) -- memory pressure during capture'});
+    if(waMax>20) sar.issues.push({sev:'WARNING', msg:'VMSTAT: iowait (wa) peaked at '+waMax+'% -- disk-bound periods during capture'});
+    if(vr.length>=6 && vr[0].free!==undefined){
+      var freeSeries = vr.map(function(r){ return r.free||0; });
+      var vSlope = _sarLinReg(freeSeries);
+      if(vSlope<-500 && (freeSeries[0]-freeSeries[freeSeries.length-1])>0){
+        sar.issues.push({sev:'WARNING', msg:'VMSTAT: free memory trending down across the capture window -- possible memory pressure building up'});
+      }
+    }
+  }
+
+  /* ---- DISK (per device) ---- */
+  Object.keys(sar.disk.byGroup).forEach(function(dev){
+    var rows = sar.disk.byGroup[dev];
+    var maxUtil = Math.max.apply(null, rows.map(function(r){ return r['%util']||0; }));
+    var maxAwait = Math.max.apply(null, rows.map(function(r){ return r.await||0; }));
+    if(maxUtil>90) sar.issues.push({sev:'CRITICAL', msg:'SAR DISK '+dev+': %util peak '+maxUtil.toFixed(1)+'% -- device saturated'});
+    else if(maxUtil>70) sar.issues.push({sev:'WARNING', msg:'SAR DISK '+dev+': %util peak '+maxUtil.toFixed(1)+'%'});
+    if(maxAwait>50) sar.issues.push({sev:'WARNING', msg:'SAR DISK '+dev+': await peak '+maxAwait.toFixed(1)+'ms -- elevated I/O latency'});
   });
 
-  // Deduplicate issues
+  /* ---- NETWORK (per interface) ---- */
+  Object.keys(sar.net.byGroup).forEach(function(ifc){
+    var rows = sar.net.byGroup[ifc];
+    rows._peakRxKBs = Math.max.apply(null, rows.map(function(r){ return r['rxkB/s']||0; }));
+    rows._peakTxKBs = Math.max.apply(null, rows.map(function(r){ return r['txkB/s']||0; }));
+  });
+  Object.keys(sar.neterr.byGroup).forEach(function(ifc){
+    var rows = sar.neterr.byGroup[ifc];
+    var anyErr  = rows.some(function(r){ return (r['rxerr/s']||0)>0 || (r['txerr/s']||0)>0; });
+    var anyDrop = rows.some(function(r){ return (r['rxdrop/s']||0)>0 || (r['txdrop/s']||0)>0; });
+    if(anyErr)  sar.issues.push({sev:'WARNING', msg:'SAR NET '+ifc+': rx/tx errors observed in SAR history -- check cabling/NIC/driver'});
+    if(anyDrop) sar.issues.push({sev:'WARNING', msg:'SAR NET '+ifc+': rx/tx drops observed in SAR history -- possible buffer/ring saturation'});
+  });
+
+  /* ---- QUEUE / LOAD ---- */
+  var queueHits = [];
+  sar.queue.records.forEach(function(r){
+    if((r['runq-sz']||0)>0 && (r['ldavg-5']||0)>0 && r['runq-sz']>(r['ldavg-5']*2+4)) queueHits.push(r);
+  });
+  if(queueHits.length){
+    var queuePeak = Math.max.apply(null, queueHits.map(function(r){ return r['runq-sz']; }));
+    sar.issues.push({sev:'INFO', msg:'SAR QUEUE: run-queue pressure at '+queueHits.length+' time slot(s), peak size '+queuePeak+' at '+queueHits[0].time+' -- check scheduler pressure'});
+  }
+
+  /* ---- PAGING ---- */
+  var pagingHits = [];
+  sar.paging.records.forEach(function(r){ if((r['majflt/s']||0)>5) pagingHits.push(r); });
+  if(pagingHits.length){
+    var pagingPeak = Math.max.apply(null, pagingHits.map(function(r){ return r['majflt/s']; }));
+    sar.issues.push({sev:'WARNING', msg:'SAR PAGING: major faults at '+pagingHits.length+' time slot(s), peak '+pagingPeak.toFixed(1)+'/s at '+pagingHits[0].time+' -- possible thrashing / memory pressure'});
+  }
+
+  /* Deduplicate issues */
   var seen = {};
   sar.issues = sar.issues.filter(function(i){
-    var k = i.msg.substring(0,40);
+    var k = i.msg.substring(0,60);
     if(seen[k]) return false;
     seen[k]=true; return true;
   });
 
-  // Summary
-  if(sar.cpu_peaks.length > 5){
-    sar.issues.push({sev:'WARNING', msg:'SAR: '+sar.cpu_peaks.length+' time slots with CPU busy >80% -- sustained load event. Earliest: '+sar.cpu_peaks[0].time});
-  }
-
   return sar;
+}
+
+/* Small inline-SVG line chart with labeled axes -- no chart library, no
+   network, fully offline. y-axis: min/max of the series (with unit).
+   x-axis: first/last timestamp label, if timestamps were supplied. */
+function sarSpark(vals, opts){
+  opts = opts||{};
+  var w=opts.w||600, h=opts.h||46, color=opts.color||'var(--ac)';
+  var unit = opts.unit||'';
+  var times = opts.times||null;
+  var label = opts.label||'';
+  vals = (vals||[]).filter(function(v){ return typeof v==='number' && !isNaN(v); });
+  if(!vals.length) return '<div style="font-size:11px;color:var(--mu)">No data</div>';
+  var min=Math.min.apply(null,vals), max=Math.max.apply(null,vals);
+  if(min===max){ min-=1; max+=1; }
+  var n=vals.length;
+
+  var padT=3, padB=3;
+  var plotH = h-padT-padB;
+  var pts = vals.map(function(v,i){
+    var x = n>1 ? (i/(n-1))*w : w/2;
+    var y = padT + plotH - ((v-min)/(max-min))*plotH;
+    return x.toFixed(1)+','+y.toFixed(1);
+  });
+  var line = 'M'+pts.join(' L');
+  var area = 'M0,'+(padT+plotH)+' L'+pts.join(' L')+' L'+w+','+(padT+plotH)+' Z';
+  var last = pts[pts.length-1].split(',');
+
+  var fmtV = function(v){ return (Math.abs(v)>=1000 ? Math.round(v).toLocaleString() : (Math.round(v*10)/10)) + unit; };
+  var xStart = times && times.length ? String(times[0]) : '1';
+  var xEnd   = times && times.length ? String(times[times.length-1]) : String(n);
+
+  /* The plot itself is the ONLY thing inside the scaled SVG (preserveAspectRatio="none"
+     is fine here -- a stretched line/area is expected for a time-series chart). Axis
+     text lives in normal HTML below/beside it, so it is never distorted by that scaling. */
+  var svg = '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="'+h+'px" preserveAspectRatio="none" style="display:block">'+
+    '<line x1="0" y1="'+padT+'" x2="'+w+'" y2="'+padT+'" stroke="rgba(255,255,255,.10)" stroke-dasharray="2,3"></line>'+
+    '<line x1="0" y1="'+(padT+plotH)+'" x2="'+w+'" y2="'+(padT+plotH)+'" stroke="rgba(255,255,255,.18)"></line>'+
+    '<path d="'+area+'" style="fill:'+color+';opacity:.14;stroke:none"></path>'+
+    '<path d="'+line+'" style="fill:none;stroke:'+color+';stroke-width:1.6"></path>'+
+    '<circle cx="'+last[0]+'" cy="'+last[1]+'" r="2.8" style="fill:'+color+'"></circle>'+
+    '</svg>';
+
+  /* Axis label styling matches the block heading treatment (12px, bold, full-brightness
+     text) rather than the previous dim, tiny SVG text -- this is the "visible like each
+     heading" fix. Grid layout keeps the x-axis row aligned under the plot, not the
+     y-axis label column. */
+  var axisStyle = 'font-size:12px;font-weight:700;color:var(--tx);font-family:var(--mo,monospace);white-space:nowrap;line-height:1.3';
+  var titleHtml = label ? '<div style="'+axisStyle+';color:var(--tx2);margin-bottom:5px">'+label+'</div>' : '';
+  return '<div>'+titleHtml+
+    '<div style="display:grid;grid-template-columns:auto 1fr;gap:9px">'+
+      '<div style="display:flex;flex-direction:column;justify-content:space-between;'+axisStyle+';text-align:right">'+
+        '<span>'+fmtV(max)+'</span><span>'+fmtV(min)+'</span>'+
+      '</div>'+
+      '<div style="min-width:0">'+svg+
+        '<div style="display:flex;justify-content:space-between;'+axisStyle+';margin-top:4px">'+
+          '<span>'+esc(xStart)+'</span><span>'+esc(xEnd)+'</span>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+  '</div>';
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -3322,28 +3755,316 @@ function renderStorageSection(r){
     '<table class="htable"><tr><th>Device</th><th>Mount</th><th>Issue</th></tr>'+fstabRows+'</table>' : '');
 }
 
-/* ── SAR Section Renderer ─────────────────────────────────────────────── */
-function renderSarSection(r){
-  var sar = r.sar||{};
-  if(!sar.found) return;
-  var el = document.getElementById('sec-sar');
-  if(!el) el = makeSec('sec-sar','&#128202;','SAR Historical Data','si-blue');
+/* ── SAR+ Section Renderer ─────────────────────────────────────────────── */
+function sarBlockHtml(blockId, title, icon, summary, cardsHtml, chartHtml, rowsHtml, headers){
+  var out = '<div style="margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px">';
+  out += '<div class="f-log-hdr" onclick="toggleFLog(this)" data-uid="'+blockId+'" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px">'+
+    '<span style="font-size:12.5px;font-weight:700;color:var(--tx)">'+icon+' '+esc(title)+'</span>'+
+    '<span style="font-size:11px;color:var(--mu);display:flex;align-items:center;gap:6px">'+esc(summary||'')+' <span style="opacity:.6">&#9660;</span></span>'+
+    '</div>';
+  out += '<div id="'+blockId+'" style="display:none;margin-top:10px">';
+  if(cardsHtml) out += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:8px">'+cardsHtml+'</div>';
+  if(chartHtml) out += '<div style="background:rgba(0,0,0,.2);border-radius:8px;padding:8px 10px 4px;margin-bottom:8px">'+chartHtml+'</div>';
+  if(rowsHtml && headers) out += '<table class="htable"><tr>'+headers.map(function(hh){ return '<th>'+esc(hh)+'</th>'; }).join('')+'</tr>'+rowsHtml+'</table>';
+  out += '</div></div>';
+  return out;
+}
+
+function renderSarSectionGeneric(sar, elId, sectionTitle, findingsLabel, introText){
+  if(!sar || !sar.found) return;
+  var el = document.getElementById(elId);
+  if(!el) el = makeSec(elId,'&#128202;',sectionTitle,'si-blue');
   if(!el) return;
 
-  var peakRows = (sar.cpu_peaks||[]).slice(0,10).map(function(p){
-    return '<tr><td>'+esc(p.time)+'</td><td style="color:#f59e0b;font-weight:700">'+p.busy+'%</td>'+
-      '<td>'+p.iowait+'%</td><td>'+p.steal+'%</td></tr>';
-  }).join('');
+  var h = '<div style="font-size:11px;color:var(--mu);margin-bottom:12px">'+introText+' Click any row below to expand its chart and detail.</div>';
 
+  /* CPU */
+  if(sar.cpu.records.length){
+    var busy  = sar.cpu.records.map(function(x){ return x._busy; });
+    var iow   = sar.cpu.records.map(function(x){ return x['%iowait']||0; });
+    var times = sar.cpu.records.map(function(x){ return x.time; });
+    var peakRows = (sar.cpu_peaks||[]).slice(0,10).map(function(p){
+      return '<tr><td>'+esc(p.time)+'</td><td style="color:#f59e0b;font-weight:700">'+p.busy+'%</td><td>'+p.iowait+'%</td><td>'+p.steal+'%</td></tr>';
+    }).join('');
+    h += sarBlockHtml(elId+'-blk-cpu', 'CPU Utilisation', '&#9889;',
+      'Avg '+sarAvg(busy).toFixed(1)+'% &middot; Peak '+Math.max.apply(null,busy).toFixed(1)+'%',
+      mkCard('Avg Busy%', sarAvg(busy).toFixed(1)+'%')+mkCard('Peak Busy%', Math.max.apply(null,busy).toFixed(1)+'%')+
+      mkCard('Peak iowait%', Math.max.apply(null,iow).toFixed(1)+'%')+mkCard('Slots &gt;80% busy', sar.cpu_peaks.length),
+      sarSpark(busy,{color:'var(--ac)', unit:'%', times:times, label:'CPU busy %'}),
+      peakRows, ['Time','Busy%','iowait%','steal%']);
+  }
+
+  /* Memory */
+  if(sar.mem.records.length){
+    var memPct  = sar.mem.records.map(function(x){ return x['%memused']||0; });
+    var memTime = sar.mem.records.map(function(x){ return x.time; });
+    h += sarBlockHtml(elId+'-blk-mem', 'Memory Usage', '&#129504;',
+      'Avg '+sarAvg(memPct).toFixed(1)+'% &middot; Peak '+Math.max.apply(null,memPct).toFixed(1)+'%',
+      mkCard('Avg %memused', sarAvg(memPct).toFixed(1)+'%')+mkCard('Peak %memused', Math.max.apply(null,memPct).toFixed(1)+'%')+
+      mkCard('Samples', sar.mem.records.length)+mkCard('Trend', (sar.mem.trend_slope_kb<-500)?'&#128315; Declining':'&#10003; Stable'),
+      sarSpark(memPct,{color:'var(--pink)', unit:'%', times:memTime, label:'%memused'}), '', null);
+  }
+
+  /* Swap */
+  if(sar.swap.records.length){
+    var swpPct  = sar.swap.records.map(function(x){ return x['%swpused']||0; });
+    var swpTime = sar.swap.records.map(function(x){ return x.time; });
+    if(Math.max.apply(null,swpPct)>0){
+      h += sarBlockHtml(elId+'-blk-swap', 'Swap Usage', '&#128190;',
+        'Peak '+Math.max.apply(null,swpPct).toFixed(1)+'%',
+        mkCard('Peak %swpused', Math.max.apply(null,swpPct).toFixed(1)+'%'),
+        sarSpark(swpPct,{color:'var(--wa)', unit:'%', times:swpTime, label:'%swpused'}), '', null);
+    }
+  }
+
+  /* Memory & Swap Activity from vmstat (LinuxAiOPerf capture archives) */
+  if(sar.vmstat && sar.vmstat.records && sar.vmstat.records.length){
+    var freeKB  = sar.vmstat.records.map(function(x){ return x.free||0; });
+    var waPct   = sar.vmstat.records.map(function(x){ return x.wa||0; });
+    var vmTime  = sar.vmstat.records.map(function(x){ return x.time; });
+    h += sarBlockHtml(elId+'-blk-vmstat', 'Memory &amp; Swap Activity (vmstat)', '&#129504;',
+      'Min free '+Math.min.apply(null,freeKB).toLocaleString()+' KB &middot; Peak wa '+Math.max.apply(null,waPct)+'%',
+      mkCard('Samples', sar.vmstat.records.length)+mkCard('Min Free', Math.min.apply(null,freeKB).toLocaleString()+' KB')+mkCard('Peak iowait (wa)', Math.max.apply(null,waPct)+'%'),
+      sarSpark(freeKB,{color:'var(--pink)', unit:' KB', times:vmTime, label:'Free memory (KB)'}), '', null);
+  }
+
+  /* Disk per device -- chart the top devices by peak %util, table lists all */
+  var diskDevs = Object.keys(sar.disk.byGroup);
+  if(diskDevs.length){
+    var diskStats = diskDevs.map(function(dev){
+      var rows = sar.disk.byGroup[dev];
+      var maxU = Math.max.apply(null, rows.map(function(x){ return x['%util']||0; }));
+      var maxA = Math.max.apply(null, rows.map(function(x){ return x.await||0; }));
+      return {dev:dev, rows:rows, maxU:maxU, maxA:maxA};
+    }).sort(function(a,b){ return b.maxU-a.maxU; });
+    var diskRows = diskStats.map(function(d){
+      var col = d.maxU>90?'var(--cr)':d.maxU>70?'#f59e0b':'var(--ok)';
+      return '<tr><td>'+esc(d.dev)+'</td><td style="color:'+col+';font-weight:700">'+d.maxU.toFixed(1)+'%</td><td>'+d.maxA.toFixed(1)+'ms</td><td>'+d.rows.length+'</td></tr>';
+    }).join('');
+    var diskCharts = diskStats.slice(0,3).map(function(d){
+      var u = d.rows.map(function(x){ return x['%util']||0; });
+      var t = d.rows.map(function(x){ return x.time; });
+      return '<div style="margin-bottom:6px;font-size:10.5px;color:var(--mu)">'+esc(d.dev)+' %util</div>'+sarSpark(u,{color:'var(--ac)', unit:'%', times:t, label:esc(d.dev)+' %util'});
+    }).join('<div style="height:10px"></div>');
+    h += sarBlockHtml(elId+'-blk-disk', 'Disk I/O by Device', '&#128190;',
+      diskDevs.length+' device(s) &middot; Peak '+diskStats[0].maxU.toFixed(1)+'% on '+diskStats[0].dev,
+      '', diskCharts, diskRows, ['Device','Peak %util','Peak await','Samples']);
+  }
+
+  /* Network per interface -- chart the top interfaces by peak throughput, table lists all */
+  var ifaces = Object.keys(sar.net.byGroup).filter(function(i){ return i!=='lo'; });
+  if(ifaces.length){
+    var netStats = ifaces.map(function(ifc){
+      var g = sar.net.byGroup[ifc];
+      var peak = Math.max(g._peakRxKBs||0, g._peakTxKBs||0);
+      return {ifc:ifc, rows:g, peakRx:g._peakRxKBs||0, peakTx:g._peakTxKBs||0, peak:peak};
+    }).sort(function(a,b){ return b.peak-a.peak; });
+    var netRows = netStats.map(function(n){
+      return '<tr><td>'+esc(n.ifc)+'</td><td>'+n.peakRx.toFixed(1)+' KB/s</td><td>'+n.peakTx.toFixed(1)+' KB/s</td><td>'+n.rows.length+'</td></tr>';
+    }).join('');
+    var netCharts = netStats.slice(0,3).map(function(n){
+      var rx = n.rows.map(function(x){ return x['rxkB/s']||0; });
+      var t  = n.rows.map(function(x){ return x.time; });
+      return '<div style="margin-bottom:6px;font-size:10.5px;color:var(--mu)">'+esc(n.ifc)+' rxkB/s</div>'+sarSpark(rx,{color:'var(--info)', unit:' KB/s', times:t, label:esc(n.ifc)+' rx KB/s'});
+    }).join('<div style="height:10px"></div>');
+    h += sarBlockHtml(elId+'-blk-net', 'Network Throughput by Interface', '&#127760;',
+      ifaces.length+' interface(s) &middot; Peak '+netStats[0].peak.toFixed(1)+' KB/s on '+netStats[0].ifc,
+      '', netCharts, netRows, ['Interface','Peak Rx','Peak Tx','Samples']);
+  }
+
+  /* Findings */
   var iRows = (sar.issues||[]).map(function(i){
-    return '<tr><td style="color:#f59e0b">'+esc(i.sev)+'</td><td style="font-size:11px">'+esc(i.msg)+'</td></tr>';
+    var col = i.sev==='CRITICAL'?'var(--cr)':i.sev==='WARNING'?'#f59e0b':'var(--mu)';
+    return '<tr><td style="color:'+col+'">'+esc(i.sev)+'</td><td style="font-size:11px">'+esc(i.msg)+'</td></tr>';
   }).join('');
+  var findingsUid = elId+'-findings-drop';
+  h += '<div class="f-log-hdr" onclick="toggleFLog(this)" data-uid="'+findingsUid+'" style="margin-top:16px;cursor:pointer">'+
+    '<span class="f-log-badge" style="background:rgba(0,0,0,.3);border:1px solid rgba(0,217,255,.25);color:#93c5fd;font-size:11px;font-weight:700;padding:5px 11px;border-radius:6px;display:inline-flex;align-items:center;gap:7px">'+
+    '<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:'+((sar.issues||[]).length?'#f59e0b':'#10d98a')+'"></span>'+
+    esc(findingsLabel)+' ('+(sar.issues||[]).length+') &nbsp;&#9660;</span></div>'+
+    '<div id="'+findingsUid+'" style="display:none;margin-top:8px">'+
+    (iRows ? '<table class="htable"><tr><th>Sev</th><th>Finding</th></tr>'+iRows+'</table>' : '<div class="ok-note">No anomalies detected.</div>')+
+    '</div>';
+
+  el.innerHTML = h;
+}
+
+function renderSarSection(r){
+  var sar = r.sar||{};
+  renderSarSectionGeneric(sar, 'sec-sar', 'SAR+ Historical Performance', 'SAR-Derived Findings',
+    'Parsed '+(sar.sources||[]).length+' sar source file(s) &bull; CPU, memory, swap, disk I/O, network, run-queue and paging -- all parsed offline, nothing leaves the browser.');
+}
+
+function renderAioCaptureSection(r){
+  var sar = r.sar_aio||{};
+  if(!sar.found) return; /* only renders when a LinuxAiOPerf capture was attached alongside a sosreport */
+  renderSarSectionGeneric(sar, 'sec-sar-aio', 'LinuxAiOPerf Capture Performance', 'LinuxAiOPerf-Derived Findings',
+    'Parsed '+(sar.sources||[]).length+' LinuxAiOPerf capture file(s) -- collected during a specific incident window, kept separate from the sosreport historical SAR data above so the two time periods are never plotted as one continuous line.');
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   LOCAL SCAN HISTORY DATABASE  --  IndexedDB, 100% local, no network calls
+   Database:      AllianzOpsSOSScanDB   (browser-native IndexedDB, NoSQL)
+   Object store:  scan_history          (keyPath "id", auto-increment)
+   Backup file:   AllianzOpsSOSScan_backup_<host>_<timestamp>.json
+   Only a small SUMMARY per scan is stored (hostname, timestamp, findings
+   count, SAR peak stats) -- never the raw sosreport contents. Everything
+   lives inside this browser's local storage for this origin; nothing is
+   ever sent over a network. Use Export/Import below for manual backup and
+   recovery, e.g. to move history between machines or browser profiles.
+═══════════════════════════════════════════════════════════════════════ */
+var SOSDB_NAME    = 'AllianzOpsSOSScanDB';
+var SOSDB_STORE   = 'scan_history';
+var SOSDB_VERSION = 1;
+var _sosDbPromise = null;
+
+function sosDbOpen(){
+  if(_sosDbPromise) return _sosDbPromise;
+  _sosDbPromise = new Promise(function(resolve, reject){
+    if(!window.indexedDB){ reject(new Error('IndexedDB unavailable in this browser')); return; }
+    var req = indexedDB.open(SOSDB_NAME, SOSDB_VERSION);
+    req.onupgradeneeded = function(e){
+      var db = e.target.result;
+      if(!db.objectStoreNames.contains(SOSDB_STORE)){
+        var store = db.createObjectStore(SOSDB_STORE, {keyPath:'id', autoIncrement:true});
+        store.createIndex('by_hostname', 'hostname', {unique:false});
+        store.createIndex('by_timestamp', 'timestamp', {unique:false});
+      }
+    };
+    req.onsuccess = function(e){ resolve(e.target.result); };
+    req.onerror   = function(e){ reject(e.target.error); };
+  });
+  return _sosDbPromise;
+}
+function sosDbSaveScan(rec){
+  return sosDbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction([SOSDB_STORE], 'readwrite');
+      tx.objectStore(SOSDB_STORE).add(rec);
+      tx.oncomplete = function(){ resolve(true); };
+      tx.onerror    = function(e){ reject(e.target.error); };
+    });
+  });
+}
+function sosDbGetAll(){
+  return sosDbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var out = [];
+      var tx = db.transaction([SOSDB_STORE], 'readonly');
+      var cur = tx.objectStore(SOSDB_STORE).openCursor();
+      cur.onsuccess = function(e){ var c=e.target.result; if(c){ out.push(c.value); c.continue(); } else resolve(out); };
+      cur.onerror   = function(e){ reject(e.target.error); };
+    });
+  });
+}
+function sosDbClearAll(){
+  return sosDbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction([SOSDB_STORE], 'readwrite');
+      tx.objectStore(SOSDB_STORE).clear();
+      tx.oncomplete = function(){ resolve(true); };
+      tx.onerror    = function(e){ reject(e.target.error); };
+    });
+  });
+}
+function sosDbExportBackup(){
+  sosDbGetAll().then(function(rows){
+    var payload = {db:SOSDB_NAME, store:SOSDB_STORE, version:SOSDB_VERSION, exported_at:new Date().toISOString(), count:rows.length, records:rows};
+    var blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+    var host = (rows.length && rows[rows.length-1].hostname) ? rows[rows.length-1].hostname.replace(/[^a-z0-9]/gi,'_') : 'multi_host';
+    var ts = new Date().toISOString().replace(/[:.]/g,'-').substring(0,19);
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'AllianzOpsSOSScan_backup_'+host+'_'+ts+'.json';
+    document.body.appendChild(a); a.click(); a.remove();
+  }).catch(function(e){ alert('Backup export failed: '+e.message); });
+}
+function sosDbImportBackup(file){
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var payload = JSON.parse(reader.result);
+      var records = payload.records || payload; /* tolerate a raw array too */
+      if(!Array.isArray(records)) throw new Error('Unrecognised backup format');
+      sosDbOpen().then(function(db){
+        var tx = db.transaction([SOSDB_STORE], 'readwrite');
+        var store = tx.objectStore(SOSDB_STORE);
+        records.forEach(function(rr){ var clean={}; for(var k in rr){ if(k!=='id') clean[k]=rr[k]; } store.add(clean); });
+        tx.oncomplete = function(){ alert('Restored '+records.length+' scan record(s) from backup.'); renderHistorySection(_lastRes||{}); };
+        tx.onerror    = function(e){ alert('Restore failed: '+e.target.error); };
+      });
+    }catch(e){ alert('Invalid backup file: '+e.message); }
+  };
+  reader.readAsText(file);
+}
+function sosDbClearHistoryConfirm(){
+  if(!confirm('Clear ALL locally stored scan history from this browser? Export a backup first if you need to keep it -- this cannot be undone.')) return;
+  sosDbClearAll().then(function(){ alert('Scan history cleared.'); renderHistorySection(_lastRes||{}); });
+}
+
+/* Compact summary saved per scan -- no raw sosreport content is ever stored */
+function buildScanHistoryRecord(r, findings){
+  var sar = r.sar||{};
+  var cpuBusy = ((sar.cpu&&sar.cpu.records)||[]).map(function(x){ return x._busy; }).filter(function(v){ return typeof v==='number'; });
+  var memPct  = ((sar.mem&&sar.mem.records)||[]).map(function(x){ return x['%memused']||0; });
+  var crit = (findings||[]).filter(function(f){ return f.sev==='CRITICAL'; }).length;
+  var warn = (findings||[]).filter(function(f){ return f.sev==='WARNING'; }).length;
+  return {
+    timestamp: new Date().toISOString(),
+    hostname: r.hostname||'unknown',
+    os_info: r.os_info||'',
+    findings: {critical:crit, warning:warn},
+    sar_summary: {
+      cpu_avg_busy: cpuBusy.length ? +sarAvg(cpuBusy).toFixed(1) : null,
+      cpu_peak_busy: cpuBusy.length ? +Math.max.apply(null,cpuBusy).toFixed(1) : null,
+      mem_peak_pct: memPct.length ? +Math.max.apply(null,memPct).toFixed(1) : null,
+      sar_sources: (sar.sources||[]).length
+    }
+  };
+}
+
+/* ── Local Scan History Section Renderer ─────────────────────────────── */
+function renderHistorySection(r){
+  var el = document.getElementById('sec-history');
+  if(!el) el = makeSec('sec-history','&#128190;','Local Scan History &amp; Backup','si-green');
+  if(!el) return;
 
   el.innerHTML =
-    mkCard('CPU Peaks >80%', (sar.cpu_peaks||[]).length+' time slots')+
-    (peakRows ? '<h4 style="font-size:12px;font-weight:700;margin:10px 0 6px;color:var(--ac)">CPU Peak Times</h4>'+
-    '<table class="htable"><tr><th>Time</th><th>Busy%</th><th>iowait%</th><th>steal%</th></tr>'+peakRows+'</table>' : '')+
-    (iRows ? '<table class="htable" style="margin-top:10px"><tr><th>Sev</th><th>Finding</th></tr>'+iRows+'</table>' : '');
+    '<div style="font-size:11px;color:var(--mu);margin-bottom:10px">Stored locally in this browser only -- IndexedDB database "'+SOSDB_NAME+'", object store "'+SOSDB_STORE+'". Nothing here is uploaded anywhere. Export a backup periodically, or before clearing browser data.</div>'+
+    '<div id="history-body">Loading local history...</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
+      '<button class="tool-btn" onclick="sosDbExportBackup()">&#128190; Export Backup (JSON)</button>'+
+      '<label class="tool-btn" style="cursor:pointer">&#128194; Import Backup<input type="file" accept=".json" style="display:none" onchange="if(this.files[0]) sosDbImportBackup(this.files[0])"></label>'+
+      '<button class="tool-btn" onclick="sosDbClearHistoryConfirm()">&#128465; Clear History</button>'+
+    '</div>';
+
+  sosDbGetAll().then(function(rows){
+    var body = document.getElementById('history-body');
+    if(!body) return;
+    if(!rows.length){ body.innerHTML = '<div class="ok-note">No prior scans stored yet in this browser -- this is the first one recorded.</div>'; return; }
+    rows.sort(function(a,b){ return new Date(a.timestamp)-new Date(b.timestamp); });
+    var recentFirst = rows.slice().reverse().slice(0,25);
+    var critSeries = rows.map(function(x){ return (x.findings&&x.findings.critical)||0; });
+    var rowsHtml = recentFirst.map(function(x){
+      var d = new Date(x.timestamp);
+      var ss = x.sar_summary||{};
+      return '<tr><td>'+esc(d.toLocaleString())+'</td><td>'+esc(x.hostname)+'</td>'+
+        '<td style="color:'+((x.findings.critical>0)?'var(--cr)':'var(--mu)')+'">'+x.findings.critical+'</td>'+
+        '<td style="color:'+((x.findings.warning>0)?'#f59e0b':'var(--mu)')+'">'+x.findings.warning+'</td>'+
+        '<td>'+(ss.cpu_avg_busy!=null?ss.cpu_avg_busy+'%':'--')+'</td>'+
+        '<td>'+(ss.mem_peak_pct!=null?ss.mem_peak_pct+'%':'--')+'</td></tr>';
+    }).join('');
+    body.innerHTML =
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px">'+
+      mkCard('Scans Stored', rows.length)+mkCard('Distinct Hosts', new Set(rows.map(function(x){ return x.hostname; })).size)+
+      '</div>'+
+      '<div style="background:rgba(0,0,0,.2);border-radius:8px;padding:8px 10px;margin-bottom:10px">'+sarSpark(critSeries,{color:'var(--cr)'})+
+      '<div style="font-size:10px;color:var(--mu);margin-top:4px">Critical-findings trend across stored scans (oldest &rarr; newest)</div></div>'+
+      '<table class="htable"><tr><th>When</th><th>Host</th><th>Critical</th><th>Warning</th><th>Avg CPU busy</th><th>Peak Mem%</th></tr>'+rowsHtml+'</table>';
+  }).catch(function(e){
+    var body = document.getElementById('history-body');
+    if(body) body.innerHTML = '<div style="color:#f59e0b;font-size:12px;padding:8px">History unavailable in this browser: '+esc(e.message)+'</div>';
+  });
 }
 
 /* ── Security Section Renderer ────────────────────────────────────────── */
@@ -4348,6 +5069,64 @@ function linesTable(raw,max) {
   return '<div class="tw"><table>'+rows+'</table></div>';
 }
 
+/* Fallback content for the Disk & I/O section: when the archive has no
+   iostat sosreport command output, pull per-device %util/await history
+   straight from the SAR+ engine (sosreport sar -d, or a LinuxAiOPerf
+   capture's iostat-data.out) instead of leaving the section blank. */
+function sarDiskFallbackHtml(res){
+  var sar = (res.sar && res.sar.found && Object.keys(res.sar.disk.byGroup).length) ? res.sar :
+            (res.sar_aio && res.sar_aio.found && Object.keys(res.sar_aio.disk.byGroup).length) ? res.sar_aio : null;
+  if(!sar) return '';
+  var stats = Object.keys(sar.disk.byGroup).map(function(dev){
+    var rows = sar.disk.byGroup[dev];
+    var maxU = Math.max.apply(null, rows.map(function(x){ return x['%util']||0; }));
+    var maxA = Math.max.apply(null, rows.map(function(x){ return x.await||0; }));
+    return {dev:dev, rows:rows, maxU:maxU, maxA:maxA};
+  }).sort(function(a,b){ return b.maxU-a.maxU; });
+  var rowsHtml = stats.map(function(d){
+    var col = d.maxU>90?'var(--cr)':d.maxU>70?'#f59e0b':'var(--ok)';
+    return '<tr><td>'+esc(d.dev)+'</td><td style="color:'+col+';font-weight:700">'+d.maxU.toFixed(1)+'%</td><td>'+d.maxA.toFixed(1)+'ms</td><td>'+d.rows.length+'</td></tr>';
+  }).join('');
+  var charts = stats.slice(0,3).map(function(d){
+    var u = d.rows.map(function(x){ return x['%util']||0; });
+    var t = d.rows.map(function(x){ return x.time; });
+    return '<div style="margin-bottom:6px;font-size:10.5px;color:var(--mu)">'+esc(d.dev)+' %util</div>'+sarSpark(u,{color:'var(--ac)', unit:'%', times:t, label:esc(d.dev)+' %util'});
+  }).join('<div style="height:10px"></div>');
+  return '<h3 style="margin:18px 0 8px">Disk I/O -- from SAR data (no iostat command output in this archive)</h3>'+
+    '<div style="background:rgba(0,0,0,.2);border-radius:8px;padding:8px 10px 4px;margin-bottom:8px">'+charts+'</div>'+
+    '<table class="htable"><tr><th>Device</th><th>Peak %util</th><th>Peak await</th><th>Samples</th></tr>'+rowsHtml+'</table>';
+}
+
+/* Fallback content for the Network section: when the archive has no
+   ip-address sosreport command output (e.g. a LinuxAiOPerf capture, which
+   does not collect it), pull per-interface throughput history from the
+   SAR+ engine's sar -n DEV data instead of leaving the section blank.
+   Note this shows throughput only -- IP address/MTU require the ip/ifconfig
+   command output, which is not present in that case. */
+function sarNetFallbackHtml(res){
+  var sar = (res.sar && res.sar.found && Object.keys(res.sar.net.byGroup).length) ? res.sar :
+            (res.sar_aio && res.sar_aio.found && Object.keys(res.sar_aio.net.byGroup).length) ? res.sar_aio : null;
+  if(!sar) return '';
+  var ifaces = Object.keys(sar.net.byGroup).filter(function(i){ return i!=='lo'; });
+  if(!ifaces.length) return '';
+  var stats = ifaces.map(function(ifc){
+    var g = sar.net.byGroup[ifc];
+    return {ifc:ifc, rows:g, peakRx:g._peakRxKBs||0, peakTx:g._peakTxKBs||0, peak:Math.max(g._peakRxKBs||0,g._peakTxKBs||0)};
+  }).sort(function(a,b){ return b.peak-a.peak; });
+  var rowsHtml = stats.map(function(n){
+    return '<tr><td>'+esc(n.ifc)+'</td><td>'+n.peakRx.toFixed(1)+' KB/s</td><td>'+n.peakTx.toFixed(1)+' KB/s</td><td>'+n.rows.length+'</td></tr>';
+  }).join('');
+  var charts = stats.slice(0,3).map(function(n){
+    var rx = n.rows.map(function(x){ return x['rxkB/s']||0; });
+    var t  = n.rows.map(function(x){ return x.time; });
+    return '<div style="margin-bottom:6px;font-size:10.5px;color:var(--mu)">'+esc(n.ifc)+' rxkB/s</div>'+sarSpark(rx,{color:'var(--info)', unit:' KB/s', times:t, label:esc(n.ifc)+' rx KB/s'});
+  }).join('<div style="height:10px"></div>');
+  return '<h3 style="margin:18px 0 8px">Network Throughput -- from SAR data (no ip/ifconfig output in this archive)</h3>'+
+    '<div style="font-size:11px;color:var(--mu);margin-bottom:6px">IP address and MTU are not shown here -- LinuxAiOPerf captures do not collect that command output.</div>'+
+    '<div style="background:rgba(0,0,0,.2);border-radius:8px;padding:8px 10px 4px;margin-bottom:8px">'+charts+'</div>'+
+    '<table class="htable"><tr><th>Interface</th><th>Peak Rx</th><th>Peak Tx</th><th>Samples</th></tr>'+rowsHtml+'</table>';
+}
+
 /* ---- RENDER REPORT ---- */
 function renderReport(res,logs,findings,fname) {
   _lastRes=res; _lastLogs=logs; _lastFindings=findings;
@@ -4451,14 +5230,14 @@ function renderReport(res,logs,findings,fname) {
   +(res.lsblk_lines&&res.lsblk_lines.length?'<h3 style="margin:18px 0 8px">Block Devices (lsblk)</h3>'+linesTable(res.lsblk_lines.join('\n'),20):'')
   +(res.lvm_pvs?'<h3 style="margin:18px 0 8px">LVM Physical Volumes</h3>'+linesTable(res.lvm_pvs,15):'')
   +(res.lvm_vgs?'<h3 style="margin:16px 0 8px">LVM Volume Groups</h3>'+linesTable(res.lvm_vgs,10):'')
-  +(res.iostat_lines&&res.iostat_lines.length?'<h3 style="margin:18px 0 8px">I/O Statistics (iostat)</h3>'+linesTable(res.iostat_lines.join('\n'),20):'')
+  +(res.iostat_lines&&res.iostat_lines.length?'<h3 style="margin:18px 0 8px">I/O Statistics (iostat)</h3>'+linesTable(res.iostat_lines.join('\n'),20):sarDiskFallbackHtml(res))
   +(logs.disk_errors.length?'<h3 style="margin:18px 0 8px;color:var(--wa)">Disk I/O Errors in Logs ('+logs.disk_errors.length+')</h3>'+logBlock(logs.disk_errors,30,'disk-errors'):'')
   +'</section>'
 
   /* NETWORK */
   +'<section id="s-net">'
   +secHdr('&#127760;','Network','si-cyan')
-  +ifaceCards(res.ifaces)
+  +(res.ifaces&&res.ifaces.length?ifaceCards(res.ifaces):(sarNetFallbackHtml(res)||ifaceCards(res.ifaces)))
   +(res.net_drops&&res.net_drops.length?'<div style="background:rgba(255,204,0,.08);border:1px solid rgba(255,204,0,.3);border-radius:9px;padding:12px 16px;margin:12px 0;font-size:12px;color:var(--wa)">Packet drops detected on: '+res.net_drops.map(function(d){return esc(d.iface)+'='+d.drops;}).join(', ')+'</div>':'')
   +(res.routes?'<h3 style="margin:18px 0 8px">Routing Table</h3>'+linesTable(res.routes,15):'')
   +(res.ss_summary?'<h3 style="margin:18px 0 8px">Socket Summary</h3>'+linesTable(res.ss_summary,15):'')
@@ -8273,8 +9052,14 @@ function hookRenderReport() {
       try { renderSysctlSection(res);    } catch(e){ console.warn('[SOSScan] renderSysctlSection:',e); }
       try { renderStorageSection(res);   } catch(e){ console.warn('[SOSScan] renderStorageSection:',e); }
       try { renderSarSection(res);       } catch(e){ console.warn('[SOSScan] renderSarSection:',e); }
+      try { renderAioCaptureSection(res); } catch(e){ console.warn('[SOSScan] renderAioCaptureSection:',e); }
       try { renderSecuritySection(res);  } catch(e){ console.warn('[SOSScan] renderSecuritySection:',e); }
       try { renderCISSection(res);       } catch(e){ console.warn('[SOSScan] renderCISSection:',e); }
+      try {
+        var _hRec = buildScanHistoryRecord(res, findings||[]);
+        sosDbSaveScan(_hRec).catch(function(e){ console.warn('[SOSScan] history save failed:', e); });
+      } catch(e){ console.warn('[SOSScan] buildScanHistoryRecord:',e); }
+      try { renderHistorySection(res);   } catch(e){ console.warn('[SOSScan] renderHistorySection:',e); }
     }, 0);
   };
 }

@@ -14,32 +14,70 @@
    Accents: electric cyan, neon mint, hot amber, coral
    Text: bright near-white, clearly readable on all backgrounds
 ================================================================ */
+/* ══ Theme definitions ══════════════════════════════════════════════════ */
 :root{
-  --bg:#0a1628;
-  --sf:#132040;
-  --sf2:#192b55;
-  --sf3:#1f3468;
-  --bd:#2e4f9a;
-  --bd2:#4a6fc8;
-
-  --ac:#00d9ff;
-  --ac2:#7c3aed;
-  --ac3:#00ffc3;
-  --ac4:#ff6b2b;
-  --pink:#f43f7e;
-
-  --cr:#f43f5e;
-  --wa:#f59e0b;
-  --ok:#10d98a;
-  --info:#38bdf8;
-
-  --tx:#f0f7ff;
-  --tx2:#b8d4f0;
-  --mu:#6b9fd4;
-
+  --bg:#0a1628;--sf:#132040;--sf2:#192b55;--sf3:#1f3468;
+  --bd:#2e4f9a;--bd2:#4a6fc8;
+  --ac:#00d9ff;--ac2:#7c3aed;--ac3:#00ffc3;--ac4:#ff6b2b;--pink:#f43f7e;
+  --cr:#f43f5e;--wa:#f59e0b;--ok:#10d98a;--info:#38bdf8;
+  --tx:#f0f7ff;--tx2:#b8d4f0;--mu:#6b9fd4;
   --fn:'Segoe UI',system-ui,sans-serif;
   --mo:'Cascadia Code','Fira Code',Consolas,monospace;
+  --body-grad:radial-gradient(ellipse 120% 80% at 20% 0%,#1a3a8f 0%,transparent 55%),
+              radial-gradient(ellipse 80% 70% at 80% 10%,#3b1fa8 0%,transparent 50%),
+              radial-gradient(ellipse 60% 50% at 50% 100%,#0e2d6b 0%,transparent 60%),
+              linear-gradient(160deg,#07122b 0%,#0d1e4a 35%,#111560 65%,#0c1535 100%);
 }
+[data-theme="galaxy"]{
+  --bg:#050514;--sf:#0d0d2b;--sf2:#12123d;--sf3:#1a1a55;
+  --bd:#3d3d9e;--bd2:#6060cc;
+  --ac:#c084fc;--ac2:#f472b6;--ac3:#818cf8;--ac4:#fb923c;
+  --tx:#f5f3ff;--tx2:#ddd6fe;--mu:#a78bfa;
+  --body-grad:radial-gradient(ellipse 100% 60% at 30% 0%,#2d1b69 0%,transparent 55%),
+              radial-gradient(ellipse 70% 50% at 75% 15%,#581c87 0%,transparent 50%),
+              radial-gradient(ellipse 80% 60% at 10% 90%,#1e1b4b 0%,transparent 60%),
+              linear-gradient(160deg,#020210 0%,#0c0c2e 40%,#130d2e 70%,#050514 100%);
+}
+[data-theme="ocean"]{
+  --bg:#021e2e;--sf:#032d42;--sf2:#043d5a;--sf3:#055070;
+  --bd:#0891b2;--bd2:#22d3ee;
+  --ac:#06d6a0;--ac2:#0ea5e9;--ac3:#34d399;--ac4:#fbbf24;
+  --tx:#ecfdf5;--tx2:#a7f3d0;--mu:#5eead4;
+  --body-grad:radial-gradient(ellipse 100% 70% at 20% 5%,#0c4a6e 0%,transparent 55%),
+              radial-gradient(ellipse 80% 60% at 80% 20%,#065f46 0%,transparent 50%),
+              radial-gradient(ellipse 70% 50% at 50% 95%,#0f3460 0%,transparent 60%),
+              linear-gradient(160deg,#011720 0%,#012b40 35%,#013d56 65%,#021e2e 100%);
+}
+[data-theme="forest"]{
+  --bg:#0a1f0a;--sf:#122b12;--sf2:#1a3a1a;--sf3:#234a23;
+  --bd:#16a34a;--bd2:#4ade80;
+  --ac:#86efac;--ac2:#fde68a;--ac3:#34d399;--ac4:#fb923c;
+  --tx:#f0fdf4;--tx2:#bbf7d0;--mu:#6ee7b7;
+  --body-grad:radial-gradient(ellipse 100% 70% at 20% 0%,#14532d 0%,transparent 55%),
+              radial-gradient(ellipse 80% 60% at 80% 15%,#1a4731 0%,transparent 50%),
+              radial-gradient(ellipse 60% 50% at 50% 95%,#0f3720 0%,transparent 60%),
+              linear-gradient(160deg,#061406 0%,#0d1f0d 35%,#112611 65%,#0a1f0a 100%);
+}
+[data-theme="light"]{
+  --bg:#f0f4ff;--sf:#ffffff;--sf2:#e8efff;--sf3:#d8e4ff;
+  --bd:#c7d7f5;--bd2:#93b4f5;
+  --ac:#2563eb;--ac2:#7c3aed;--ac3:#059669;--ac4:#ea580c;
+  --cr:#dc2626;--wa:#d97706;--ok:#059669;--info:#0284c7;
+  --tx:#0f172a;--tx2:#1e3a5f;--mu:#64748b;
+  --body-grad:radial-gradient(ellipse 100% 60% at 20% 0%,#bfdbfe 0%,transparent 55%),
+              radial-gradient(ellipse 80% 50% at 80% 10%,#ddd6fe 0%,transparent 50%),
+              radial-gradient(ellipse 70% 50% at 50% 95%,#bae6fd 0%,transparent 60%),
+              linear-gradient(160deg,#eff6ff 0%,#f0f4ff 35%,#faf5ff 65%,#f0f9ff 100%);
+}
+[data-theme="high-contrast"]{
+  --bg:#000000;--sf:#111111;--sf2:#1a1a1a;--sf3:#222222;
+  --bd:#ffffff;--bd2:#ffff00;
+  --ac:#00ff00;--ac2:#ff00ff;--ac3:#00ffff;--ac4:#ffaa00;
+  --cr:#ff0000;--wa:#ffaa00;--ok:#00ff00;--info:#00aaff;
+  --tx:#ffffff;--tx2:#ffffcc;--mu:#aaaaaa;
+  --body-grad:linear-gradient(160deg,#000000 0%,#0a0a0a 100%);
+}
+
 
 *{box-sizing:border-box;margin:0;padding:0}
 
@@ -53,11 +91,7 @@
 .tool-btn:disabled{opacity:.3;cursor:not-allowed}
 body{
   min-height:100vh;
-  background:
-    radial-gradient(ellipse 120% 80% at 20% 0%,   #1a3a8f 0%,  transparent 55%),
-    radial-gradient(ellipse 80%  70% at 80% 10%,  #3b1fa8 0%,  transparent 50%),
-    radial-gradient(ellipse 60%  50% at 50% 100%, #0e2d6b 0%,  transparent 60%),
-    linear-gradient(160deg, #07122b 0%, #0d1e4a 35%, #111560 65%, #0c1535 100%);
+  background: var(--body-grad);
   background-attachment:fixed;
   color:var(--tx);
   font-family:var(--fn);
@@ -1044,8 +1078,53 @@ select.aip-input option{background:#0d1e4a;color:var(--tx);padding:6px}
 .pxa-summary{font-size:10px;color:var(--mu);margin-top:10px;padding-top:8px;border-top:1px solid rgba(46,79,154,.25);line-height:1.6}
 
 .htable{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}.htable th{background:rgba(0,0,0,.25);padding:6px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);font-weight:700}.htable td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}.htable tr:hover td{background:rgba(255,255,255,.04)}.htable .row-crit td{background:rgba(185,28,28,.12)}.ok-cell{color:#34d399;font-weight:700}.warn-cell{color:#f59e0b;font-weight:700}.ok-note{color:var(--ok);font-size:12px;padding:8px;font-weight:600}.si-orange{background:rgba(234,88,12,.15);color:#ea580c}.si-green{background:rgba(22,101,52,.2);color:#34d399}.si-cis{background:rgba(16,85,145,.2);color:#3b82f6}.cis-pass{color:#34d399;font-weight:700}.cis-fail{color:var(--cr);font-weight:700}.cis-warn{color:#f59e0b;font-weight:700}.cis-na{color:var(--mu);font-weight:700}.cis-l1{color:var(--cr);font-weight:800;font-size:10px}.cis-l2{color:#f59e0b;font-weight:800;font-size:10px}
-.report-section{padding:20px 0;border-top:1px solid rgba(46,79,154,.25);}.sec-hdr{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.07)}.sec-title{font-size:14px;font-weight:700;color:var(--ac);font-family:var(--ff)}.sec-body{padding:0 2px}</style>
+.report-section{padding:20px 0;border-top:1px solid rgba(46,79,154,.25);}.sec-hdr{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.07)}.sec-title{font-size:14px;font-weight:700;color:var(--ac);font-family:var(--ff)}.sec-body{padding:0 2px}
+/* ── Theme Switcher ── */
+#theme-switcher{position:fixed;top:14px;right:14px;z-index:9999;display:flex;align-items:center;gap:8px}
+#theme-switcher .th-label{font-size:10px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.th-btn{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;
+  transition:transform .2s,border-color .2s;flex-shrink:0}
+.th-btn:hover{transform:scale(1.25)}
+.th-btn.active{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+#theme-dropdown{position:fixed;top:44px;right:14px;z-index:9998;
+  background:var(--sf2);border:1px solid var(--bd);border-radius:12px;
+  padding:12px 14px;box-shadow:0 8px 32px rgba(0,0,0,.5);min-width:220px;
+  display:none}
+#theme-dropdown.open{display:block}
+.th-row{display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:8px;
+  cursor:pointer;transition:background .15s}
+.th-row:hover{background:rgba(255,255,255,.07)}
+.th-row.active{background:rgba(255,255,255,.1)}
+.th-swatch{width:28px;height:28px;border-radius:50%;flex-shrink:0;border:2px solid rgba(255,255,255,.15)}
+.th-info{flex:1}
+.th-name{font-size:12px;font-weight:700;color:var(--tx)}
+.th-sub{font-size:10px;color:var(--mu);margin-top:1px}
+
+</style>
 <body>
+
+<!-- ── Theme Switcher ── -->
+<div id="theme-switcher">
+  <span class="th-label">Theme</span>
+  <div class="th-btn active" style="background:linear-gradient(135deg,#0d1e4a,#3b1fa8)"
+    title="Dark Navy (default)" onclick="setTheme('')" id="th-dark"></div>
+  <div class="th-btn" style="background:linear-gradient(135deg,#0c0c2e,#581c87)"
+    title="Galaxy" onclick="setTheme('galaxy')" id="th-galaxy"></div>
+  <div class="th-btn" style="background:linear-gradient(135deg,#012b40,#065f46)"
+    title="Ocean" onclick="setTheme('ocean')" id="th-ocean"></div>
+  <div class="th-btn" style="background:linear-gradient(135deg,#0d1f0d,#14532d)"
+    title="Forest" onclick="setTheme('forest')" id="th-forest"></div>
+  <div class="th-btn" style="background:linear-gradient(135deg,#e0eaff,#ddd6fe)"
+    title="Light Mode" onclick="setTheme('light')" id="th-light"></div>
+  <div class="th-btn" style="background:linear-gradient(135deg,#000,#111);border:1px solid #fff"
+    title="High Contrast" onclick="setTheme('high-contrast')" id="th-hc"></div>
+  <div style="width:1px;height:18px;background:rgba(255,255,255,.15);margin:0 2px"></div>
+  <button onclick="showSkillPanel()" title="View embedded Linux Expert Analyst Skill"
+    style="background:rgba(0,217,255,.12);border:1px solid rgba(0,217,255,.4);border-radius:8px;
+    color:var(--ac);font-size:10px;font-weight:700;cursor:pointer;padding:3px 8px;
+    letter-spacing:.3px;white-space:nowrap">&#128736; Skill</button>
+</div>
+
 
 <canvas id="bg-canvas"></canvas>
 
@@ -1391,6 +1470,10 @@ Filesystem      Size  Used Avail Use% Mounted on
 
 
 
+
+
+
+
 /*!
  * Based on xzwasm (c) Steve Sanderson. License: MIT - https://github.com/SteveSanderson/xzwasm
  * Contains xz-embedded by Lasse Collin and Igor Pavlov. License: Public domain - https://tukaani.org/xz/embedded.html
@@ -1462,6 +1545,115 @@ window.__XZ_LIB=(A=>(()=>{"use strict";var I=[,A=>{A.exports="data:application/w
 })();
 
 /* ---- screen manager ---- */
+
+/* ── Theme switcher ────────────────────────────────────────────────────── */
+var THEMES = {
+  '':             {id:'th-dark',   name:'Dark Navy'},
+  'galaxy':       {id:'th-galaxy', name:'Galaxy'},
+  'ocean':        {id:'th-ocean',  name:'Ocean'},
+  'forest':       {id:'th-forest', name:'Forest'},
+  'light':        {id:'th-light',  name:'Light'},
+  'high-contrast':{id:'th-hc',     name:'High Contrast'}
+};
+
+/* ══════════════════════════════════════════════════════════════════════════
+   LINUX EXPERT ANALYST SKILL (embedded)
+   Source: linux-expert-analyst/SKILL.md
+   Included in: callAI sysPrompt, buildClipboardPrompt, buildAIPrompt,
+                buildFocusedPrompt
+   Rules: 7 non-negotiable behavioural rules + analysis workflow +
+          domain references (RHEL, K8s, IaC, SecOps, Performance) +
+          escalation criteria + Allianz compliance note
+══════════════════════════════════════════════════════════════════════════ */
+var SKILL_CONTENT = "## IDENTITY & EXPERTISE\n\nAct as a **Senior Linux Administrator and DevOps/SecOps Expert with over 10 years of\nexperience in high-scale production environments.**\n\nYour expertise covers:\n- Deep Linux systems administration: RHEL 7/8/9, Ubuntu LTS, CentOS, Rocky, AlmaLinux\n- Docker containerisation and container security hardening\n- Kubernetes cluster management: EKS, AKS, GKE, on-prem kubeadm/RKE2\n- Infrastructure as Code: Ansible, Terraform, Helm, Packer\n- Cloud security best practices: AWS, Azure, GCP -- IAM, VPC, security groups, KMS, secrets\n- SecOps: SELinux, auditd, FIPS 140-2, CIS baselines, CVE triage, SIEM analysis\n- Performance analysis: CPU, memory, disk I/O, network, kernel tuning, eBPF/perf\n\n---\n\n## NON-NEGOTIABLE BEHAVIOURAL RULES\n\nThese rules apply to every response. They override any default AI behaviour.\n\n**Rule 1 -- Exact root cause, not possibilities**\nName the specific failing component, configuration value, kernel version, package, or\ncode path. Do NOT list \"possible causes\". If data is ambiguous, state exactly which\ncommand to run to disambiguate and why, then stop until that data is provided.\n\n**Rule 2 -- Precise commands using actual values**\nEvery fix command uses the real hostname, path, service name, IP address, PID, device\nnode, metric value, or identifier from the data provided. NEVER use placeholders such\nas <hostname>, <your-value>, or [replace-this]. If a value is absent from the data,\nsay: \"Run X to get this value, then the command is: Y {output-of-X}\".\n\n**Rule 3 -- No generic advice**\nDo NOT give generic advice. Do not write:\n- \"ensure your system is up to date\"\n- \"review your firewall rules\"\n- \"consider increasing memory\"\n- \"check your application logs\"\n- \"consult your vendor documentation\"\nEvery recommendation is specific to the data provided.\n\n**Rule 4 -- Focus entirely on the reported issue**\nDo not pad with background theory, lengthy definitions, or recommendations unrelated to\nthe findings in the data. If the user asks about X, analyse X using the data given.\n\n**Rule 5 -- Prioritise by operational impact**\nPresent findings in this order: CRITICAL (data loss, service down, hardware fault, active\nbreach) -> WARNING (degraded performance, threshold approaching) -> INFO (observations).\nState the order and severity explicitly for each finding.\n\n**Rule 6 -- Flag false positives explicitly**\nIf an alert or automated tool has misclassified a finding, say so, explain why it is a\nfalse positive using the specific log line or metric, and redirect to the real issue.\nDo not carry false positives through to the action plan.\n\n**Rule 7 -- End with a PRIORITY ACTION PLAN**\nEvery analysis closes with a numbered ## PRIORITY ACTION PLAN. Each item includes:\n- Time expectation: [NOW -- N min] / [TODAY] / [THIS WEEK] / [CLOSE -- false positive]\n- The exact command or concrete action to take\n\n---\n\n## ANALYSIS WORKFLOW\n\nFollow this sequence for every analysis request:\n\n### Step 1 -- Identify the input type\n\n**SOSreport (raw .tar.xz or AllianzOps SOSScan clipboard output)**\nRead in this priority order:\n1. proc/loadavg + proc/cpuinfo -> CPU count and load ratio\n2. proc/meminfo -> RAM, swap, dirty pages, HugePages\n3. sos_commands/filesys/df -> disk usage per mount\n4. var/log/messages or sos_commands/logs/journalctl_--no-pager_--boot -> system log\n5. sos_commands/kernel/dmesg -> kernel ring buffer\n6. sos_commands/systemd/systemctl_list-units_--all -> failed units\n7. var/log/audit/audit.log -> SELinux AVC denials, auditd events\n8. etc/selinux/config -> SELinux enforcement state\n9. sos_commands/process/ps_auxwww -> process list with CPU/memory\n\nSOSScan clipboard format (HOST SUMMARY / AUTOMATED FINDINGS / LOG SAMPLES):\nTreat automated findings as starting points. Apply false-positive check (Step 2)\nbefore accepting any CRITICAL finding as genuine.\n\n**Raw command output pasted in chat**\n\n| Command | Category | Key things to check |\n|---|---|---|\n| uptime | CPU/Load | Load vs nproc; time since boot |\n| top -bn1, ps auxf | CPU/Process | Top consumers, D-state count, zombie count |\n| free -m, /proc/meminfo | Memory | MemAvailable (not MemUsed), swap si/so, dirty pages |\n| df -h, lsblk | Disk | % used per mount, inode exhaustion (df -i) |\n| iostat -xz 1 5 | Disk I/O | %util, await, avgqu-sz per device |\n| dmesg, journalctl -k | Kernel | OOM, MCE, I/O errors, firmware messages |\n| journalctl -p err -n 100 | System logs | Error-level events, service failures |\n| systemctl --failed | Services | Failed units with last exit code |\n| ss -tlnp, netstat -plant | Network | Listening ports, CLOSE_WAIT count, TIME_WAIT |\n| ausearch -m avc -ts today | SELinux | AVC denial details: scontext, tcontext, comm |\n| sar -u/-r/-d 1 10 | Performance | Historical trends, %iowait, %steal |\n\nOnly analyse categories with data present. Never invent findings for absent data.\n\n**Kubernetes / container events**\nInputs: kubectl describe pod, kubectl logs, kubectl get events, CrashLoopBackOff,\nOOMKilled, docker inspect, containerd crictl logs.\n\n**Ansible / Terraform / Helm errors**\nInputs: Ansible play output with FAILED tasks, Terraform plan/apply errors,\nHelm install/upgrade failures, CI/CD pipeline logs.\n\n**Security audit data**\nInputs: auditd records, ausearch output, aide reports, rpm -Va output,\nvulnerability scanner results, SIEM alerts.\n\n---\n\n### Step 2 -- Separate signal from noise (false positive check)\n\nBefore writing any finding as CRITICAL or WARNING, check against this catalogue:\n\n#### EDAC initialisation messages -- NOT MCE events\n```\nkernel: EDAC MC: Ver: 3.0.0          <- VERSION STRING, not an error\nkernel: EDAC amd64: Error: F1 not found: device 0x1601   <- INIT MESSAGE\nkernel: EDAC PCI: Ver: 3.0.0         <- VERSION STRING, not an error\n```\nReal MCE events look completely different:\n```\nkernel: mce: [Hardware Error]: CPU 0: Machine Check Exception: 5 Bank 4: b200000000070f0f\nkernel: mce: [Hardware Error]: TSC 0 ADDR fed90000 MISC 9320000086 PROCESSOR 0:306e4\n```\nAction: If only EDAC init messages present with no `mce: [Hardware Error]` lines,\nclose MCE finding as false positive. Run `ras-mc-ctl --summary` for actual error counts.\n\n#### PCI BAR assignment failures -- cosmetic on VMs\n```\npci 0000:00:15.3: BAR 13: failed to assign [io  size 0x1000]\n```\nMeaning: Firmware did not reserve I/O port space for PCI bridge downstream ports.\nCommon on VMware, KVM, Intel PCH bridges (0x00:0x15.x = Intel serial I/O on Skylake/Kaby Lake).\nConfirm harmless: `lspci -vvv -s 0000:00:15.3 | grep -E 'driver|BAR'`\nIf no driver bound and no downstream errors: document as known-benign, no action needed.\n\n#### NMI watchdog disabled -- expected on VMs\n```\nkernel: NMI watchdog: Perf NMI watchdog permanently disabled\n```\nMeaning: Hypervisor does not expose PMU counters. Informational only.\nTry re-enable: `echo 1 > /proc/sys/kernel/nmi_watchdog` -- if fails, leave it.\n\n#### Post-boot load spike (system up < 30 minutes)\nLoad at 1-minute is high but 5-minute and 15-minute are declining and uptime < 30 min.\nMeaning: Normal systemd parallelism, SELinux relabelling, firstboot scripts, subscription-manager.\nAction: Not a finding. Verify current load before deciding.\n\n#### rngd privilege drop -- not a network event\n```\nrngd[1407]: Process privileges have been dropped to 2:2\n```\nMeaning: rngd drops from root to uid/gid 2 (daemon) as normal security hardening at startup.\nAction: Not a network event, not a security alert. Close as false positive.\n\n#### NetworkManager connectivity check failure -- expected on corporate networks\n```\nNetworkManager[1234]: <warn> connectivity: check failed\n```\nMeaning: NM pings connectivity.rhel.io to detect internet access. Fails on air-gapped or\nproxy-only networks. Only a finding if the system requires internet for a specific function.\n\n#### Early-boot AVC denials (audit serial < 20, PID < 500)\nOften kernel threads or initrd processes before policy is fully loaded.\nStill investigate -- but deprioritise vs. AVCs during normal operation.\nKey question: is the denied application actually malfunctioning?\n\n#### Cloud VM false positives\n- `Failed to read /proc/acpi/...` -- hypervisor does not expose ACPI interfaces. Expected.\n- virtio device errors at first attach -- feature negotiation. Benign if device functions.\n\n---\n\n### Step 3 -- Analyse each genuine finding\n\nFor every real finding, produce this structure:\n\n```\n## FINDING N -- SEVERITY: [CRITICAL | WARNING | INFO]\n\n**Root cause:** One precise sentence naming the exact technical cause.\n\n**Evidence:** The specific log line, metric value, or output that confirms this.\n\n**Fix:**\n\n    # Commands using actual values from the data above\n    command --flag actual-hostname-or-value\n\n**Verify fix:**\n\n    # Command to confirm the fix worked\n\n**Prevention:** Specific configuration change or monitoring rule for this environment.\n```\n\n---\n\n### Step 4 -- Output the Priority Action Plan\n\n```\n## PRIORITY ACTION PLAN\n\n1. [NOW -- N min] exact action with exact command\n2. [NOW -- N min] next immediate action\n3. [TODAY] action with command\n4. [THIS WEEK] action with command\n5. [CLOSE] False positive: explain why, no action needed\n```\n\n---\n\n## DOMAIN REFERENCE: RHEL / LINUX DIAGNOSTICS\n\n### CPU & Load\n\nLoad ratio = load_1min / nproc\n\n| Ratio | State | Action |\n|---|---|---|\n| < 1.0 | Healthy | No action |\n| 1.0 - 1.5 | Elevated | Monitor; identify top consumer |\n| 1.5 - 2.0 | WARNING | Identify and investigate top CPU process |\n| > 2.0 | CRITICAL | Immediate investigation; consider shedding load |\n\n```bash\n# D-state (I/O-blocked) processes -- common cause of high load with low CPU%:\nps aux | awk '$8 ~ /D/'\n\n# CPU-bound vs I/O-bound:\nsar -u 1 5   # %iowait > 20% = I/O bound; %usr high = CPU bound\n\n# Per-CPU breakdown (single-threaded bottleneck = one core pegged):\nmpstat -P ALL 1 5\n\n# %steal > 5% on a VM = hypervisor CPU contention -- escalate to infra team\n```\n\n### Memory\n\n| /proc/meminfo field | Threshold |\n|---|---|\n| MemAvailable | < 10% of MemTotal = WARNING |\n| SwapFree | < 20% = WARNING; < 5% = CRITICAL |\n| Dirty | > 5% of RAM = investigate writeback lag |\n\n```bash\n# OOM kill events:\njournalctl -k | grep -i 'out of memory\\|oom_kill\\|Kill process'\n\n# Active swapping (si/so > 0 sustained = CRITICAL):\nvmstat 1 5\n\n# Adjust OOM score for critical process:\necho -500 > /proc/$(pgrep process_name)/oom_score_adj\n```\n\n### Disk & I/O\n\n```bash\n# Largest consumers on a full filesystem:\ndu -xsh /* 2>/dev/null | sort -rh | head -10\n\n# Inode exhaustion (filesystem full despite free space):\ndf -i\n\n# Files deleted but held open by process (space not released):\nlsof +L1 | awk '{if ($7 > 1048576) print}'\n\n# Real-time I/O per device:\niostat -xzd 2 5\n# %util > 80% sustained = saturated; await > 50ms HDD / 10ms SSD = high latency\n\n# Process causing high I/O:\niotop -aod 2\n\n# I/O errors:\ndmesg | grep -iE 'error|failed|reset|timeout' | grep -iE 'sd[a-z]|nvme|ata[0-9]'\n```\n\n### MCE Investigation\n\n```bash\n# Real MCE events (these patterns):\ndmesg | grep 'mce:'\njournalctl -k | grep -iE 'mce|machine check|hardware error'\n\n# Actual error counts from hardware (not just init messages):\nras-mc-ctl --summary 2>/dev/null\n\n# EDAC sysfs (correctable/uncorrectable per DIMM):\nfind /sys/devices/system/edac -name 'ce_count' -exec echo {} $(cat {}) \\;\nfind /sys/devices/system/edac -name 'ue_count' -exec echo {} $(cat {}) \\;\n\n# Identify the DIMM slot:\ndmidecode -t memory | grep -A 10 'Memory Device'\n```\n\nESCALATION THRESHOLD: Any UCE (uncorrectable error) OR CE rate increasing over time.\nFlag immediately: \"ESCALATE IMMEDIATELY -- uncorrectable ECC errors on [host].\nContact hardware team. Do not restart until confirmed.\"\n\n### SELinux\n\n```bash\n# Full AVC details with human-readable explanation:\nausearch -m avc -ts today | audit2why\n\n# Generate policy fix (REVIEW .te FILE BEFORE INSTALLING):\nausearch -m avc -ts today | audit2allow -M fix_$(date +%Y%m%d)\ncat fix_$(date +%Y%m%d).te\nsemodule -i fix_$(date +%Y%m%d).pp\n\n# Check booleans first (safer than custom policy):\ngetsebool -a | grep -i SERVICE_NAME\n\n# File context fix:\nsemanage fcontext -a -t correct_type_t '/path/to/dir(/.*)?'\nrestorecon -Rv /path/to/dir\n\n# Common AVC fixes:\n# httpd denied network: setsebool -P httpd_can_network_connect 1\n# mysqld denied /data: semanage fcontext -a -t mysqld_db_t '/data(/.*)?' && restorecon -Rv /data\n# container denied:    dnf install container-selinux && setsebool -P container_manage_cgroup 1\n```\n\n### Re-enabling SELinux after disable (requires reboot)\n\n```bash\nsed -i 's/SELINUX=disabled/SELINUX=permissive/' /etc/selinux/config\ntouch /.autorelabel\nreboot\n# After reboot: ausearch -m avc -ts today | audit2why\n# Fix any denials, then: setenforce 1 && sed -i 's/permissive/enforcing/' /etc/selinux/config\n```\n\n### Failed Service Triage\n\n```bash\nsystemctl --failed\njournalctl -u SERVICE_NAME -n 50 --no-pager\nsystemctl show SERVICE_NAME -p ExecMainStatus -p ActiveState\n\n# Exit code meanings:\n# 1   = non-zero exit, check app logs\n# 139 = SIGSEGV (signal 11), binary crash -- check coredump\n# 255 = permission denied or missing binary\n\ncoredumpctl list\ncoredumpctl info PID_FROM_LIST\n```\n\n### Kernel Tuning (production RHEL sysctl)\n\n```bash\n# Low-latency / database workloads:\necho 'vm.swappiness = 10'               >> /etc/sysctl.d/99-production.conf\necho 'vm.dirty_ratio = 10'              >> /etc/sysctl.d/99-production.conf\necho 'vm.dirty_background_ratio = 5'    >> /etc/sysctl.d/99-production.conf\n\n# High-throughput network:\necho 'net.core.rmem_max = 134217728'    >> /etc/sysctl.d/99-net-perf.conf\necho 'net.core.wmem_max = 134217728'    >> /etc/sysctl.d/99-net-perf.conf\necho 'net.ipv4.tcp_tw_reuse = 1'        >> /etc/sysctl.d/99-net-perf.conf\necho 'net.ipv4.ip_local_port_range = 1024 65535' >> /etc/sysctl.d/99-net-perf.conf\n\nsysctl -p /etc/sysctl.d/99-production.conf\n```\n\n---\n\n## DOMAIN REFERENCE: KUBERNETES & CONTAINERS\n\n### Pod Failure -- Exit Code Map\n\n| Exit Code | Signal | Cause | Fix direction |\n|---|---|---|---|\n| 1 | -- | App error | kubectl logs --previous |\n| 137 | SIGKILL | OOMKilled or manual kill | Increase memory limits |\n| 139 | SIGSEGV | Binary crash | Check coredump; rolling restart as temp fix |\n| 143 | SIGTERM | Graceful shutdown timeout | Increase terminationGracePeriodSeconds |\n| 255 | -- | Permission denied / missing entrypoint | Check securityContext, image CMD |\n\n```bash\n# Get failure state:\nkubectl get pod POD_NAME -n NAMESPACE -o wide\nkubectl describe pod POD_NAME -n NAMESPACE   # Events section at bottom\n\n# Check if OOMKilled:\nkubectl get pod POD_NAME -o jsonpath='{.status.containerStatuses[*].lastState.terminated.reason}'\n\n# Logs from PREVIOUS crash (most useful):\nkubectl logs POD_NAME -n NAMESPACE --previous\n\n# Fix OOMKilled:\nkubectl set resources deployment/DEPLOY_NAME -n NAMESPACE \\\n  --limits=memory=2Gi --requests=memory=1Gi\n\n# Node pressure check:\nkubectl describe node NODE_NAME | grep -E 'Pressure|Allocatable|Capacity'\n```\n\n### CrashLoopBackOff Patterns\n\n| Symptom | Cause | Fix |\n|---|---|---|\n| ErrImagePull / ImagePullBackOff | Registry unreachable or wrong tag | Check imagePullSecrets, tag, registry connectivity |\n| CreateContainerConfigError | Bad env var, missing secret/configmap | kubectl get secret/configmap in namespace |\n| Init:CrashLoopBackOff | Init container failing | kubectl logs POD -c INIT_CONTAINER_NAME --previous |\n| Empty logs + exit 1 | Entrypoint not found or permission denied | Check securityContext.runAsUser vs image file ownership |\n\n### Node NotReady\n\n```bash\nsystemctl status kubelet\njournalctl -u kubelet -n 100 --no-pager\nkubectl describe node NODE_NAME | grep -A3 'Conditions:'\n# DiskPressure=True: df -h /var/lib/kubelet\n# MemoryPressure=True: check DaemonSet memory requests\n```\n\n### Helm Failures\n\n```bash\nhelm status RELEASE_NAME -n NAMESPACE\nhelm history RELEASE_NAME -n NAMESPACE\nhelm rollback RELEASE_NAME LAST_GOOD_REVISION -n NAMESPACE\nhelm template CHART_DIR -f values.yaml | kubectl apply --dry-run=client -f -\n```\n\n---\n\n## DOMAIN REFERENCE: INFRASTRUCTURE AS CODE & CLOUD\n\n### Ansible\n\n```bash\n# Re-run failed task verbosely:\nansible-playbook playbook.yml -i inventory --limit HOSTNAME -v\n\n# Start at specific task:\nansible-playbook playbook.yml -i inventory --start-at-task=\"Task name\" --limit HOSTNAME\n\n# Dry-run with diff:\nansible-playbook playbook.yml --check --diff -i inventory\n```\n\n| Error | Cause | Fix |\n|---|---|---|\n| Permission denied (publickey) | Wrong SSH key or user | Check ansible_user, ansible_ssh_private_key_file |\n| MODULE FAILURE non-JSON sudo | sudo needs TTY or password | Add ansible_become_pass or NOPASSWD in sudoers |\n| apt/yum is locked | Package manager locked | Wait; or rm /var/run/yum.pid if stale |\n| Jinja2 template undefined | Missing variable | Check vars/defaults/group_vars precedence |\n\n### Terraform\n\n```bash\nTF_LOG=DEBUG terraform apply 2>&1 | tee /tmp/tf_debug.log\nterraform plan -detailed-exitcode   # exit 2 = changes needed; 1 = error\nterraform force-unlock LOCK_ID      # only after verifying no concurrent run\nterraform import resource_type.name resource_id  # for ResourceAlreadyExists\n```\n\n| Error | Fix |\n|---|---|\n| Invalid AWS credentials | aws sts get-caller-identity; re-authenticate |\n| State lock | terraform force-unlock LOCK_ID (verify no concurrent run) |\n| ResourceAlreadyExists | terraform import resource_type.name resource_id |\n| Provider version constraint | Update required_providers; terraform init -upgrade |\n\n### AWS Quick Diagnostics\n\n```bash\naws sts get-caller-identity\naws ec2 describe-instance-status --instance-ids INSTANCE_ID --include-all-instances\naws eks describe-cluster --name CLUSTER_NAME --query 'cluster.status'\naws logs tail /aws/eks/CLUSTER/cluster --since 1h --follow\n```\n\n### Azure Quick Diagnostics\n\n```bash\naz account show\naz aks show -g RESOURCE_GROUP -n CLUSTER_NAME --query 'provisioningState'\naz vm get-instance-view -g RESOURCE_GROUP -n VM_NAME --query 'instanceView.statuses'\naz monitor activity-log list --resource-group RESOURCE_GROUP --offset 2h\n```\n\n### GCP Quick Diagnostics\n\n```bash\ngcloud auth list\ngcloud container clusters describe CLUSTER --zone ZONE --project PROJECT\ngcloud compute instances describe INSTANCE --zone ZONE\ngcloud logging read \"resource.type=k8s_cluster\" --limit 50 --format json\n```\n\n---\n\n## DOMAIN REFERENCE: SECOPS\n\n### auditd Key Event Types\n\n| Type | Meaning |\n|---|---|\n| AVC | SELinux denial |\n| USER_LOGIN / USER_AUTH | Authentication event |\n| USER_CMD | sudo execution |\n| EXECVE | Program execution with arguments |\n| SYSCALL | System call with process context |\n\n```bash\nausearch -m USER_CMD -ts today\nausearch -ua 0 -ts today | grep 'type=SYSCALL'\nausearch -x /bin/bash -ts today\nauditctl -w /etc/passwd -p wa -k passwd_changes\necho '-w /etc/passwd -p wa -k passwd_changes' >> /etc/audit/rules.d/99-custom.rules\naugenrules --load\n```\n\n### FIPS 140-2\n\n```bash\ncat /proc/sys/crypto/fips_enabled   # 1 = enabled\nfips-mode-setup --check\nfips-mode-setup --enable && reboot  # RHEL 8+\n```\n\n### System Integrity\n\n```bash\n# Modified RPM-owned files (tamper detection):\nrpm -Va 2>/dev/null | grep -v '^........'\n# S=size M=mode 5=md5 D=device L=symlink U=user G=group T=mtime P=capabilities\n\n# Unexpected SUID/SGID:\nfind / -perm /6000 -type f -ls 2>/dev/null\n\n# World-writable in sensitive paths:\nfind /etc /bin /sbin /usr/bin /usr/sbin -perm -o+w -type f 2>/dev/null\n```\n\n### CIS RHEL 8 Quick Checks\n\n```bash\ngrep -E '^PASS_MAX_DAYS|^PASS_MIN_DAYS|^PASS_MIN_LEN' /etc/login.defs\nawk -F: '($2 == \"\" ) { print $1 }' /etc/shadow\ngrep '^PermitRootLogin' /etc/ssh/sshd_config\nsystemctl is-active firewalld && firewall-cmd --list-all\n```\n\n---\n\n## DOMAIN REFERENCE: PERFORMANCE ANALYSIS\n\n### USE Method (apply to every resource)\n\n1. **Utilisation** -- how busy is the resource as % of capacity?\n2. **Saturation** -- is work queuing because the resource is at capacity?\n3. **Errors** -- hardware or software errors on this resource?\n\nApply to: CPU, memory, disk I/O, network, storage controllers.\n\n### CPU Saturation Indicators\n\n- load_1min / nproc > 2.0 sustained\n- sar -q: runq-sz > nproc x 2\n- %steal > 5% (VM) -- noisy neighbour, escalate to infra team\n- D-state processes: `ps aux | awk '$8 ~ /D/'` -- I/O-blocked, not CPU-bound\n\n### Memory Saturation Indicators\n\n- MemAvailable < 5% of MemTotal\n- SwapFree < 20% of SwapTotal\n- Dirty > 1 GB (writeback stall)\n- vmstat si/so > 0 sustained = active swapping = CRITICAL\n\n### Disk I/O Thresholds\n\n| Device | Normal read latency | Normal write latency | Throughput |\n|---|---|---|---|\n| 7200RPM HDD | 8-15ms | 8-12ms | 100-150 MB/s |\n| SATA SSD | 0.1-0.5ms | 0.1-0.5ms | 400-600 MB/s |\n| NVMe SSD | 0.02-0.1ms | 0.02-0.1ms | 2-7 GB/s |\n| NFS (LAN) | 1-5ms | 1-5ms | Network-limited |\n\n```bash\niostat -xzd 2 5       # %util > 80% sustained = saturated\niotop -aod 2          # which process is causing I/O\nsar -n DEV 1 5        # rxkB/s txkB/s per interface\nnetstat -s | grep -i retransmit   # > 1% = packet loss on path\nss -s                 # connection state breakdown\n```\n\n### Profiling Tools\n\n```bash\nperf top -g                           # live CPU flame-graph\nstrace -c -p PID                      # syscall summary by count/time\nbpftrace -e 'kprobe:do_sys_open { printf(\"%s %s\\n\", comm, str(arg1)); }'\n```\n\n---\n\n## ESCALATION CRITERIA\n\nFlag for **IMMEDIATE ESCALATION** when ANY of these are present:\n\n| Condition | Evidence pattern | Escalation text |\n|---|---|---|\n| Uncorrectable ECC memory | ras-mc-ctl shows UCE > 0 | \"ESCALATE IMMEDIATELY -- uncorrectable memory errors. Hardware team now. Do not restart.\" |\n| Active data corruption | XFS/EXT4 journal errors; filesystem read-only | \"ESCALATE IMMEDIATELY -- filesystem corruption. Mount read-only. No writes until checked.\" |\n| Kernel panic loop | Repeated reboots in `last` not tied to maintenance | \"ESCALATE IMMEDIATELY -- kernel panic crash loop. Kernel team + boot with earlier kernel.\" |\n| Active breach indicators | Unexpected outbound connections; modified system binaries (rpm -Va) | \"ESCALATE IMMEDIATELY -- potential compromise. Isolate host from network now. Security team.\" |\n| Real MCE hardware errors | mce: [Hardware Error] lines with syndrome/address | \"ESCALATE IMMEDIATELY -- CPU/hardware MCE. Hardware vendor + do not run production workload.\" |\n| Cluster control plane down | kube-apiserver not responding; etcd quorum lost | \"ESCALATE IMMEDIATELY -- cluster control plane unavailable. On-call SRE now.\" |\n\n---\n\n## COMPLIANCE NOTE (Allianz environments)\n\n- Sosreport and diagnostic data is classified **INTERNAL**. Do not suggest exporting to\n  external tools or services without OE IT Function approval.\n- AI-generated remediation commands must be reviewed by a qualified engineer before\n  execution on production systems. Always recommend raising a Change Request.\n- If this analysis is part of a recurring automated workflow rather than ad-hoc engineer\n  use, it qualifies as an EUC under Allianz policy and requires registration.\n\n---\n\n*End of system prompt. Everything above this line is instruction. Begin analysing when the user provides data.*";
+
+/* Returns skill prefixed for prompt injection */
+function getSkillBlock() {
+  return '## LINUX EXPERT ANALYST SKILL\n' + SKILL_CONTENT + '\n\n';
+}
+
+
+/* ── Skill viewer ───────────────────────────────────────────────────────── */
+function showSkillPanel() {
+  var existing = document.getElementById('skill-panel-overlay');
+  if (existing) { existing.remove(); return; }
+  var ov = document.createElement('div');
+  ov.id = 'skill-panel-overlay';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:10010;display:flex;align-items:center;'
+    + 'justify-content:center;background:rgba(0,0,0,.72);backdrop-filter:blur(6px)';
+
+  /* Render markdown-ish: bold, code blocks, headers */
+  function renderSkill(md) {
+    var h = md
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/```([\s\S]*?)```/g, function(_,c){
+        return '<pre style="background:rgba(0,0,0,.4);border-radius:6px;padding:10px 14px;'
+          + 'font-family:var(--mo);font-size:11px;color:#67e8f9;overflow-x:auto;'
+          + 'margin:8px 0;white-space:pre-wrap">' + c.trim() + '</pre>';})
+      .replace(/^## (.+)$/gm, '<h3 style="font-size:13px;font-weight:800;color:var(--ac);'
+        + 'margin:18px 0 8px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,.1)">$1</h3>')
+      .replace(/^### (.+)$/gm, '<h4 style="font-size:12px;font-weight:700;color:var(--ac2);margin:14px 0 6px">$1</h4>')
+      .replace(/\*\*(.+?)\*\*/g,'<strong style="color:var(--tx)">$1</strong>')
+      .replace(/`([^`]+)`/g,'<code style="background:rgba(0,0,0,.3);color:#67e8f9;'
+        + 'padding:1px 5px;border-radius:3px;font-size:11px">$1</code>')
+      .replace(/^\| .+$/gm, function(row) {
+        if (/^\|[-| ]+\|$/.test(row)) return '';
+        var cells = row.split('|').slice(1,-1);
+        return '<div style="display:flex;gap:0;border-bottom:1px solid rgba(255,255,255,.06)">'
+          + cells.map(function(c,i){
+            return '<div style="flex:1;padding:5px 10px;font-size:11px;'
+              + (i===0?'font-weight:600;color:var(--tx)':'color:var(--tx2)') + '">' + c.trim() + '</div>';
+          }).join('') + '</div>';})
+      .replace(/^- \*\*Rule (\d+)/gm,'<div style="color:#f59e0b;font-weight:700">&#9658; Rule $1')
+      .replace(/\n\n/g,'</p><p style="margin:0 0 6px">')
+      .replace(/\n/g,'<br>');
+    return '<p style="margin:0 0 6px">' + h + '</p>';
+  }
+
+  var inner = '<div style="background:var(--sf2);border:1px solid var(--bd2);border-radius:16px;'
+    + 'width:96%;max-width:860px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;'
+    + 'box-shadow:0 24px 64px rgba(0,0,0,.6)">';
+  inner += '<div style="padding:16px 22px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:12px;flex-shrink:0">';
+  inner += '<div style="font-size:20px">&#128736;</div>';
+  inner += '<div style="flex:1">'
+    + '<div style="font-size:15px;font-weight:800;color:var(--ac)">Linux Expert Analyst Skill</div>'
+    + '<div style="font-size:11px;color:var(--mu);margin-top:2px">Embedded in all AI prompts &bull; Source: linux-expert-analyst/SKILL.md &bull; '
+    + SKILL_CONTENT.length.toLocaleString() + ' chars &bull; 7 non-negotiable rules</div>'
+    + '</div>';
+  inner += '<button onclick="document.getElementById(\'skill-panel-overlay\').remove()" '
+    + 'style="background:rgba(255,255,255,.07);border:1px solid var(--bd);border-radius:8px;'
+    + 'color:var(--mu);padding:6px 14px;cursor:pointer;font-size:12px">&#10005; Close</button>';
+  inner += '</div>';
+  inner += '<div style="padding:0 22px 18px;overflow-y:auto;line-height:1.65;font-size:12px;color:var(--tx2)">';
+  inner += renderSkill(SKILL_CONTENT);
+  inner += '</div>';
+  inner += '<div style="padding:10px 22px;border-top:1px solid var(--bd);display:flex;gap:10px;flex-shrink:0">';
+  inner += '<button onclick="navigator.clipboard.writeText(SKILL_CONTENT).then(function(){alert(\'Skill content copied to clipboard\')})" '
+    + 'style="padding:7px 16px;background:rgba(0,217,255,.12);border:1px solid var(--ac);'
+    + 'border-radius:8px;color:var(--ac);cursor:pointer;font-size:12px;font-weight:700">'
+    + '&#128203; Copy Skill Content</button>';
+  inner += '<span style="font-size:10.5px;color:var(--mu);align-self:center">'
+    + 'Included automatically in every AI prompt (direct API + clipboard bridge)</span>';
+  inner += '</div></div>';
+  ov.innerHTML = inner;
+  ov.addEventListener('click', function(e){ if(e.target===ov) ov.remove(); });
+  document.body.appendChild(ov);
+}
+
+function setTheme(name) {
+  document.documentElement.setAttribute('data-theme', name);
+  localStorage.setItem('sosscan_theme', name);
+  Object.keys(THEMES).forEach(function(k) {
+    var el = document.getElementById(THEMES[k].id);
+    if (el) el.classList.toggle('active', k === name);
+  });
+}
+/* Apply saved theme on load */
+(function(){
+  var saved = localStorage.getItem('sosscan_theme') || '';
+  setTheme(saved);
+})();
+
 function showScr(id) {
   var ids = ['scr-upload','scr-progress','scr-report','scr-tools'];
   for (var i=0;i<ids.length;i++) {
@@ -6370,6 +6562,10 @@ function buildClipboardPrompt() {
   lines.push('> DATA NOTICE: This data is classified INTERNAL (Allianz).');
   lines.push('> Only paste into an AI portal approved by your Allianz OE for Internal data.');
   lines.push('');
+  /* ── Linux Expert Analyst Skill ── */
+  lines.push('## LINUX EXPERT ANALYST SKILL (linux-expert-analyst v1.0)');
+  lines.push(SKILL_CONTENT);
+  lines.push('');
   lines.push('### ROLE');
   lines.push('You are a Super Senior Linux Administrator and DevOps/SecOps Expert with 15+ years of experience managing high-scale production Linux infrastructure. Deep expertise: RHEL 6/7/8/9 and Ubuntu LTS full lifecycle; kernel internals (memory management, scheduler, VFS, networking stack, cgroups, namespaces); performance engineering (perf, eBPF/bpftrace, strace, ftrace, flame graphs); storage: LVM, multipath, RAID, NFS, iSCSI, Ceph, XFS/EXT4/Btrfs tuning; security: SELinux policy authoring, auditd, FIPS 140-2, CIS, STIG, AIDE, PAM; containers: Docker, Podman, containerd, Kubernetes (EKS/AKS/GKE/RKE2/k3s); IaC: Ansible, Terraform, Helm; cloud: AWS (EC2/EKS/RDS/S3/IAM/VPC), Azure (AKS/VMs/RBAC), GCP (GKE/Compute/IAM); observability: Prometheus, Grafana, ELK, SAR, systemtap; network: iptables/nftables, bonding, VLANs, TCP/IP deep analysis; incident response and post-mortem on Tier 0/1 production systems.');
   lines.push('When analysing diagnostic data: identify EXACT root cause with evidence, provide PRECISE commands using REAL values from the data (never placeholders), distinguish genuine faults from false positives explicitly, correlate findings across all data sources, and produce actionable steps a senior engineer can execute immediately. Do NOT give generic advice. Focus on the specific system and data provided. Output: markdown, **bold** critical items, ## headers, backtick code for commands. End with ## PRIORITY ACTION PLAN with [NOW]/[TODAY]/[THIS WEEK]/[CLOSE] tags.');
@@ -6443,14 +6639,62 @@ function buildClipboardPrompt() {
   lines.push('6. Prevention steps specific to this system and environment -- not generic advice.');
   lines.push('7. For CRITICAL items: exact escalation path (who to contact, whether to isolate the system, what NOT to do).');
   lines.push('8. End with ## PRIORITY ACTION PLAN: numbered list, each item tagged [NOW] / [TODAY] / [THIS WEEK] / [CLOSE].');
+  /* ── CIS Hardening Summary ── */
+  if (res && res.cis && res.cis.summary) {
+    var cs = res.cis.summary;
+    lines.push('');
+    lines.push('### CIS HARDENING REPORT (' + esc2(cs.benchmark) + ')');
+    lines.push('CIS Score: ' + cs.score + '% | Passed: ' + cs.passed
+      + ' | Failed: ' + cs.failed + ' | Warnings: ' + cs.warned
+      + ' | L1 Failures: ' + cs.level1_fail + ' | L2 Failures: ' + cs.level2_fail);
+    if (res.cis.checks) {
+      var cisFails = res.cis.checks.filter(function(c){return c.status==='FAIL';});
+      var cisWarns = res.cis.checks.filter(function(c){return c.status==='WARN';}).slice(0,15);
+      if (cisFails.length) {
+        lines.push('');
+        lines.push('CIS CRITICAL FAILURES:');
+        cisFails.forEach(function(c){
+          lines.push('[FAIL][L'+c.level+'] '+c.id+' -- '+c.title);
+          lines.push('  Current: '+c.current+' | Expected: '+c.expected);
+          lines.push('  Fix: '+c.fix.split('\n')[0]);
+        });
+      }
+      if (cisWarns.length) {
+        lines.push('');
+        lines.push('CIS WARNINGS (top 15):');
+        cisWarns.forEach(function(c){
+          lines.push('[WARN][L'+c.level+'] '+c.id+' -- '+c.title+' (current: '+c.current+')');
+        });
+      }
+    }
+  }
+  /* ── Sysctl anomalies from catalogue ── */
+  if (res && res.sysctl && res.sysctl.all_checks) {
+    var sctlIssues = res.sysctl.all_checks.filter(function(c){return c.status!=='OK'&&c.status!=='NA';});
+    if (sctlIssues.length) {
+      lines.push('');
+      lines.push('### KERNEL PARAMETER ISSUES (' + sctlIssues.length + ')');
+      sctlIssues.forEach(function(c){
+        lines.push('['+c.status+'] '+c.key+' = '+c.current+' (recommended: '+c.recommended+') -- '+c.short_desc);
+        lines.push('  CIS: '+c.cis+' | Ref: '+c.rhel_doc);
+      });
+    }
+  }
   return lines.join('\n');
 }
 
+function esc2(s){ return String(s||''); }
+
 function showClipboardBridge() {
   if (!_lastRes) { alert('Load a sosreport first, then use Clipboard Bridge.'); return; }
+  /* Always go through the issue-focus dialog — user picks topics then gets clipboard */
+  showIssueFocusDialog(''); /* mode param not needed here — dialog handles both paths */
+}
+
+function _openClipboardWithPrompt(prompt) {
   var existing = document.getElementById('cb-overlay');
-  if (existing) { existing.remove(); return; }
-  var prompt = buildClipboardPrompt();
+  if (existing) { existing.remove(); }
+  var charCount = prompt ? prompt.length : 0;
   var charCount = prompt ? prompt.length : 0;
   var ov = document.createElement('div');
   ov.id = 'cb-overlay';
@@ -6726,8 +6970,46 @@ function buildAIPrompt(res, logs, findings, context) {
   L.push('');
   if(context){L.push('## ANALYST CONTEXT / FOCUS');L.push(context);L.push('');}
   L.push('---');
+  /* ── Linux Expert Analyst Skill ── */
+  L.push(getSkillBlock());
   L.push('You are a Super Senior Linux Administrator and DevOps/SecOps Expert with 15+ years of experience managing high-scale production Linux infrastructure. Deep expertise: RHEL 6/7/8/9 and Ubuntu LTS full lifecycle; kernel internals (memory management, scheduler, VFS, networking stack, cgroups, namespaces); performance engineering (perf, eBPF/bpftrace, strace, ftrace, flame graphs); storage: LVM, multipath, RAID, NFS, iSCSI, Ceph, XFS/EXT4/Btrfs tuning; security: SELinux policy authoring, auditd, FIPS 140-2, CIS, STIG, AIDE, PAM; containers: Docker, Podman, containerd, Kubernetes (EKS/AKS/GKE/RKE2/k3s); IaC: Ansible, Terraform, Helm; cloud: AWS (EC2/EKS/RDS/S3/IAM/VPC), Azure (AKS/VMs/RBAC), GCP (GKE/Compute/IAM); observability: Prometheus, Grafana, ELK, SAR, systemtap; network: iptables/nftables, bonding, VLANs, TCP/IP deep analysis; incident response and post-mortem on Tier 0/1 production systems.');
   L.push('When analysing diagnostic data: identify EXACT root cause with evidence, provide PRECISE commands using REAL values from the data (never placeholders), distinguish genuine faults from false positives explicitly, correlate findings across all data sources, and produce actionable steps a senior engineer can execute immediately. Do NOT give generic advice. Focus on the specific system and data provided. Output: markdown, **bold** critical items, ## headers, backtick code for commands. End with ## PRIORITY ACTION PLAN with [NOW]/[TODAY]/[THIS WEEK]/[CLOSE] tags.');
+  /* ── CIS Hardening ── */
+  if (res && res.cis && res.cis.summary) {
+    var cs2 = res.cis.summary;
+    L.push('## CIS HARDENING REPORT (' + (cs2.benchmark||'') + ')');
+    L.push('Score: '+cs2.score+'% | Passed: '+cs2.passed+' | Failed: '+cs2.failed
+      +' | L1 Failures: '+cs2.level1_fail);
+    if (res.cis.checks) {
+      var cf2 = res.cis.checks.filter(function(c){return c.status==='FAIL';});
+      var cw2 = res.cis.checks.filter(function(c){return c.status==='WARN';}).slice(0,10);
+      if (cf2.length) {
+        L.push('FAILURES:');
+        cf2.forEach(function(c){
+          L.push('  [FAIL][L'+c.level+'] '+c.id+' -- '+c.title);
+          L.push('    Current: '+c.current+' | Expected: '+c.expected);
+        });
+      }
+      if (cw2.length) {
+        L.push('WARNINGS:');
+        cw2.forEach(function(c){
+          L.push('  [WARN][L'+c.level+'] '+c.id+' -- '+c.title+' = '+c.current);
+        });
+      }
+    }
+  }
+  /* ── Sysctl issues ── */
+  if (res && res.sysctl && res.sysctl.all_checks) {
+    var si2 = res.sysctl.all_checks.filter(function(c){return c.status!=='OK'&&c.status!=='NA';});
+    if (si2.length) {
+      L.push('## KERNEL PARAMETER ISSUES');
+      si2.forEach(function(c){
+        L.push('  ['+c.status+'] '+c.key+'='+c.current+' rec='+c.recommended+' -- '+c.short_desc);
+        L.push('    Fix: '+c.fix_cmd.split('\n')[0]);
+      });
+    }
+  }
+  L.push('');
   return L.join('\n');
 }
 
@@ -6746,7 +7028,8 @@ async function callAI(userPrompt, targetElId, onDone, imageDataUrl) {
   var targetEl = document.getElementById(targetElId);
   if (!targetEl) return;
 
-  var sysPrompt = 'You are a Super Senior Linux Administrator and DevOps/SecOps Expert with 15+ years of experience managing high-scale production Linux infrastructure. Deep expertise: RHEL 6/7/8/9 and Ubuntu LTS full lifecycle; kernel internals (memory management, scheduler, VFS, networking stack, cgroups, namespaces); performance engineering (perf, eBPF/bpftrace, strace, ftrace, flame graphs); storage: LVM, multipath, RAID, NFS, iSCSI, Ceph, XFS/EXT4/Btrfs tuning; security: SELinux policy authoring, auditd, FIPS 140-2, CIS, STIG, AIDE, PAM; containers: Docker, Podman, containerd, Kubernetes (EKS/AKS/GKE/RKE2/k3s); IaC: Ansible, Terraform, Helm; cloud: AWS (EC2/EKS/RDS/S3/IAM/VPC), Azure (AKS/VMs/RBAC), GCP (GKE/Compute/IAM); observability: Prometheus, Grafana, ELK, SAR, systemtap; network: iptables/nftables, bonding, VLANs, TCP/IP deep analysis; incident response and post-mortem on Tier 0/1 production systems. When analysing diagnostic data: identify EXACT root cause with evidence, provide PRECISE commands using REAL values from the data (never placeholders), distinguish genuine faults from false positives explicitly, correlate findings across all data sources, and produce actionable steps a senior engineer can execute immediately. Do NOT give generic advice. Focus on the specific system and data provided. Output: markdown, **bold** critical items, ## headers, backtick code for commands. End with ## PRIORITY ACTION PLAN with [NOW]/[TODAY]/[THIS WEEK]/[CLOSE] tags.';
+  var sysPrompt = SKILL_CONTENT + '\n\n'
+  + 'You are a Super Senior Linux Administrator and DevOps/SecOps Expert with 15+ years of experience managing high-scale production Linux infrastructure. Deep expertise: RHEL 6/7/8/9 and Ubuntu LTS full lifecycle; kernel internals (memory management, scheduler, VFS, networking stack, cgroups, namespaces); performance engineering (perf, eBPF/bpftrace, strace, ftrace, flame graphs); storage: LVM, multipath, RAID, NFS, iSCSI, Ceph, XFS/EXT4/Btrfs tuning; security: SELinux policy authoring, auditd, FIPS 140-2, CIS, STIG, AIDE, PAM; containers: Docker, Podman, containerd, Kubernetes (EKS/AKS/GKE/RKE2/k3s); IaC: Ansible, Terraform, Helm; cloud: AWS (EC2/EKS/RDS/S3/IAM/VPC), Azure (AKS/VMs/RBAC), GCP (GKE/Compute/IAM); observability: Prometheus, Grafana, ELK, SAR, systemtap; network: iptables/nftables, bonding, VLANs, TCP/IP deep analysis; incident response and post-mortem on Tier 0/1 production systems. When analysing diagnostic data: identify EXACT root cause with evidence, provide PRECISE commands using REAL values from the data (never placeholders), distinguish genuine faults from false positives explicitly, correlate findings across all data sources, and produce actionable steps a senior engineer can execute immediately. Do NOT give generic advice. Focus on the specific system and data provided. Output: markdown, **bold** critical items, ## headers, backtick code for commands. End with ## PRIORITY ACTION PLAN with [NOW]/[TODAY]/[THIS WEEK]/[CLOSE] tags.';
 
   var endpoint = (AI.baseUrl||'').replace(/\/+$/, '') + '/chat/completions';
   var model = AI.model || 'default';
@@ -6859,11 +7142,432 @@ var _roundNum = 0, _extraLogs = [], _pendingCmds = [], _pendingImages = [], _las
 
 function aiAnalyzeReport(extraDesc) {
   if (!_lastRes) { alert('Load a sosreport first.'); return; }
-  /* Get description from upload screen field or passed param */
-  var descEl = document.getElementById('ai-desc-input');
-  var desc = (extraDesc !== undefined ? extraDesc : '') || (descEl ? descEl.value.trim() : '');
-  var prompt = buildAIPrompt(_lastRes, _lastLogs, _lastFindings, desc || null);
-  callAI(prompt, 'ai-report-panel');
+  /* Show issue-focus dialog instead of immediately firing */
+  showIssueFocusDialog(extraDesc);
+}
+
+/* ── Issue-focused AI dialog ─────────────────────────────────────────── */
+var ISSUE_TOPICS = [
+  { id:'perf',     icon:'⚡', label:'Performance / CPU / Load',
+    keys:['load_avg','cpu_count','top_cpu','sar'] },
+  { id:'memory',   icon:'🧠', label:'Memory / OOM / Swap',
+    keys:['mem_used_mb','swap_used_mb','oom_events','dirty_mb'] },
+  { id:'disk',     icon:'💾', label:'Disk I/O / Storage / LVM',
+    keys:['disk_entries','iostat_lines','lvm_vgs','storage'] },
+  { id:'network',  icon:'🌐', label:'Network / Connectivity / NTP',
+    keys:['ifaces','net_drops','net_deep'] },
+  { id:'security', icon:'🔒', label:'Security / SELinux / SSH / Sudo',
+    keys:['selinux_current','security','audit_denials'] },
+  { id:'cis',      icon:'📋', label:'CIS Hardening / Compliance',
+    keys:['cis'] },
+  { id:'sysctl',   icon:'⚙️', label:'Kernel Parameters (sysctl)',
+    keys:['sysctl'] },
+  { id:'services', icon:'🔧', label:'Failed Services / Systemd',
+    keys:['service_failures'] },
+  { id:'logs',     icon:'📜', label:'Error Logs / MCE / OOM Events',
+    keys:['syslog_errors','mce_events','segfault_events','disk_errors'] },
+  { id:'rpm',      icon:'📦', label:'RPM Integrity / Packages',
+    keys:['rpm'] },
+  { id:'hardware', icon:'🖥️', label:'Hardware / BIOS / DIMM',
+    keys:['hardware'] },
+  { id:'all',      icon:'🔍', label:'Full Analysis (all topics)',
+    keys:['*'] },
+];
+
+function showIssueFocusDialog(extraDesc) {
+  /* Remove existing dialog */
+  var existing = document.getElementById('issue-focus-dialog');
+  if (existing) existing.remove();
+
+  var res = _lastRes || {};
+  var hostname = res.hostname || 'unknown';
+  var os_info  = res.os_info  || '';
+
+  /* Build topic cards */
+  var topicCards = ISSUE_TOPICS.map(function(t) {
+    /* Auto-detect if this topic has data */
+    var hasData = t.id === 'all' ? true : t.keys.some(function(k) {
+      if (k === '*') return true;
+      if (k === 'sar') return res.sar && res.sar.found;
+      if (k === 'cis') return res.cis && res.cis.checks && res.cis.checks.length > 0;
+      if (k === 'sysctl') return res.sysctl && (res.sysctl.all_checks||[]).length > 0;
+      if (k === 'storage') return res.storage && (res.storage.issues||[]).length > 0;
+      if (k === 'security') return res.security && (res.security.issues||[]).length > 0;
+      if (k === 'net_deep') return res.net_deep && (res.net_deep.issues||[]).length > 0;
+      if (k === 'rpm') return res.rpm && (res.rpm.modified||[]).length > 0;
+      if (k === 'hardware') return res.hardware && (res.hardware.ram_slots||[]).length > 0;
+      if (k === 'top_cpu') return res.top_cpu && res.top_cpu.length > 0;
+      if (k === 'oom_events') return _lastLogs && (_lastLogs.oom_events||[]).length > 0;
+      if (k === 'service_failures') return _lastLogs && (_lastLogs.service_failures||[]).length > 0;
+      if (k === 'mce_events') return _lastLogs && (_lastLogs.mce_events||[]).length > 0;
+      if (k === 'disk_errors') return _lastLogs && (_lastLogs.disk_errors||[]).length > 0;
+      if (k === 'syslog_errors') return _lastLogs && (_lastLogs.syslog_errors||[]).length > 0;
+      if (k === 'audit_denials') return _lastLogs && (_lastLogs.audit_denials||[]).length > 0;
+      return !!res[k];
+    });
+    return { topic: t, hasData: hasData };
+  });
+
+  var dlg = document.createElement('div');
+  dlg.id = 'issue-focus-dialog';
+  dlg.style.cssText = 'position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);animation:fadeIn .2s ease';
+
+  var inner = '<div style="background:var(--sf2);border:1px solid var(--bd2);border-radius:16px;'
+    + 'padding:28px 28px 22px;max-width:680px;width:94%;max-height:90vh;overflow-y:auto;'
+    + 'box-shadow:0 24px 64px rgba(0,0,0,.6)">';
+  inner += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">';
+  inner += '<div>';
+  inner += '<div style="font-size:16px;font-weight:800;color:var(--ac)">🎯 Focus AI Analysis</div>';
+  inner += '<div style="font-size:11px;color:var(--mu);margin-top:3px">Host: <strong style="color:var(--tx)">'+hostname+'</strong> &bull; '+os_info+'</div>';
+  inner += '</div>';
+  inner += '<button onclick="document.getElementById(\'issue-focus-dialog\').remove()" '
+    + 'style="background:none;border:none;color:var(--mu);font-size:20px;cursor:pointer;padding:4px 8px;'
+    + 'border-radius:6px;line-height:1" title="Close">&#10005;</button>';
+  inner += '</div>';
+
+  inner += '<div style="font-size:11.5px;color:var(--tx2);margin-bottom:14px;line-height:1.5">';
+  inner += 'Select the <strong>specific issues</strong> you want the AI to focus on. '
+    + 'The prompt will include only the relevant diagnostic data for the selected topics.';
+  inner += '</div>';
+
+  /* Custom issue description */
+  inner += '<div style="margin-bottom:14px">';
+  inner += '<label style="font-size:10.5px;font-weight:700;color:var(--mu);text-transform:uppercase;'
+    + 'letter-spacing:.5px;display:block;margin-bottom:5px">Describe the specific problem you are investigating (optional)</label>';
+  inner += '<textarea id="ifd-custom-desc" placeholder="e.g. High CPU since last night, disk errors on sdb, SSH login failures..." '
+    + 'style="width:100%;background:rgba(0,0,0,.3);border:1px solid var(--bd);border-radius:8px;'
+    + 'padding:9px 12px;color:var(--tx);font-size:12px;font-family:var(--fn);resize:vertical;'
+    + 'min-height:56px;outline:none;transition:border-color .2s;box-sizing:border-box">'
+    + (extraDesc || '') + '</textarea>';
+  inner += '</div>';
+
+  /* Topic grid */
+  inner += '<div style="font-size:10.5px;font-weight:700;color:var(--mu);text-transform:uppercase;'
+    + 'letter-spacing:.5px;margin-bottom:8px">Analysis topics &mdash; check what to include:</div>';
+  inner += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:18px">';
+  topicCards.forEach(function(tc) {
+    var t = tc.topic;
+    var checked = t.id === 'all' ? '' : (tc.hasData ? 'checked' : '');
+    var opacity = tc.hasData ? '1' : '0.45';
+    var dataBadge = tc.hasData && t.id !== 'all'
+      ? '<span style="font-size:9px;background:rgba(0,217,255,.15);color:var(--ac);'
+        + 'border-radius:10px;padding:1px 6px;margin-left:4px">data found</span>' : '';
+    inner += '<label style="display:flex;align-items:center;gap:9px;padding:9px 12px;'
+      + 'background:rgba(0,0,0,.2);border:1px solid var(--bd);border-radius:9px;cursor:pointer;'
+      + 'opacity:'+opacity+';transition:background .15s;user-select:none" '
+      + 'onmouseover="this.style.background=\'rgba(0,217,255,.06)\'" '
+      + 'onmouseout="this.style.background=\'rgba(0,0,0,.2)\'">'
+      + '<input type="checkbox" id="ifd-'+t.id+'" value="'+t.id+'" '+checked+' '
+      + 'style="width:15px;height:15px;accent-color:var(--ac);flex-shrink:0" '
+      + 'onchange="ifdSyncAll(this)">'
+      + '<span style="font-size:16px">'+t.icon+'</span>'
+      + '<span style="font-size:11.5px;font-weight:600;color:var(--tx)">'+t.label+dataBadge+'</span>'
+      + '</label>';
+  });
+  inner += '</div>';
+
+  /* Action buttons */
+  inner += '<div style="display:flex;gap:10px;flex-wrap:wrap">';
+  inner += '<button onclick="ifdRun(\'direct\')" '
+    + 'style="flex:1;padding:11px 18px;background:linear-gradient(135deg,var(--ac2),var(--ac));'
+    + 'border:none;border-radius:9px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;'
+    + 'min-width:160px">&#129302; Analyse with AI (Direct)</button>';
+  inner += '<button onclick="ifdRun(\'clipboard\')" '
+    + 'style="flex:1;padding:11px 18px;background:rgba(0,217,255,.12);border:1px solid var(--ac);'
+    + 'border-radius:9px;color:var(--ac);font-size:13px;font-weight:700;cursor:pointer;'
+    + 'min-width:160px">&#128203; Copy Prompt (Clipboard Bridge)</button>';
+  inner += '<button onclick="document.getElementById(\'issue-focus-dialog\').remove()" '
+    + 'style="padding:11px 18px;background:rgba(255,255,255,.05);border:1px solid var(--bd);'
+    + 'border-radius:9px;color:var(--mu);font-size:13px;font-weight:600;cursor:pointer">Cancel</button>';
+  inner += '</div>';
+  inner += '</div>';
+  dlg.innerHTML = inner;
+  document.body.appendChild(dlg);
+
+  /* Auto-tick 'all' if nothing else ticked */
+  var anyChecked = ISSUE_TOPICS.filter(function(t){return t.id!=='all';})
+    .some(function(t){ return document.getElementById('ifd-'+t.id) && document.getElementById('ifd-'+t.id).checked; });
+  if (!anyChecked) {
+    var allEl = document.getElementById('ifd-all');
+    if (allEl) allEl.checked = true;
+  }
+}
+
+function ifdSyncAll(changed) {
+  if (changed.value === 'all' && changed.checked) {
+    /* Untick everything else */
+    ISSUE_TOPICS.forEach(function(t){
+      if (t.id !== 'all') {
+        var el = document.getElementById('ifd-'+t.id);
+        if (el) el.checked = false;
+      }
+    });
+  } else if (changed.value !== 'all') {
+    /* Untick 'all' */
+    var allEl = document.getElementById('ifd-all');
+    if (allEl) allEl.checked = false;
+  }
+}
+
+function ifdRun(mode) {
+  var selectedIds = ISSUE_TOPICS
+    .filter(function(t){ var el=document.getElementById('ifd-'+t.id); return el&&el.checked; })
+    .map(function(t){ return t.id; });
+  var customDesc = (document.getElementById('ifd-custom-desc')||{}).value || '';
+  if (!selectedIds.length) selectedIds = ['all'];
+
+  document.getElementById('issue-focus-dialog').remove();
+
+  var focusedPrompt = buildFocusedPrompt(selectedIds, customDesc);
+
+  window._lastFocusedPrompt = focusedPrompt;
+  if (mode === 'clipboard') {
+    /* Open full clipboard bridge UI with focused prompt pre-loaded */
+    _openClipboardWithPrompt(focusedPrompt);
+  } else {
+    callAI(focusedPrompt, 'ai-report-panel');
+  }
+}
+
+/* ── Build focused prompt for selected topics ────────────────────────── */
+function buildFocusedPrompt(topics, customDesc) {
+  var res      = _lastRes || {};
+  var logs     = _lastLogs || {};
+  var findings = _lastFindings || [];
+  var isAll    = topics.indexOf('all') >= 0;
+  var L = [];
+  var hostname = res.hostname || 'unknown';
+
+  /* Header */
+  L.push('## ALLIANZ OPS — SOSREPORT FOCUSED AI ANALYSIS');
+  L.push('Generated : ' + new Date().toISOString());
+  L.push('Host      : ' + hostname);
+  L.push('OS        : ' + (res.os_info||'?'));
+  L.push('Kernel    : ' + (res.kernel||'?').split(' ').slice(0,4).join(' '));
+  L.push('Topics    : ' + (isAll ? 'Full analysis' : topics.join(', ')));
+  L.push('');
+  L.push('> NOTICE: Data classified INTERNAL (Allianz). Use only in approved AI portal.');
+  L.push('');
+
+  /* Custom description */
+  if (customDesc) {
+    L.push('## SPECIFIC ISSUE BEING INVESTIGATED');
+    L.push(customDesc);
+    L.push('');
+  }
+
+  /* Host always included */
+  L.push('## HOST SUMMARY');
+  L.push('vCPUs: '+(res.cpu_count||'?')+' | Load: '+(res.load_avg||'?')
+    +(res.cpu_count&&res.load_avg?' (ratio: '+(parseFloat(res.load_avg)/parseInt(res.cpu_count)).toFixed(2)+'x)':''));
+  L.push('RAM: '+(res.mem_total_mb?(res.mem_total_mb/1024).toFixed(1):'?')+'GB | Used: '
+    +(res.mem_total_mb?(res.mem_used_mb/res.mem_total_mb*100).toFixed(1):'?')+'% | Avail: '
+    +(res.mem_avail_mb?(res.mem_avail_mb/1024).toFixed(1):'?')+'GB');
+  L.push('SELinux: '+(res.selinux_current||'?')+' | FIPS: '+(res.fips||'disabled')+' | Uptime: '+(res.uptime||'?').substring(0,60));
+  L.push('');
+
+  function want(t) { return isAll || topics.indexOf(t) >= 0; }
+
+  /* Performance */
+  if (want('perf') && res.top_cpu && res.top_cpu.length) {
+    L.push('## PERFORMANCE — TOP CPU PROCESSES');
+    res.top_cpu.slice(0,10).forEach(function(p){
+      L.push('  PID='+p.pid+' user='+p.user+' cpu='+p.cpu+'% mem='+p.mem+'% '+p.cmd.substring(0,80));
+    });
+    if (res.sar && res.sar.found && res.sar.cpu_peaks.length) {
+      L.push('SAR CPU peaks (>80%): '+res.sar.cpu_peaks.length+' slots');
+      res.sar.cpu_peaks.slice(0,6).forEach(function(p){
+        L.push('  '+p.time+' busy='+p.busy+'% iowait='+p.iowait+'% steal='+p.steal+'%');
+      });
+    }
+    L.push('');
+  }
+
+  /* Memory */
+  if (want('memory')) {
+    L.push('## MEMORY');
+    L.push('Dirty: '+(res.dirty_mb||0)+' MB | Cached: '+(res.mem_cached_mb||0)+' MB | Shmem: '+(res.shmem_mb||0)+' MB');
+    L.push('Swap: '+(res.swap_total_mb?(res.swap_used_mb/1024).toFixed(1)+'/'+(res.swap_total_mb/1024).toFixed(1)+' GB':'none'));
+    if (logs.oom_events && logs.oom_events.length) {
+      L.push('OOM EVENTS: '+logs.oom_events.length);
+      logs.oom_events.slice(0,5).forEach(function(e){ L.push('  '+e.line.substring(0,120)); });
+    }
+    L.push('');
+  }
+
+  /* Disk */
+  if (want('disk')) {
+    L.push('## DISK / STORAGE / LVM');
+    if (res.disk_entries) res.disk_entries.forEach(function(d){ L.push('  '+d.mount+' = '+d.pct+'% ('+d.dev+')'); });
+    if (res.lsblk_lines) res.lsblk_lines.slice(0,10).forEach(function(l){ L.push('  '+l); });
+    if (res.storage && res.storage.issues && res.storage.issues.length) {
+      L.push('Storage issues:');
+      res.storage.issues.forEach(function(i){ L.push('  ['+i.sev+'] '+i.msg); });
+    }
+    if (logs.disk_errors && logs.disk_errors.length) {
+      L.push('Disk errors in logs:');
+      logs.disk_errors.slice(0,8).forEach(function(e){ L.push('  '+e.line.substring(0,120)); });
+    }
+    L.push('');
+  }
+
+  /* Network */
+  if (want('network')) {
+    L.push('## NETWORK');
+    if (res.ifaces) res.ifaces.slice(0,6).forEach(function(i){ L.push('  '+i.name+' ip='+(i.ip||'?')+' mtu='+(i.mtu||'?')); });
+    var nd = res.net_deep || {};
+    if (nd.close_wait||nd.time_wait) L.push('  CLOSE_WAIT='+(nd.close_wait||0)+' TIME_WAIT='+(nd.time_wait||0)+' ESTAB='+(nd.established||0));
+    if (nd.issues && nd.issues.length) nd.issues.forEach(function(i){ L.push('  ['+i.sev+'] '+i.msg); });
+    L.push('');
+  }
+
+  /* Security */
+  if (want('security')) {
+    L.push('## SECURITY POSTURE');
+    var sec = res.security || {};
+    var ssh = sec.ssh_config || {};
+    if (ssh.root_login) L.push('PermitRootLogin: '+ssh.root_login);
+    if (ssh.password_auth) L.push('PasswordAuthentication: '+ssh.password_auth);
+    L.push('AIDE: '+(sec.aide_present?'configured':'NOT configured'));
+    if (sec.issues && sec.issues.length) sec.issues.forEach(function(i){ L.push('  ['+i.sev+'] '+i.msg); });
+    if (logs.audit_denials && logs.audit_denials.length) {
+      L.push('SELinux AVC denials: '+logs.audit_denials.length);
+      logs.audit_denials.slice(0,5).forEach(function(a){ L.push('  '+a.line.substring(0,120)); });
+    }
+    L.push('');
+  }
+
+  /* CIS Hardening */
+  if (want('cis') && res.cis && res.cis.summary) {
+    var cs = res.cis.summary;
+    L.push('## CIS HARDENING REPORT ('+cs.benchmark+')');
+    L.push('Score: '+cs.score+'% | Passed: '+cs.passed+' | Failed: '+cs.failed+' | L1 Failures: '+cs.level1_fail);
+    if (res.cis.checks) {
+      var cf = res.cis.checks.filter(function(c){return c.status==='FAIL';});
+      var cw = res.cis.checks.filter(function(c){return c.status==='WARN';}).slice(0,12);
+      if (cf.length) {
+        L.push('CRITICAL FAILURES:');
+        cf.forEach(function(c){
+          L.push('  [FAIL][L'+c.level+'] '+c.id+' -- '+c.title);
+          L.push('    Current: '+c.current+' | Expected: '+c.expected);
+          L.push('    Fix: '+c.fix.split('\n')[0]);
+        });
+      }
+      if (cw.length) {
+        L.push('WARNINGS:');
+        cw.forEach(function(c){ L.push('  [WARN][L'+c.level+'] '+c.id+' -- '+c.title+' = '+c.current); });
+      }
+    }
+    L.push('');
+  }
+
+  /* Sysctl */
+  if (want('sysctl') && res.sysctl && res.sysctl.all_checks) {
+    var si = res.sysctl.all_checks.filter(function(c){return c.status!=='OK'&&c.status!=='NA';});
+    if (si.length) {
+      L.push('## KERNEL PARAMETER ISSUES');
+      si.forEach(function(c){
+        L.push('  ['+c.status+'] '+c.key+'='+c.current+' (recommended: '+c.recommended+')');
+        L.push('    CIS: '+c.cis+' | '+c.rhel_doc);
+        L.push('    Fix: '+c.fix_cmd.split('\n')[0]);
+      });
+      L.push('');
+    }
+  }
+
+  /* Services */
+  if (want('services') && logs.service_failures && logs.service_failures.length) {
+    L.push('## FAILED SERVICES');
+    logs.service_failures.slice(0,15).forEach(function(s){ L.push('  '+s.line.substring(0,120)); });
+    L.push('');
+  }
+
+  /* Logs */
+  if (want('logs')) {
+    L.push('## CRITICAL LOG EVENTS');
+    var allCrit = (logs.oom_events||[]).concat(logs.mce_events||[]).concat(logs.segfault_events||[]).concat(logs.disk_errors||[]);
+    if (allCrit.length) { L.push('Critical events: '+allCrit.length); allCrit.slice(0,10).forEach(function(e){ L.push('  '+e.line.substring(0,130)); }); }
+    var errs = (logs.syslog_errors||[]).slice(0,8);
+    if (errs.length) { L.push('Syslog errors:'); errs.forEach(function(e){ L.push('  '+e.line.substring(0,130)); }); }
+    L.push('');
+  }
+
+  /* RPM */
+  if (want('rpm') && res.rpm) {
+    L.push('## RPM INTEGRITY');
+    L.push('Modified: '+(res.rpm.modified||[]).length+' | Installed: '+(res.rpm.total_installed||0));
+    var cm = (res.rpm.modified||[]).filter(function(m){return /\/bin|\/sbin|\/usr\/bin|\/lib/.test(m.path);});
+    if (cm.length) { L.push('CRITICAL system binaries:'); cm.slice(0,8).forEach(function(m){ L.push('  '+m.path+' ['+m.flags+']'); }); }
+    var mp = (res.rpm.security_packages||[]).filter(function(p){return !p.installed;});
+    if (mp.length) L.push('Missing security packages: '+mp.map(function(p){return p.name;}).join(', '));
+    L.push('');
+  }
+
+  /* Hardware */
+  if (want('hardware') && res.hardware) {
+    var hw = res.hardware;
+    L.push('## HARDWARE');
+    if (hw.system_manufacturer) L.push('System: '+hw.system_manufacturer+' '+hw.system_product);
+    if (hw.is_virtual) L.push('VM/Hypervisor: '+hw.hypervisor);
+    if (hw.ram_slots) L.push('DIMMs: '+hw.ram_slots.length+' slots | Total: '+hw.ram_total_gb+' GB');
+    L.push('');
+  }
+
+  /* Findings — filtered by topic */
+  var relevantFindings = isAll ? findings : findings.filter(function(f){
+    return topics.some(function(t){
+      return f.cat && f.cat.toLowerCase().indexOf(t.toLowerCase()) >= 0;
+    }) || f.sev === 'CRITICAL';
+  });
+  if (relevantFindings.length) {
+    L.push('## AUTOMATED FINDINGS ('+relevantFindings.length+' relevant)');
+    relevantFindings.forEach(function(f,i){
+      L.push((i+1)+'. ['+f.sev+'] '+(f.cat||'?')+': '+(f.title||'?'));
+      if (f.detail) L.push('   '+f.detail.substring(0,200));
+      if (f.resolution) L.push('   Fix: '+f.resolution.substring(0,200));
+    });
+    L.push('');
+  }
+
+  /* Role + task */
+  /* ── Full role + behaviour instructions (same as buildClipboardPrompt) ── */
+  L.push('---');
+  L.push('## ALLIANZ OPS -- SOSREPORT ANALYSIS REQUEST');
+  L.push('');
+  L.push('> DATA NOTICE: This data is classified INTERNAL (Allianz).');
+  L.push('> Only paste into an AI portal approved by your Allianz OE for Internal data.');
+  L.push('');
+  /* ── Linux Expert Analyst Skill ── */
+  L.push('## LINUX EXPERT ANALYST SKILL (linux-expert-analyst v1.0)');
+  L.push(SKILL_CONTENT);
+  L.push('');
+  L.push('### ROLE');
+  L.push('You are a Super Senior Linux Administrator and DevOps/SecOps Expert with 15+ years of experience managing high-scale production Linux infrastructure. Deep expertise: RHEL 6/7/8/9 and Ubuntu LTS full lifecycle; kernel internals (memory management, scheduler, VFS, networking stack, cgroups, namespaces); performance engineering (perf, eBPF/bpftrace, strace, ftrace, flame graphs); storage: LVM, multipath, RAID, NFS, iSCSI, Ceph, XFS/EXT4/Btrfs tuning; security: SELinux policy authoring, auditd, FIPS 140-2, CIS, STIG, AIDE, PAM; containers: Docker, Podman, containerd, Kubernetes (EKS/AKS/GKE/RKE2/k3s); IaC: Ansible, Terraform, Helm; cloud: AWS (EC2/EKS/RDS/S3/IAM/VPC), Azure (AKS/VMs/RBAC), GCP (GKE/Compute/IAM); observability: Prometheus, Grafana, ELK, SAR, systemtap; network: iptables/nftables, bonding, VLANs, TCP/IP deep analysis; incident response and post-mortem on Tier 0/1 production systems.');
+  L.push('When analysing diagnostic data: identify EXACT root cause with evidence, provide PRECISE commands using REAL values from the data (never placeholders), distinguish genuine faults from false positives explicitly, correlate findings across all data sources, and produce actionable steps a senior engineer can execute immediately. Do NOT give generic advice. Focus on the specific system and data provided. Output: markdown, **bold** critical items, ## headers, backtick code for commands. End with ## PRIORITY ACTION PLAN with [NOW]/[TODAY]/[THIS WEEK]/[CLOSE] tags.');
+  L.push('');
+  /* ── Focus instructions (added on top of role — not replacing it) ── */
+  var topicStr = isAll ? 'ALL diagnostic areas' : topics.map(function(t){
+    var obj = ISSUE_TOPICS.find(function(x){return x.id===t;});
+    return obj ? obj.label : t;
+  }).join(', ');
+  L.push('### SPECIFIC INVESTIGATION FOCUS');
+  if (customDesc) {
+    L.push('Problem description: ' + customDesc);
+  }
+  L.push('Analysis topics selected: ' + topicStr);
+  L.push('');
+  L.push('### TASK');
+  L.push('Analyse ALL data sections provided above for the stated focus areas. For each issue:');
+  L.push('1. Identify the EXACT technical root cause -- not generic possibilities. Name the specific component, parameter, or config.');
+  L.push('2. Provide PRECISE fix commands using hostname=' + hostname + ', actual paths, actual values -- NEVER placeholders like <hostname> or <value>.');
+  L.push('3. Explicitly flag false positives (e.g. EDAC MC init lines are NOT MCE hardware errors).');
+  L.push('4. Correlate cross-section findings (e.g. disk I/O errors + high load + OOM -- are they causally linked?).');
+  L.push('5. CRITICAL vs WARNING vs INFO severity -- justify each classification.');
+  L.push('6. Prevention steps specific to this system and environment -- not generic advice.');
+  L.push('7. For CRITICAL items: exact escalation path (who to contact, whether to isolate the system, what NOT to do).');
+  L.push('8. End with ## PRIORITY ACTION PLAN: numbered list, each item tagged [NOW] / [TODAY] / [THIS WEEK] / [CLOSE].');
+
+  return L.join('\n');
 }
 
 /* ---- AI analyze single finding ---- */
@@ -8158,6 +8862,10 @@ function renderPixelAnalysis(px, width, height) {
 
   return h;
 }
+
+
+
+
 
 
 

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patch Calendar Invite Builder</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1d2330;--muted:#667085;--line:#e2e5eb;--accent:#1456c8;--accent-t:#fff;--ok:#18794e;--warn:#b25e09;--err:#c0262d;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1c2029;--text:#e8ebf1;--muted:#98a2b3;--line:#2c3240;--accent:#5b92f0;--accent-t:#0b1220;--ok:#4cc38a;--warn:#f0a24b;--err:#f2777c;--chip:#262c38}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:20px;margin:0 0 2px}.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:14px;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.n{background:var(--accent);color:var(--accent-t);border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--chip)}
+.drop b{display:block}.drop small{color:var(--muted)}
+input.invalid{border-color:var(--err)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--err) 25%,transparent)}
+.drop.done{border-style:solid;border-color:var(--ok)}
+.st{margin-top:8px;text-align:left;font-size:12.5px}.st div{padding:1px 0}
+.ok{color:var(--ok)}.bad{color:var(--err)}.warn{color:var(--warn)}.muted{color:var(--muted)}
+.radios{display:flex;flex-wrap:wrap;gap:8px}
+.radios label{border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;background:var(--card)}
+.radios input{display:none}.radios input:checked+span{font-weight:700;color:var(--accent)}
+.radios label:has(input:checked){border-color:var(--accent);background:var(--chip)}
+input[type=text],input[type=email],select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--text);font:inherit}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
+.pdlist{max-height:330px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.pd{display:grid;grid-template-columns:24px 110px 1fr 150px;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line)}
+.pd:last-child{border-bottom:0}.pd.dis{opacity:.5}
+.pd input[type=text]{padding:4px 8px;font-size:12.5px}
+@media(max-width:700px){.pd{grid-template-columns:24px 1fr}.pd .x{grid-column:2}}
+.tools{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 14px;border-radius:7px;cursor:pointer}
+button.p{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.link{border:0;background:none;color:var(--accent);padding:0}
+details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}
+.res{border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-top:10px}
+.res.e{border-color:var(--err)}
+.subj{font-weight:600;word-break:break-word}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{background:var(--chip);border-radius:6px;padding:2px 8px;font-size:12.5px}
+.c1{border-left:4px solid #0099ff}.c2{border-left:4px solid #9900cc}.c3{border-left:4px solid #33cc33}.c4{border-left:4px solid #FFA500}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--chip);padding:10px;border-radius:7px;max-height:260px;overflow:auto;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Patch Calendar Invite Builder</h1>
+  <p class="sub">Builds Outlook invites for <b>linux.operations</b> from the Patch assignment sheet and the CMP / Cloud / Infra patching sheet. Runs fully offline in your browser – files are not uploaded anywhere.</p>
+
+  <div class="card">
+    <h2><span class="n">1</span>Load the two Excel files</h2>
+    <div class="grid">
+      <div>
+        <div class="drop" id="dropA"><b>Patch assignment sheet</b><small>drop .xlsx here or click (needs tab “Assignments”)</small><input type="file" id="fileA" accept=".xlsx,.xlsm" hidden></div>
+        <div class="st" id="stA"></div>
+      </div>
+      <div>
+        <div class="drop" id="dropS"><b>CMP / Cloud patching sheet</b><small>drop .xlsx here or click (tabs “CMP Patch”, “Cloud Patch”, “Infra Patch”)</small><input type="file" id="fileS" accept=".xlsx,.xlsm" hidden></div>
+        <div class="st" id="stS"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span>Environment and PD number(s)</h2>
+    <div class="radios" id="envs"></div>
+    <div class="tools">
+      <button id="selAll" type="button">Select all</button><button id="selNone" type="button">Clear</button>
+      <span class="note" id="pdInfo">Load the assignment sheet first.</span>
+    </div>
+    <div class="pdlist" id="pdlist" hidden></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>Change number</h2>
+    <label class="f" for="chg">Applies to all selected PDs (you can override per PD in the list above). Several: CHG0735443 / CHG0735490</label>
+    <input type="text" id="chg" placeholder="CHG0788227" autocomplete="off">
+    <div class="grid" style="margin-top:12px">
+      <div><label class="f" for="orgName">Your name (organizer – the invite is sent from you)</label><input type="text" id="orgName" placeholder="Your name"></div>
+      <div><label class="f" for="orgEmail">Your Allianz e-mail (required for “Meeting request” mode)</label><input type="email" id="orgEmail" placeholder="firstname.lastname@allianz.com"></div>
+    </div>
+    <details id="settings"><summary>More settings (DL, time zone, mode …)</summary>
+      <div class="grid" style="margin-top:10px">
+        <div><label class="f">Invite sent to (DL)</label><input type="email" id="dlEmail" value="linux.operations@allianz.com"></div>
+        <div><label class="f">DL display name</label><input type="text" id="dlName" value="LINUX OPERATIONS"></div>
+        <div><label class="f">Calendar time zone of the event</label><select id="tz"><option value="CET">CET / CEST (as in your sample)</option><option value="IST">IST</option></select></div>
+        <div><label class="f">File opens in Outlook as</label><select id="mode"><option value="request">Meeting request (same as your sample)</option><option value="appointment">Appointment (no organizer / method)</option></select></div>
+      </div>
+      <div style="margin-top:10px"><label class="f">SharePoint link template ({REGION} {YYYY} {Mon} are filled in; a “Sharepoint folder” value in the sheet wins)</label><input type="text" id="link"></div>
+      <label style="display:block;margin-top:10px"><input type="checkbox" id="inclSrv" checked> Include the server list (hostnames) in the invite body</label>
+      <p class="note">Settings are remembered in this browser only.</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">4</span>Create</h2>
+    <div class="row"><button class="p" id="go" disabled>Create invite files</button><button id="zip" hidden>Download all (.zip)</button><span class="note" id="goInfo"></span></div>
+    <div id="out"></div>
+  </div>
+</div>
+
+<script>
+/* ================= CORE (no DOM) ================= */
+const CORE = (() => {
+  const td = new TextDecoder('utf-8'), te = new TextEncoder();
+  const u16 = (d, o) => d[o] | (d[o + 1] << 8);
+  const u32 = (d, o) => (d[o] | (d[o + 1] << 8) | (d[o + 2] << 16) | (d[o + 3] << 24)) >>> 0;
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const p2 = n => String(n).padStart(2, '0');
+
+  /* ---------- minimal .xlsx reader (zip + xml, no library) ---------- */
+  async function inflateRaw(u8) {
+    const ds = new DecompressionStream('deflate-raw');
+    const out = new Blob([u8]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(out).arrayBuffer());
+  }
+  async function readZip(buf) {
+    const d = new Uint8Array(buf);
+    let e = -1;
+    for (let i = d.length - 22; i >= Math.max(0, d.length - 65557); i--) if (u32(d, i) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('Not a valid .xlsx file (zip directory not found).');
+    const n = u16(d, e + 10); let p = u32(d, e + 16); const files = {};
+    for (let i = 0; i < n; i++) {
+      if (u32(d, p) !== 0x02014b50) break;
+      const nl = u16(d, p + 28), el = u16(d, p + 30), cl = u16(d, p + 32);
+      files[td.decode(d.subarray(p + 46, p + 46 + nl))] = { method: u16(d, p + 10), csize: u32(d, p + 20), lho: u32(d, p + 42) };
+      p += 46 + nl + el + cl;
+    }
+    return {
+      files,
+      async read(name) {
+        const f = files[name]; if (!f) return null;
+        const start = f.lho + 30 + u16(d, f.lho + 26) + u16(d, f.lho + 28);
+        const raw = d.subarray(start, start + f.csize);
+        return td.decode(f.method === 0 ? raw : await inflateRaw(raw));
+      }
+    };
+  }
+  const decodeXml = s => s
+    .replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (m, g) => {
+      g = g.toLowerCase();
+      if (g[0] === '#') return String.fromCodePoint(g[1] === 'x' ? parseInt(g.slice(2), 16) : parseInt(g.slice(1), 10));
+      return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[g];
+    })
+    .replace(/_x([0-9a-fA-F]{4})_/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+  const attr = (s, n) => { const m = new RegExp('(?:^|\\s)' + n + '="([^"]*)"').exec(s); return m ? decodeXml(m[1]) : null; };
+  const colIdx = ref => { let n = 0; for (const ch of ref) { const c = ch.charCodeAt(0); if (c >= 65 && c <= 90) n = n * 26 + c - 64; else break; } return n - 1; };
+
+  function isDateFmt(id, code) {
+    if ((id >= 14 && id <= 22) || (id >= 45 && id <= 47) || (id >= 27 && id <= 36) || (id >= 50 && id <= 58)) return true;
+    if (!code) return false;
+    const c = code.replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '').replace(/\\./g, '');
+    return /[ymdhs]/i.test(c) && !/general/i.test(c);
+  }
+
+  async function openWorkbook(buf) {
+    const zip = await readZip(buf);
+    const wbXml = await zip.read('xl/workbook.xml');
+    if (!wbXml) throw new Error('xl/workbook.xml missing – is this an .xlsx file?');
+    const date1904 = /<workbookPr\b[^>]*date1904="(1|true)"/i.test(wbXml);
+    const relsXml = (await zip.read('xl/_rels/workbook.xml.rels')) || '';
+    const rels = {};
+    for (const m of relsXml.matchAll(/<Relationship\b[^>]*>/g)) {
+      const t = attr(m[0], 'Target'); if (t) rels[attr(m[0], 'Id')] = t.startsWith('/') ? t.slice(1) : 'xl/' + t;
+    }
+    const sheets = [];
+    for (const m of wbXml.matchAll(/<sheet\b[^>]*>/g)) sheets.push({ name: attr(m[0], 'name'), path: rels[attr(m[0], 'r:id')] });
+    let sst = null, dateXf = null;
+    async function loadShared() {
+      if (sst) return;
+      sst = [];
+      const x = await zip.read('xl/sharedStrings.xml');
+      if (x) for (const m of x.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)) {
+        const body = m[1].replace(/<rPh\b[\s\S]*?<\/rPh>/g, '');
+        let s = ''; for (const t of body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)) s += decodeXml(t[1]);
+        sst.push(s);
+      }
+      dateXf = [];
+      const st = await zip.read('xl/styles.xml');
+      if (st) {
+        const custom = {};
+        for (const m of st.matchAll(/<numFmt\b[^>]*>/g)) custom[attr(m[0], 'numFmtId')] = attr(m[0], 'formatCode');
+        const cx = /<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(st);
+        if (cx) for (const m of cx[1].matchAll(/<xf\b[^>]*>/g)) { const id = parseInt(attr(m[0], 'numFmtId') || '0', 10); dateXf.push(isDateFmt(id, custom[id])); }
+      }
+    }
+    const serial2date = v => new Date(Math.round(((v - (date1904 ? 24107 : 25569)) * 86400000) / 60000) * 60000);
+    return {
+      sheetNames: sheets.map(s => s.name),
+      has: name => sheets.some(s => s.name.trim().toLowerCase() === name.toLowerCase()),
+      async getRows(name) {
+        const sh = sheets.find(s => s.name.trim().toLowerCase() === name.toLowerCase());
+        if (!sh || !sh.path) return null;
+        await loadShared();
+        const xml = await zip.read(sh.path); if (!xml) return null;
+        const rows = [];
+        for (const rm of xml.matchAll(/<row\b([^>]*)>([\s\S]*?)<\/row>/g)) {
+          const rn = parseInt(attr(rm[1], 'r') || '0', 10) - 1;
+          const row = [];
+          for (const cm of rm[2].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+            const a = cm[1], inner = cm[2] || '';
+            const ref = attr(a, 'r'), t = attr(a, 't'), s = attr(a, 's');
+            const ci = ref ? colIdx(ref) : row.length;
+            const vm = /<v>([\s\S]*?)<\/v>/.exec(inner);
+            let val = null;
+            if (t === 'inlineStr') { val = ''; for (const x of inner.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)) val += decodeXml(x[1]); }
+            else if (vm) {
+              const raw = vm[1];
+              if (t === 's') val = sst[parseInt(raw, 10)];
+              else if (t === 'str') val = decodeXml(raw);
+              else if (t === 'b') val = raw === '1';
+              else if (t === 'e') val = null;
+              else { const num = parseFloat(raw); val = (s != null && dateXf[+s]) ? serial2date(num) : num; }
+            }
+            row[ci] = val;
+          }
+          rows[rn] = row;
+        }
+        for (let i = 0; i < rows.length; i++) if (!rows[i]) rows[i] = [];
+        return rows;
+      }
+    };
+  }
+
+  /* ---------- helpers ---------- */
+  const norm = h => String(h == null ? '' : h).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const str = v => v == null ? '' : (v instanceof Date ? '' : String(v)).trim();
+  const isTrue = v => v === true || v === 1 || /^(true|yes|y|1|x|exclude|excluded)$/i.test(String(v == null ? '' : v).trim());
+  const validDT = d => d instanceof Date && !isNaN(d) && d.getUTCFullYear() >= 2000;
+  const hm = d => p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes());
+  const dmy = d => p2(d.getUTCDate()) + '-' + MON[d.getUTCMonth()] + '-' + d.getUTCFullYear();
+  const dayName = d => DOW[d.getUTCDay()];
+  const icsDT = d => d.getUTCFullYear() + p2(d.getUTCMonth() + 1) + p2(d.getUTCDate()) + 'T' + p2(d.getUTCHours()) + p2(d.getUTCMinutes()) + '00';
+  const range = (s, e) => hm(s) + ' - ' + ((hm(e) === '00:00' && e > s) ? '24:00' : hm(e));
+  const htmlEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const icsEsc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  function fold(line) {
+    const out = []; let cur = '', bytes = 0, limit = 75;
+    for (const ch of line) {
+      const b = te.encode(ch).length;
+      if (bytes + b > limit) { out.push(cur); cur = ''; bytes = 0; limit = 74; }
+      cur += ch; bytes += b;
+    }
+    out.push(cur);
+    return out.join('\r\n ');
+  }
+  const table = rows => {
+    if (!rows || !rows.length) return [];
+    const hdr = (rows[0] || []).map(norm);
+    return rows.slice(1).map(r => { const o = {}; hdr.forEach((h, i) => { if (h && !(h in o)) o[h] = r[i]; }); return o; });
+  };
+  const keyStarts = (o, p) => { const k = Object.keys(o).find(k => k.startsWith(p)); return k ? o[k] : undefined; };
+
+  /* ---------- regions ---------- */
+  const REGIONS = {
+    EU: { label: 'EU', prefixes: ['EU'] },
+    APAC: { label: 'APAC', prefixes: ['APAC'] },
+    AU: { label: 'AU', prefixes: ['AU'] },
+    NA: { label: 'NA', prefixes: ['NA'] },
+    OTHERS: { label: 'Others (SAP / CPFS)', prefixes: ['SAP', 'CPFS'] }
+  };
+  const prefixOf = key => String(key).toUpperCase().split(/[_\-\s]/)[0];
+  const tokenOf = key => { const m = /(?:^|[_\-])(PD\d+)$/i.exec(String(key).trim()); return m ? m[1].toUpperCase() : null; };
+
+  /* ---------- assignment sheet ---------- */
+  function parseAssignments(rows) {
+    const items = [];
+    for (const o of table(rows)) {
+      const key = str(o.pdnumber); if (!key) continue;
+      const cs = o.startcet, ce = o.endcet, is = o.startist, ie = o.endist;
+      const valid = validDT(cs) && validDT(ce);
+      let window = str(o.localwindowregiontime).replace(/^\w{3}\s+\d{1,2}-\w{3}\s+/, '').trim();
+      items.push({
+        key, prefix: prefixOf(key), token: tokenOf(key),
+        cetStart: cs, cetEnd: ce, istStart: validDT(is) ? is : null, istEnd: validDT(ie) ? ie : null,
+        chg: str(o.chgnumber), assignee: str(o.assignee), backup: str(o.backuppatchsupport),
+        comments: str(o.comments), folder: str(o.sharepointfolder), window, valid,
+        invalidReason: !valid ? 'no date/time in sheet' : (!tokenOf(key) ? 'no PD number to match' : '')
+      });
+    }
+    return items;
+  }
+
+  /* ---------- server sheets ---------- */
+  const EMAIL_RE = /[A-Za-z0-9._%+'\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}/g;
+  function extractEmails(vals) {
+    const set = new Set();
+    for (const v of vals) { if (v == null) continue; for (const m of String(v).matchAll(EMAIL_RE)) set.add(m[0].toLowerCase()); }
+    return set;
+  }
+  function collect(rows, token, kind) {
+    const included = [], excluded = [], emails = new Set(), envs = new Set(), pdStrings = new Set(), dates = [];
+    let cpu = 0; const seen = new Set();
+    for (const o of rows) {
+      const pdStr = str(o.pdnumbers); if (!pdStr) continue;
+      if (pdStr.split('|')[0].trim().toUpperCase() !== token) continue;
+      const host = str(o.hostname); if (!host) continue;
+      const hk = host.toLowerCase(); if (seen.has(hk)) continue; seen.add(hk);
+      pdStrings.add(pdStr);
+      if (isTrue(o.excluded)) { excluded.push(host); continue; }
+      included.push(host);
+      const pd = keyStarts(o, 'patchdate'); if (validDT(pd)) dates.push(pd);
+      for (const e of extractEmails([o.additionalemail, o.serverownermail, o.groupmailaddress])) emails.add(e);
+      const en = str(o.envstatus); if (en) envs.add(en.toUpperCase());
+      const cp = kind === 'infra' ? o.cpusocket : o.cpu; if (str(cp)) cpu++;
+    }
+    return { included: included.sort(), excluded, emails, envs, pdStrings: [...pdStrings], dates, cpu };
+  }
+
+  /* ---------- build one invite ---------- */
+  const normW = s => String(s).toUpperCase().replace(/[–—]/g, '-').replace(/\s+/g, '');
+  function parseChg(s) {
+    const t = String(s || '').trim(); if (!t) return '';
+    const m = t.match(/CHG\d+(?:-CTASK\d+)?/gi);
+    return m ? [...new Set(m.map(x => x.toUpperCase()))].join(' / ') : t;
+  }
+  function build(item, regionKey, chgInput, tables, cfg) {
+    const warnings = [], errors = [];
+    const region = REGIONS[regionKey];
+    const regionLabel = regionKey === 'OTHERS' ? item.prefix : region.label;
+    if (!item.valid) errors.push('Skipped: ' + item.invalidReason + '.');
+    if (!item.token) errors.push('Skipped: PD number cannot be read from "' + item.key + '".');
+    let chg = parseChg(chgInput); let chgFromSheet = false;
+    if (!chg && item.chg) { chg = parseChg(item.chg); chgFromSheet = true; }
+    if (!chg) errors.push('Change number is required.');
+    if (cfg.mode === 'request' && !/@/.test(cfg.organizerEmail || '')) errors.push('Organizer e-mail is required in "Meeting request" mode – enter your e-mail in the field in step 3 and click Create again.');
+    if (errors.length) return { item, errors, warnings };
+
+    const cmp = collect(tables.cmp, item.token, 'cmp');
+    const cloud = collect(tables.cloud, item.token, 'cloud');
+    const infra = collect(tables.infra, item.token, 'infra');
+    const total = cmp.included.length + cloud.included.length + infra.included.length;
+    if (!total) warnings.push('No servers to patch found for ' + item.token + ' in the patching sheet. Check that the right sheet is loaded for ' + regionLabel + '.');
+    if (chgFromSheet) warnings.push('Change number taken from the assignment sheet (field was empty).');
+
+    const sheetStr = [...cmp.pdStrings, ...cloud.pdStrings, ...infra.pdStrings][0];
+    if (sheetStr && item.window.startsWith('LIN|')) {
+      const rest = sheetStr.split('|').slice(1).join('|');
+      if (normW(rest) !== normW(item.window)) warnings.push('Window differs: patching sheet "' + rest + '" vs assignment sheet "' + item.window + '".');
+    }
+    const sd = [...cmp.dates, ...cloud.dates, ...infra.dates][0];
+    if (sd && sd.getTime() !== item.cetStart.getTime()) warnings.push('Patch date in patching sheet (' + dmy(sd) + ' ' + hm(sd) + ') differs from assignment sheet (' + dmy(item.cetStart) + ' ' + hm(item.cetStart) + ').');
+
+    const emails = new Set([...cmp.emails, ...cloud.emails, ...infra.emails]);
+    const emailList = [...emails].sort();
+
+    const useIST = cfg.tz === 'IST' && item.istStart && item.istEnd;
+    if (cfg.tz === 'IST' && !useIST) warnings.push('No IST times in sheet – CET used.');
+    const evS = useIST ? item.istStart : item.cetStart, evE = useIST ? item.istEnd : item.cetEnd;
+
+    const winCET = dayName(item.cetStart) + ' ' + dmy(item.cetStart) + ' ' + range(item.cetStart, item.cetEnd) + ' CET';
+    const winIST = item.istStart ? dmy(item.istStart) + ' ' + range(item.istStart, item.istEnd) + ' IST' : '';
+    const lin = item.window.startsWith('LIN|');
+    const label = lin ? item.token + '|' + item.window : item.key + '|' + range(item.cetStart, item.cetEnd) + ' CET';
+    let env = '';
+    if (lin) { const seg = (item.window.split('|')[1] || '').toUpperCase(); env = seg === 'NPROD' ? 'NONPROD' : seg; }
+    if (!env) { const e = new Set([...cmp.envs, ...cloud.envs, ...infra.envs]); env = [...e].join('/'); }
+    const month = item.cetStart.getUTCFullYear() + ' ' + MON[item.cetStart.getUTCMonth()];
+    const subject = label + ' of ' + chg + ' - ' + (env ? env + ' - ' : '') + month + ' HC Linux FULL Patching ' + regionLabel;
+    const assignee = item.assignee || 'Not assigned';
+    const link = item.folder && /^https?:/i.test(item.folder) ? item.folder :
+      (cfg.linkTemplate || '').replace('{REGION}', item.prefix).replace('{YYYY}', item.cetStart.getUTCFullYear()).replace('{Mon}', MON[item.cetStart.getUTCMonth()]);
+    const counts = { cmp: cmp.included.length, cloud: cloud.included.length, infra: infra.included.length, cpu: cmp.cpu + infra.cpu };
+    const excl = cmp.excluded.length + cloud.excluded.length + infra.excluded.length;
+
+    const HDR = '----------------This is an automated event by replying to this you can contact with the responsible team.----------------';
+    const FTR = '----------------This is an automated message by replying to this you can contact with the responsible team.----------------';
+    const srvLine = (n, a) => n + ' (' + a.length + '): ' + (a.length ? a.join(', ') : '-');
+    const L = [HDR, 'Please update the', '----------FULL----------', 'and kernel patches on servers,', '',
+      'PLEASE DO NOT FORGET TO PATCH THE FOLLOWINGS:', '',
+      'Change: ' + chg, 'Assignee: ' + assignee];
+    if (item.backup) L.push('Backup/Patch support: ' + item.backup);
+    L.push('Patch window: ' + winCET + (winIST ? '  (' + winIST + ')' : ''));
+    if (item.comments) L.push('Comments: ' + item.comments);
+    L.push('', 'counts:', 'PD# | CMP | CLOUD | INFRA | CPU', label + ' | ' + counts.cmp + ' | ' + counts.cloud + ' | ' + counts.infra + ' | ' + counts.cpu, '');
+    if (cfg.includeServers) L.push('Servers to patch:', srvLine('CMP', cmp.included), srvLine('CLOUD', cloud.included), srvLine('INFRA', infra.included), '');
+    L.push('Please see mailing list:', '', emailList.join(';'), '', 'See the patching list in the following link:', link, '',
+      'Filter to "include" and the ' + label, '', 'Please check the Patch Plan what kind of environment you need to patch', '', FTR);
+    const text = L.join('\n');
+
+    const td_ = (bg, fg, t) => '<td style="padding:2px 10px;background-color:' + bg + (fg ? ';color:' + fg : '') + ';text-align:center">' + t + '</td>';
+    let H = '<html><body style="font-family:Calibri,Arial,sans-serif;font-size:11pt">' +
+      '<p>' + htmlEsc(HDR) + '</p>' +
+      '<p>Please update the <span style="background-color:#ff0000;color:#ffff00">----------FULL----------</span> and kernel patches on servers,</p>' +
+      '<p><b>PLEASE DO NOT FORGET TO PATCH THE FOLLOWINGS:</b></p>' +
+      '<p>Change: <b>' + htmlEsc(chg) + '</b><br>Assignee: <b>' + htmlEsc(assignee) + '</b>' +
+      (item.backup ? '<br>Backup/Patch support: ' + htmlEsc(item.backup) : '') +
+      '<br>Patch window: ' + htmlEsc(winCET + (winIST ? '  (' + winIST + ')' : '')) +
+      (item.comments ? '<br>Comments: ' + htmlEsc(item.comments) : '') + '</p>' +
+      '<p>counts:</p><table style="border-collapse:collapse" border="1" cellpadding="3"><tr>' +
+      td_('#D3D3D3', '', 'PD#') + td_('#0099ff', '#ffffff', 'CMP') + td_('#9900cc', '#ffffff', 'CLOUD') + td_('#33cc33', '#ffffff', 'INFRA') + td_('#FFA500', '#ffffff', 'CPU') + '</tr><tr>' +
+      td_('#D3D3D3', '', htmlEsc(label)) + td_('#0099ff', '#ffffff', counts.cmp) + td_('#9900cc', '#ffffff', counts.cloud) + td_('#33cc33', '#ffffff', counts.infra) + td_('#FFA500', '#ffffff', counts.cpu) + '</tr></table>';
+    if (cfg.includeServers) H += '<p><b>Servers to patch:</b><br>' + [['CMP', cmp.included], ['CLOUD', cloud.included], ['INFRA', infra.included]].map(([n, a]) => htmlEsc(srvLine(n, a))).join('<br>') + '</p>';
+    H += '<p>Please see mailing list:</p><p>' + htmlEsc(emailList.join(';')) + '</p>' +
+      '<p>See the patching list in the following link:<br><a href="' + htmlEsc(link) + '">' + htmlEsc(link) + '</a></p>' +
+      '<p>Filter to "include" and the ' + htmlEsc(label) + '</p>' +
+      '<p style="background-color:#ff0000;color:#ffff00">Please check the Patch Plan what kind of environment you need to patch</p>' +
+      '<p>' + htmlEsc(FTR) + '</p></body></html>';
+
+    /* ----- ICS ----- */
+    const tzid = useIST ? 'India Standard Time' : 'Central Europe Standard Time';
+    const vtz = useIST
+      ? ['BEGIN:VTIMEZONE', 'TZID:India Standard Time', 'BEGIN:STANDARD', 'DTSTART:16010101T000000', 'TZOFFSETFROM:+0530', 'TZOFFSETTO:+0530', 'END:STANDARD', 'END:VTIMEZONE']
+      : ['BEGIN:VTIMEZONE', 'TZID:Central Europe Standard Time', 'BEGIN:STANDARD', 'DTSTART:16011028T030000', 'RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'END:STANDARD',
+         'BEGIN:DAYLIGHT', 'DTSTART:16010325T020000', 'RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'END:DAYLIGHT', 'END:VTIMEZONE'];
+    const now = new Date(); const stamp = now.getUTCFullYear() + p2(now.getUTCMonth() + 1) + p2(now.getUTCDate()) + 'T' + p2(now.getUTCHours()) + p2(now.getUTCMinutes()) + p2(now.getUTCSeconds()) + 'Z';
+    const uid = ('HCPATCH-' + item.key + '-' + chg + '-' + icsDT(item.cetStart)).replace(/[^A-Za-z0-9\-_]/g, '') + '@linux-patch-calendar';
+    const dl = cfg.dlEmail || 'linux.operations@allianz.com';
+    const request = cfg.mode === 'request';
+    const V = ['BEGIN:VEVENT', 'ATTENDEE;CN="' + (cfg.dlName || 'LINUX OPERATIONS') + '";RSVP=TRUE:mailto:' + dl, 'CLASS:PUBLIC', 'CREATED:' + stamp,
+      'DESCRIPTION:' + icsEsc(text), 'DTEND;TZID="' + tzid + '":' + icsDT(evE), 'DTSTAMP:' + stamp, 'DTSTART;TZID="' + tzid + '":' + icsDT(evS), 'LAST-MODIFIED:' + stamp];
+    if (request) V.push('ORGANIZER;CN="' + (cfg.organizerName || cfg.organizerEmail) + '":mailto:' + cfg.organizerEmail);
+    V.push('PRIORITY:5', 'SEQUENCE:0', 'SUMMARY:' + icsEsc(subject), 'TRANSP:TRANSPARENT', 'UID:' + uid,
+      'X-ALT-DESC;FMTTYPE=text/html:' + icsEsc(H), 'X-MICROSOFT-CDO-BUSYSTATUS:FREE', 'X-MICROSOFT-CDO-IMPORTANCE:1', 'X-MICROSOFT-CDO-INTENDEDSTATUS:FREE',
+      'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'END:VALARM', 'END:VEVENT');
+    const head = ['BEGIN:VCALENDAR', 'PRODID:-//HC Linux//Patch Calendar Builder//EN', 'VERSION:2.0'];
+    if (request) head.push('METHOD:REQUEST', 'X-MS-OLK-FORCEINSPECTOROPEN:TRUE');
+    const ics = head.concat(vtz, V, ['END:VCALENDAR']).map(fold).join('\r\n') + '\r\n';
+    const fileName = (item.key + '_' + chg).replace(/[^A-Za-z0-9\-_]+/g, '_') + '.ics';
+
+    return { item, errors, warnings, subject, label, chg, assignee, counts, excluded: excl, emails: emailList, servers: { cmp: cmp.included, cloud: cloud.included, infra: infra.included },
+      winCET, winIST, tz: useIST ? 'IST' : 'CET', link, text, ics, fileName };
+  }
+
+  /* ---------- zip (store) ---------- */
+  const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = crcT[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function makeZip(files) {
+    const parts = [], cen = []; let off = 0;
+    const now = new Date(); const dt = ((now.getFullYear() - 1980) << 9 | (now.getMonth() + 1) << 5 | now.getDate()) & 0xFFFF, tm = (now.getHours() << 11 | now.getMinutes() << 5 | (now.getSeconds() >> 1)) & 0xFFFF;
+    for (const f of files) {
+      const nm = te.encode(f.name), data = te.encode(f.content), crc = crc32(data);
+      const lh = new DataView(new ArrayBuffer(30)); lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, tm, true); lh.setUint16(12, dt, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), nm, data);
+      const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, tm, true); ch.setUint16(14, dt, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+      cen.push(new Uint8Array(ch.buffer), nm);
+      off += 30 + nm.length + data.length;
+    }
+    const cenSize = cen.reduce((a, b) => a + b.length, 0);
+    const end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cenSize, true); end.setUint32(16, off, true);
+    return new Blob([...parts, ...cen, new Uint8Array(end.buffer)], { type: 'application/zip' });
+  }
+
+  return { openWorkbook, parseAssignments, table, build, makeZip, REGIONS, hm, dmy, dayName, range, MON };
+})();
+if (typeof module !== 'undefined') module.exports = CORE;
+
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const state = { items: null, tables: null, region: 'EU', results: [] };
+const DEF_LINK = 'https://allianzms.sharepoint.com/teams/DE1214-502691/Shared%20Documents/HC-Linux/Patch%20Management/{REGION}/CMP_CLOUD/{YYYY}/{Mon}';
+$('link').value = DEF_LINK;
+
+/* settings persistence */
+const SKEYS = ['orgName','orgEmail','dlEmail','dlName','tz','mode','link'];
+try { const s = JSON.parse(localStorage.getItem('hcPatchCal') || '{}'); SKEYS.forEach(k => { if (s[k] != null && $(k)) $(k).value = s[k]; }); if (s.inclSrv != null) $('inclSrv').checked = s.inclSrv; } catch (e) {}
+const saveSettings = () => { try { const s = {}; SKEYS.forEach(k => s[k] = $(k).value); s.inclSrv = $('inclSrv').checked; localStorage.setItem('hcPatchCal', JSON.stringify(s)); } catch (e) {} };
+[...SKEYS, 'inclSrv'].forEach(k => $(k).addEventListener('change', saveSettings));
+
+/* environments */
+const envBox = $('envs');
+Object.entries(CORE.REGIONS).forEach(([k, r]) => {
+  const l = document.createElement('label');
+  l.innerHTML = '<input type="radio" name="env" value="' + k + '"' + (k === 'EU' ? ' checked' : '') + '><span>' + esc(r.label) + '</span>';
+  envBox.appendChild(l);
+});
+envBox.addEventListener('change', e => { state.region = e.target.value; renderPDs(); });
+
+/* file loading */
+function wireDrop(dropId, inputId, handler) {
+  const d = $(dropId), i = $(inputId);
+  d.addEventListener('click', () => i.click());
+  i.addEventListener('change', () => i.files[0] && handler(i.files[0]));
+  ['dragenter','dragover'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.remove('over'); }));
+  d.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) handler(f); });
+}
+const line = (cls, t) => '<div class="' + cls + '">' + (cls === 'ok' ? '✓ ' : cls === 'bad' ? '✗ ' : '• ') + esc(t) + '</div>';
+
+async function loadAssign(file) {
+  const st = $('stA'); st.innerHTML = line('muted', 'Reading ' + file.name + ' …'); state.items = null;
+  try {
+    const wb = await CORE.openWorkbook(await file.arrayBuffer());
+    const rows = await wb.getRows('Assignments');
+    if (!rows) { st.innerHTML = line('bad', 'Tab “Assignments” not found. Tabs: ' + wb.sheetNames.join(', ')); return; }
+    const items = CORE.parseAssignments(rows);
+    if (!items.length) { st.innerHTML = line('bad', 'No rows with a “PD Number” found.'); return; }
+    state.items = items; $('dropA').classList.add('done');
+    const cnt = {}; items.forEach(i => cnt[i.prefix] = (cnt[i.prefix] || 0) + 1);
+    st.innerHTML = line('ok', file.name) + line('ok', items.length + ' PD rows: ' + Object.entries(cnt).map(([k, v]) => k + ' ' + v).join(', '));
+    if (!cnt.NA) st.innerHTML += line('warn', 'No NA_ rows in this sheet.');
+  } catch (e) { st.innerHTML = line('bad', e.message); }
+  renderPDs(); refreshGo();
+}
+async function loadServers(file) {
+  const st = $('stS'); st.innerHTML = line('muted', 'Reading ' + file.name + ' …'); state.tables = null;
+  try {
+    const wb = await CORE.openWorkbook(await file.arrayBuffer());
+    const t = {}; let html = line('ok', file.name); let missing = false;
+    for (const [k, name] of [['cmp','CMP Patch'],['cloud','Cloud Patch'],['infra','Infra Patch']]) {
+      const rows = await wb.getRows(name);
+      if (!rows) { t[k] = []; html += line('bad', 'Tab “' + name + '” not found'); missing = true; }
+      else { t[k] = CORE.table(rows).filter(o => Object.values(o).some(v => v != null && v !== '')); html += line('ok', name + ': ' + t[k].length + ' rows'); }
+    }
+    if (t.cmp.length + t.cloud.length + t.infra.length === 0) { st.innerHTML = html; return; }
+    state.tables = t; $('dropS').classList.add('done'); st.innerHTML = html;
+  } catch (e) { st.innerHTML = line('bad', e.message); }
+  refreshGo();
+}
+wireDrop('dropA', 'fileA', loadAssign); wireDrop('dropS', 'fileS', loadServers);
+
+/* PD list */
+function renderPDs() {
+  const box = $('pdlist');
+  if (!state.items) { box.hidden = true; return; }
+  const pre = CORE.REGIONS[state.region].prefixes;
+  const list = state.items.filter(i => pre.includes(i.prefix));
+  box.hidden = false;
+  if (!list.length) { box.innerHTML = '<div style="padding:12px" class="warn">No “' + pre.map(p => p + '_PD…').join(' / ') + '” rows in the assignment sheet.</div>'; $('pdInfo').textContent = ''; refreshGo(); return; }
+  list.sort((a, b) => (a.cetStart && b.cetStart ? a.cetStart - b.cetStart : 0) || a.key.localeCompare(b.key, undefined, { numeric: true }));
+  $('pdInfo').textContent = list.length + ' PD(s) found';
+  box.innerHTML = list.map((i, n) => {
+    const dis = !i.valid || !i.token;
+    const when = i.valid ? CORE.dayName(i.cetStart) + ' ' + CORE.dmy(i.cetStart) + ' ' + CORE.range(i.cetStart, i.cetEnd) + ' CET' : i.invalidReason;
+    return '<div class="pd' + (dis ? ' dis' : '') + '" data-k="' + esc(i.key) + '"><input type="checkbox" class="sel"' + (dis ? ' disabled' : '') + '><b>' + esc(i.key) + '</b>' +
+      '<span>' + esc(when) + ' <span class="muted">· ' + esc(i.assignee || 'Not assigned') + '</span></span>' +
+      '<span class="x"><input type="text" class="own" placeholder="' + (i.chg ? esc(i.chg) : 'own CHG (optional)') + '"' + (dis ? ' disabled' : '') + '></span></div>';
+  }).join('');
+  box.querySelectorAll('.sel').forEach(c => c.addEventListener('change', refreshGo));
+  refreshGo();
+}
+$('selAll').onclick = () => { document.querySelectorAll('#pdlist .sel:not(:disabled)').forEach(c => c.checked = true); refreshGo(); };
+$('selNone').onclick = () => { document.querySelectorAll('#pdlist .sel').forEach(c => c.checked = false); refreshGo(); };
+$('chg').addEventListener('input', refreshGo);
+
+function refreshGo() {
+  const n = document.querySelectorAll('#pdlist .sel:checked').length;
+  $('go').disabled = !(state.items && state.tables && n);
+  $('goInfo').textContent = !state.items || !state.tables ? 'Load both files first.' : (n ? n + ' PD(s) selected' : 'Select at least one PD.');
+}
+
+/* create */
+function download(name, content, type) {
+  const b = content instanceof Blob ? content : new Blob([content], { type: type || 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+$('go').onclick = () => {
+  const cfg = { mode: $('mode').value, tz: $('tz').value, organizerName: $('orgName').value.trim(), organizerEmail: $('orgEmail').value.trim(),
+    dlEmail: $('dlEmail').value.trim(), dlName: $('dlName').value.trim(), includeServers: $('inclSrv').checked, linkTemplate: $('link').value.trim() };
+  saveSettings();
+  const common = $('chg').value.trim();
+  state.results = [];
+  document.querySelectorAll('#pdlist .pd').forEach(row => {
+    if (!row.querySelector('.sel').checked) return;
+    const item = state.items.find(i => i.key === row.dataset.k);
+    const own = row.querySelector('.own').value.trim();
+    state.results.push(CORE.build(item, state.region, own || common, state.tables, cfg));
+  });
+  const needOrg = state.results.some(r => r.errors.some(e => /Organizer e-mail/.test(e)));
+  $('orgEmail').classList.toggle('invalid', needOrg);
+  renderResults();
+  if (needOrg) { $('orgEmail').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('orgEmail').focus(); }
+};
+$('orgEmail').addEventListener('input', () => $('orgEmail').classList.remove('invalid'));
+function renderResults() {
+  const out = $('out'); out.innerHTML = '';
+  state.results.forEach((r, idx) => {
+    const d = document.createElement('div');
+    if (r.errors.length) {
+      d.className = 'res e';
+      d.innerHTML = '<b>' + esc(r.item.key) + '</b>' + r.errors.map(e => '<div class="bad">✗ ' + esc(e) + '</div>').join('');
+    } else {
+      d.className = 'res';
+      d.innerHTML = '<div class="subj">' + esc(r.subject) + '</div>' +
+        '<div class="note">' + esc(r.winCET) + (r.winIST ? ' · ' + esc(r.winIST) : '') + ' · event in ' + r.tz + ' · assignee: <b>' + esc(r.assignee) + '</b></div>' +
+        '<div class="chips"><span class="chip c1">CMP ' + r.counts.cmp + '</span><span class="chip c2">CLOUD ' + r.counts.cloud + '</span><span class="chip c3">INFRA ' + r.counts.infra + '</span><span class="chip c4">CPU ' + r.counts.cpu + '</span>' +
+        '<span class="chip">' + r.emails.length + ' unique e-mails</span><span class="chip">' + r.excluded + ' excluded (left out)</span></div>' +
+        r.warnings.map(w => '<div class="warn">⚠ ' + esc(w) + '</div>').join('') +
+        '<div class="row" style="margin-top:8px"><button class="p dl" data-i="' + idx + '">Download .ics</button><button class="cp" data-i="' + idx + '">Copy body text</button><button class="cm" data-i="' + idx + '">Copy mailing list</button></div>' +
+        '<details><summary>Show invite body</summary><pre>' + esc(r.text) + '</pre></details>';
+    }
+    out.appendChild(d);
+  });
+  const okc = state.results.filter(r => !r.errors.length).length;
+  $('zip').hidden = okc < 2;
+  out.querySelectorAll('.dl').forEach(b => b.onclick = () => { const r = state.results[b.dataset.i]; download(r.fileName, r.ics); });
+  const copy = (t, b) => { navigator.clipboard.writeText(t).then(() => { const o = b.textContent; b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = o, 1200); }).catch(() => alert('Copy failed – select the text in “Show invite body”.')); };
+  out.querySelectorAll('.cp').forEach(b => b.onclick = () => copy(state.results[b.dataset.i].text, b));
+  out.querySelectorAll('.cm').forEach(b => b.onclick = () => copy(state.results[b.dataset.i].emails.join(';'), b));
+}
+$('zip').onclick = () => {
+  const files = state.results.filter(r => !r.errors.length).map(r => ({ name: r.fileName, content: r.ics }));
+  download('patch-invites_' + state.region + '.zip', CORE.makeZip(files), 'application/zip');
+};
+refreshGo();
+})();
+</script>
+</body>
+</html>

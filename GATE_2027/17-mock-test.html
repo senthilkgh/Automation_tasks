@@ -1,0 +1,437 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mock test | GATE ECE Guide</title><style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2233;--mut:#5b6478;--acc:#1f4fd8;--acc2:#e8eefc;--line:#dfe3ee;--good:#0b7a4b;--warn:#b45309;--warnbg:#fff4e0;--goodbg:#e6f6ee}
+@media (prefers-color-scheme:dark){:root{--bg:#10131c;--card:#181c28;--ink:#e8ecf6;--mut:#9aa4bd;--acc:#7da2ff;--acc2:#1d2640;--line:#2a3144;--good:#5fd39a;--warn:#f5b45c;--warnbg:#2c2414;--goodbg:#13281f}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.nav{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nav a{font-size:13px;padding:5px 10px;border-radius:999px;color:var(--mut);text-decoration:none;border:1px solid transparent}
+.nav a:hover{border-color:var(--line);color:var(--ink)}.nav a.on{background:var(--acc2);color:var(--acc);font-weight:600}
+.nav .brand{font-weight:700;color:var(--ink);margin-right:8px}
+main{max-width:900px;margin:0 auto;padding:28px 16px 70px}
+h1{font-size:30px;line-height:1.25;margin:.2em 0 .3em}h2{font-size:21px;margin:1.8em 0 .5em;padding-top:.2em}h3{font-size:17px;margin:1.2em 0 .3em}
+.lead{color:var(--mut);font-size:17px}.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--acc2);color:var(--acc);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.grid a.card{text-decoration:none;color:inherit;margin:0}.grid a.card:hover{border-color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--card)}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--acc2)}
+.scroll{overflow-x:auto;border-radius:10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0}
+summary{cursor:pointer;padding:14px 18px;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}
+summary .qn{color:var(--acc);margin-right:8px}details[open] summary{border-bottom:1px solid var(--line)}
+.ans{padding:14px 18px}.ans b{color:var(--good)}
+.note{background:var(--warnbg);border-left:4px solid var(--warn);padding:10px 14px;border-radius:8px;margin:14px 0;font-size:15px}
+.tip{background:var(--goodbg);border-left:4px solid var(--good);padding:10px 14px;border-radius:8px;margin:14px 0;font-size:15px}
+.bar{height:10px;background:var(--acc);border-radius:6px}.barwrap{background:var(--acc2);border-radius:6px;min-width:120px}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:40px}.pager a{padding:10px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--acc);background:var(--card)}
+ul{padding-left:22px}li{margin:4px 0}footer{color:var(--mut);font-size:13px;margin-top:36px}
+@media print{header.top,.pager{display:none}details{border:none}details>*{display:block}}
+</style></head><body><header class="top"><nav class="nav"><span class="brand">GATE ECE Guide</span><a href="index.html">Home</a><a href="01-exam-overview.html">1 Exam overview</a><a href="02-how-papers-are-set.html">2 How questions are set</a><a href="03-seven-year-analysis.html">3 7-year analysis</a><a href="04-important-subjects.html">4 Important subjects</a><a href="05-math.html">05 Eng. Maths</a><a href="06-networks.html">06 Networks</a><a href="07-signals.html">07 Signals</a><a href="08-devices.html">08 Devices</a><a href="09-analog.html">09 Analog</a><a href="10-digital.html">10 Digital</a><a href="11-control.html">11 Control</a><a href="12-comm.html">12 Comm</a><a href="13-em.html">13 EM</a><a href="14-aptitude.html">14 Aptitude</a><a href="15-study-strategy.html">15 Study strategy</a><a href="16-resources.html">16 Papers & resources</a><a href="17-mock-test.html" class=on>17 Mock test</a></nav></header><main><style>
+body.testing header.top,body.testing footer,body.testing .pager{display:none}
+body.testing main{max-width:1250px;padding:10px 12px}
+#intro .card ul{margin:6px 0}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:8px}
+.btn:hover{border-color:var(--acc)}.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}.btn.dng{background:#c0392b;color:#fff;border-color:#c0392b}.btn:disabled{opacity:.5;cursor:default}
+.bigstart{font-size:18px;padding:12px 26px}
+#bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;position:sticky;top:0;z-index:6}
+#timer{font:700 22px ui-monospace,Menlo,Consolas,monospace;padding:2px 12px;border-radius:8px;background:var(--acc2);color:var(--acc)}
+#timer.low{background:#fde8e6;color:#c0392b}
+#layout{display:grid;grid-template-columns:1fr 290px;gap:12px;margin-top:10px}
+@media(max-width:860px){#layout{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.tabs button{font:inherit;padding:6px 14px;border-radius:8px 8px 0 0;border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer}.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#qcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-height:340px}
+.qhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px;font-size:14px;color:var(--mut)}
+.qtext{font-size:17px;margin:10px 0 14px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:8px;margin:7px 0;cursor:pointer}
+.opt:hover{border-color:var(--acc)}.opt input{margin-top:5px}.opt.sel{background:var(--acc2);border-color:var(--acc)}
+#nat{font:600 20px ui-monospace,Menlo,monospace;padding:8px 12px;width:240px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.keypad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;margin-top:10px}.keypad button{padding:10px 0;font:600 17px inherit;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+#pal{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:12px;color:var(--mut);margin-bottom:10px}
+.sq{display:inline-block;width:20px;height:20px;border-radius:4px;vertical-align:middle;margin-right:5px;text-align:center;font-size:11px;line-height:20px;color:#fff}
+.s0{background:#aeb6c8;color:#222}.s1{background:#d9534f}.s2{background:#2e9e5b}.s3{background:#7c4dcc}.s4{background:#7c4dcc;box-shadow:inset 0 0 0 3px #2e9e5b}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#grid button{height:38px;border:2px solid transparent;border-radius:6px;font-weight:600;cursor:pointer;color:#fff}
+#grid button.cur{border-color:var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal.on{display:flex}.mbox{background:var(--card);color:var(--ink);border-radius:14px;padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+#calcd{width:100%;font:600 20px ui-monospace,monospace;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right}
+.ck{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.ck button{padding:10px 0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:15px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}.kpi b{display:block;font-size:26px;color:var(--acc)}
+.big{font-size:46px!important}
+.rv{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px;margin:10px 0}.rv.ok{border-left:5px solid #2e9e5b}.rv.no{border-left:5px solid #d9534f}.rv.na{border-left:5px solid #aeb6c8}
+.tag{font-size:12px;padding:1px 8px;border-radius:999px;background:var(--acc2);color:var(--acc);margin-right:6px}
+.hide{display:none!important}
+</style>
+<div id="intro">
+<span class="pill">Page 17</span><h1>GATE ECE Full-Length Mock Test</h1>
+<p class="lead">A fresh paper every time: new questions and new numbers on every attempt. Timed exactly like GATE: 3 hours, 65 questions, 100 marks.</p>
+<div class="card"><h3 style="margin-top:0">Paper format</h3>
+<div class="scroll"><table><tr><th>Section</th><th>Questions</th><th>Marks</th></tr>
+<tr><td>General Aptitude</td><td>10 (5 × 1-mark + 5 × 2-mark)</td><td>15</td></tr>
+<tr><td>Engineering Mathematics + core ECE (8 subjects)</td><td>55 (25 × 1-mark + 30 × 2-mark)</td><td>85</td></tr>
+<tr><td><b>Total</b></td><td><b>65</b></td><td><b>100</b></td></tr></table></div>
+<h3>Marking scheme</h3>
+<ul><li><b>MCQ:</b> +1 / +2 for a correct answer; −1/3 / −2/3 for a wrong answer.</li><li><b>MSQ</b> (select all that apply): full marks only if you select exactly the correct set. No negative marking, no partial marks.</li><li><b>NAT</b> (numerical): type the number. Small rounding tolerance is allowed. No negative marking.</li></ul>
+<h3>Rules</h3>
+<ul><li>Timer is <b>3:00:00</b> and the test is submitted automatically at 0:00:00.</li><li>Use the question palette on the right to jump between questions. You can mark questions for review.</li><li>A virtual scientific calculator is provided. Keep paper and pencil ready for rough work.</li><li>Do not refresh or close the tab during the test, because the paper and your answers cannot be recovered.</li></ul>
+<p style="font-size:14px;color:var(--mut)">The questions are original and computer-generated to match common GATE patterns. They are for practice and may differ from the real paper in difficulty. Check the answer explanations after the test.</p></div>
+<label style="display:block;margin:14px 0"><input type="checkbox" id="agree"> I have read the instructions and I am ready to begin.</label>
+<button class="btn pri bigstart" id="startBtn" disabled>Start Test (3:00:00)</button>
+<h2>Your previous attempts</h2><div id="hist"><p style="color:var(--mut)">No attempts saved on this device yet.</p></div>
+</div>
+
+<div id="exam" class="hide">
+ <div id="bar"><div><b>GATE ECE Mock</b> <span id="tid" style="color:var(--mut);font-size:13px"></span></div>
+  <div>Time left: <span id="timer">3:00:00</span></div>
+  <div style="display:flex;gap:8px"><button class="btn" id="calcBtn">Calculator</button><button class="btn dng" id="submitBtn">Submit Test</button></div></div>
+ <div id="layout">
+  <div><div class="tabs" id="tabs"></div><div id="qcard"></div></div>
+  <aside id="pal"><div class="legend"><span><i class="sq s0">0</i>Not visited</span><span><i class="sq s1">0</i>Not answered</span><span><i class="sq s2">0</i>Answered</span><span><i class="sq s3">0</i>Marked</span><span style="grid-column:1/3"><i class="sq s4">0</i>Answered &amp; marked (counted)</span></div>
+  <div id="counts" style="font-size:13px;margin-bottom:8px;color:var(--mut)"></div><div id="grid"></div></aside>
+ </div>
+</div>
+
+<div id="result" class="hide"></div>
+
+<div class="modal" id="mSubmit"><div class="mbox"><h3 style="margin-top:0">Submit the test?</h3><div id="sumTxt"></div><div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end"><button class="btn" id="cancelSub">Go back</button><button class="btn dng" id="okSub">Yes, submit</button></div></div></div>
+<div class="modal" id="mCalc"><div class="mbox" style="max-width:380px"><div style="display:flex;justify-content:space-between;align-items:center"><b>Scientific calculator</b><button class="btn" id="calcClose">Close</button></div>
+ <input id="calcd" value="" aria-label="calculator display"><div style="margin:6px 0;font-size:13px"><label><input type="radio" name="ang" value="deg" checked> Degrees</label> &nbsp; <label><input type="radio" name="ang" value="rad"> Radians</label></div><div class="ck" id="ck"></div></div></div>
+
+<script>
+/* GATE ECE mock-test question generator. Every call to buildPaper() draws new templates and new random numbers. */
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const P=a=>a[R(0,a.length-1)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const f=(x,d=2)=>+(+x).toFixed(d);
+const mk=(subj,marks,o)=>Object.assign({subj,marks,sec:subj==='Aptitude'?'GA':'Core'},o);
+function MCQ(subj,marks,text,correct,wrongs,expl){
+  let w=[...new Set(wrongs.filter(x=>x!==correct))].slice(0,3);
+  const opts=shuf([correct,...w]);
+  return mk(subj,marks,{type:'MCQ',text,opts,ans:opts.indexOf(correct),expl});
+}
+function NAT(subj,marks,text,ans,expl,rel=0.01,abs=0){
+  const tol=Math.max(Math.abs(ans)*rel,abs,1e-9);
+  return mk(subj,marks,{type:'NAT',text,ans,tol,expl});
+}
+function MSQ(subj,marks,text,opts,correct,expl){
+  const order=shuf(opts.map((o,i)=>i));
+  return mk(subj,marks,{type:'MSQ',text,opts:order.map(i=>opts[i]),ans:correct.map(c=>order.indexOf(c)).sort((a,b)=>a-b),expl});
+}
+function autoWrong(ans,d,unit){
+  const c=[ans*2,ans/2,ans*1.5,ans+1,ans-1,ans*3,ans*0.75,ans*4,ans+2].map(x=>f(x,d));
+  const seen=new Set([f(ans,d)]),out=[];
+  for(const x of c){ if(!seen.has(x)&&x>=0===ans>=0&&isFinite(x)){seen.add(x);out.push(x+unit);} }
+  return out;
+}
+function NM(subj,marks,text,ans,d,expl,unit=''){
+  const u=unit?' '+unit:'';
+  return MCQ(subj,marks,text,f(ans,d)+u,autoWrong(ans,d,u),expl);
+}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+
+/* ---------- templates: [marks1[], marks2[]] per subject ---------- */
+const T={};
+T.Maths=[[
+ ()=>{const a=R(2,6),b=R(1,a-1);return NAT('Maths',1,`The matrix A = [[${a}, ${b}],[${b}, ${a}]]. What is its larger eigenvalue?`,a+b,`Eigenvalues of [[a,b],[b,a]] are a ± b = ${a-b} and ${a+b}. Larger = <b>${a+b}</b>.`);},
+ ()=>{const n=R(3,6);let fct=1;for(let i=2;i<=n;i++)fct*=i;return NAT('Maths',1,`Evaluate ∫<sub>0</sub><sup>∞</sup> x<sup>${n}</sup> e<sup>−x</sup> dx.`,fct,`This is Γ(${n+1}) = ${n}! = <b>${fct}</b>.`);},
+ ()=>{const a=R(1,5),b=R(1,5),c=R(1,5);return NAT('Maths',1,`Find the divergence of F = ${a}x <b>i</b> + ${b}y <b>j</b> + ${c}z <b>k</b>.`,a+b+c,`div F = ${a} + ${b} + ${c} = <b>${a+b+c}</b>.`);},
+ ()=>{const k=R(3,11),w=6-Math.abs(7-k);return MCQ('Maths',1,`Two fair dice are thrown. The probability that the sum is ${k} is`,`${w}/36`,[1,2,3,4,5,6].filter(x=>x!==w).map(x=>`${x}/36`).slice(0,3),`Number of ways to get ${k} = ${w} out of 36 outcomes ⇒ <b>${w}/36</b>.`);},
+ ()=>{const l=R(1,4);return NAT('Maths',1,`X is Poisson distributed with mean ${l}. Find P(X = 0) (3 decimal places).`,f(Math.exp(-l),3),`P(X=0) = e<sup>−${l}</sup> = <b>${f(Math.exp(-l),3)}</b>.`,0,0.002);},
+ ()=>{const a=R(2,9);let b=R(2,9);while(b===a)b=R(2,9);return MCQ('Maths',1,`lim<sub>x→0</sub> sin(${a}x)/(${b}x) equals`,`${a}/${b}`,[`${b}/${a}`,`${a*b}`,'1','0'],`Using sin(θ)/θ → 1: limit = a/b = <b>${a}/${b}</b>.`);}
+],[
+ ()=>{const p=R(1,5),q=R(1,4),r=R(1,4),s=R(1,5);const tr=p+s,det=p*s-q*r;return NAT('Maths',2,`A = [[${p}, ${q}],[${r}, ${s}]]. If λ₁ and λ₂ are its eigenvalues, find λ₁² + λ₂².`,tr*tr-2*det,`λ₁+λ₂ = trace = ${tr}, λ₁λ₂ = det = ${det}. λ₁²+λ₂² = ${tr}² − 2(${det}) = <b>${tr*tr-2*det}</b>.`);},
+ ()=>{const a=R(1,4),b=R(1,4),r=R(1,3);const v=(a+b)*Math.PI*r*r;return NAT('Maths',2,`Using Green's theorem, find ∮ F·dr for F = (−${a}y, ${b}x) around the circle x²+y² = ${r*r} traversed anticlockwise. (Give answer to 2 decimals.)`,f(v,2),`Curl = ∂Q/∂x − ∂P/∂y = ${b} + ${a} = ${a+b}. Circulation = ${a+b} × area = ${a+b} × π × ${r*r} = <b>${f(v,2)}</b>.`,0.01);},
+ ()=>{const N=R(5,30),x0=R(2,6);const x1=(x0+N/x0)/2;return NAT('Maths',2,`Newton–Raphson is used to find √${N} by solving x² − ${N} = 0, starting at x₀ = ${x0}. Find x₁ (2 decimals).`,f(x1,2),`x₁ = x₀ − (x₀²−${N})/(2x₀) = (x₀ + ${N}/x₀)/2 = <b>${f(x1,2)}</b>.`,0,0.011);},
+ ()=>{const pA=P([30,40,50,60,70]),dA=P([1,2,3]),dB=P([4,5,6]);const v=pA*dA/(pA*dA+(100-pA)*dB);return NAT('Maths',2,`Machine A makes ${pA}% of items with ${dA}% defective; machine B makes the rest with ${dB}% defective. An item picked at random is defective. Find the probability it came from A (3 decimals).`,f(v,3),`Bayes: P(A|D) = (${pA/100}×${dA/100}) / (${pA/100}×${dA/100} + ${(100-pA)/100}×${dB/100}) = <b>${f(v,3)}</b>.`,0,0.003);},
+ ()=>{const a=R(1,4),b=R(1,4),k=R(2,5);return MSQ('Maths',2,`Consider the matrix M = [[${a}, ${a*k}],[${b}, ${b*k}]]. Which of the following statements are TRUE?`,['The determinant of M is zero','The rank of M is 1','M is invertible','Zero is an eigenvalue of M'],[0,1,3],`The second column is ${k} × the first, so det = 0, rank = 1, M is singular and 0 is an eigenvalue. “Invertible” is false.`);}
+]];
+T.Networks=[[
+ ()=>{const a=R(2,12),b=R(2,12);return NAT('Networks',1,`A voltage source feeds a node through R₁ = ${a} Ω, and a resistor R₂ = ${b} Ω connects that node to ground. Find the Thevenin resistance (Ω, 2 decimals) seen looking into the node with the source deactivated.`,f(a*b/(a+b),2),`With the source shorted, R<sub>th</sub> = R₁ ∥ R₂ = ${a}×${b}/${a+b} = <b>${f(a*b/(a+b),2)} Ω</b>.`);},
+ ()=>{const v=P([6,8,10,12,16,20,24]),r=R(2,10);return NAT('Networks',1,`A source has Thevenin voltage ${v} V and Thevenin resistance ${r} Ω. Find the maximum power (W) it can deliver to a load.`,f(v*v/(4*r),2),`P<sub>max</sub> = V<sub>th</sub>²/(4R<sub>th</sub>) = ${v*v}/${4*r} = <b>${f(v*v/(4*r),2)} W</b>.`);},
+ ()=>{const r=R(1,10),c=R(1,10);return NAT('Networks',1,`An RC circuit has R = ${r} kΩ and C = ${c} µF. Find the time constant in ms.`,r*c,`τ = RC = ${r}k × ${c}µ = <b>${r*c} ms</b>.`);},
+ ()=>{const L=P([10,20,50,100]),C=P([0.1,0.5,1,2]);const fr=1/(2*Math.PI*Math.sqrt(L*1e-3*C*1e-6));return NAT('Networks',1,`A series RLC circuit has L = ${L} mH and C = ${C} µF. Find the resonant frequency in Hz (nearest integer).`,fr,`f₀ = 1/(2π√(LC)) = <b>${f(fr,0)} Hz</b>.`);}
+],[
+ ()=>{const V=R(5,20),k=R(1,3);const v=V*(1-Math.exp(-k));return NAT('Networks',2,`A ${V} V step is applied at t = 0 to an RC circuit (capacitor initially uncharged). Find the capacitor voltage at t = ${k}τ (2 decimals).`,f(v,2),`v<sub>C</sub> = V(1 − e<sup>−t/τ</sup>) = ${V}(1 − e<sup>−${k}</sup>) = <b>${f(v,2)} V</b>.`,0.01);},
+ ()=>{const Rr=R(5,25),Lh=P([0.01,0.04,0.09]);const z=Math.sqrt(Lh/1e-6);return NAT('Networks',2,`A series RLC circuit has R = ${Rr} Ω, L = ${Lh*1000} mH and C = 1 µF. Find its quality factor at resonance (2 decimals).`,f(z/Rr,2),`Q = (1/R)√(L/C) = ${z}/${Rr} = <b>${f(z/Rr,2)}</b>.`,0.01);},
+ ()=>{const V1=R(2,12),V2=R(2,12),R1=P([1,2,4]),R2=P([1,2,4]),R3=P([1,2,5]);const v=(V1/R1+V2/R2)/(1/R1+1/R2+1/R3);return NAT('Networks',2,`Source V₁ = ${V1} V with R₁ = ${R1} kΩ and source V₂ = ${V2} V with R₂ = ${R2} kΩ both feed a common node, which is connected to ground through R₃ = ${R3} kΩ. Find the node voltage (2 decimals).`,f(v,2),`Nodal equation: (V−${V1})/${R1} + (V−${V2})/${R2} + V/${R3} = 0 ⇒ V = <b>${f(v,2)} V</b>.`,0.01);},
+ ()=>{const Z=R(10,50),Rs=R(10,50);return NAT('Networks',2,`A two-port is a series impedance Z = ${Z} Ω followed by a shunt resistor Rs = ${Rs} Ω to ground (cascade). Find the A parameter of the overall ABCD matrix (2 decimals).`,f(1+Z/Rs,2),`[[1,Z],[0,1]] × [[1,0],[Y,1]] gives A = 1 + ZY = 1 + ${Z}/${Rs} = <b>${f(1+Z/Rs,2)}</b>.`,0.01);}
+]];
+T.Signals=[[
+ ()=>{const fs=[2,3,4,5,6,8,9,10,12];const f1=P(fs);let f2=P(fs);while(f2===f1)f2=P(fs);const g=gcd(f1,f2);return NAT('Signals',1,`Find the fundamental period (in seconds, 3 decimals) of x(t) = cos(2π·${f1}t) + cos(2π·${f2}t).`,f(1/g,3),`Fundamental frequency = gcd(${f1}, ${f2}) = ${g} Hz ⇒ T = <b>${f(1/g,3)} s</b>.`,0,0.001);},
+ ()=>{const k=P([100,200,300,400,500]);return NAT('Signals',1,`x(t) = sinc²(${k}t), where sinc(x) = sin(πx)/(πx). Find the Nyquist sampling rate in Hz.`,2*k,`sinc(${k}t) has bandwidth ${k/2} Hz; squaring doubles it to ${k} Hz. Nyquist rate = 2 × ${k} = <b>${2*k} Hz</b>.`);},
+ ()=>{const a=P([0.2,0.4,0.5,0.8]);return MCQ('Signals',1,`The region of convergence of the Z-transform of x[n] = (${a})<sup>n</sup>u[n] is`,`|z| > ${a}`,[`|z| < ${a}`,`|z| > ${f(1/a,2)}`,`|z| < ${f(1/a,2)}`],`Right-sided sequence ⇒ ROC is outside the pole at z = ${a}: <b>|z| > ${a}</b>.`);},
+ ()=>{const n=R(1,6);return MCQ('Signals',1,`The DTFT of δ[n − ${n}] is`,`e<sup>−j${n}ω</sup>`,[`e<sup>j${n}ω</sup>`,`${n}e<sup>−jω</sup>`,`e<sup>−jω/${n}</sup>`],`A delay of n₀ samples multiplies the spectrum by e<sup>−jωn₀</sup>.`);},
+ ()=>{const N=R(3,15);return NAT('Signals',1,`Let y[n] = u[n] * u[n] (discrete convolution). Find y[${N}].`,N+1,`(u*u)[n] = (n+1)u[n] ⇒ y[${N}] = <b>${N+1}</b>.`);}
+],[
+ ()=>{const x=[R(1,4),R(1,4),R(1,4)],h=[R(1,3),R(1,3)];const k=R(1,2);const y=k===1?x[0]*h[1]+x[1]*h[0]:x[1]*h[1]+x[2]*h[0];return NAT('Signals',2,`x[n] = {${x.join(', ')}} for n = 0,1,2 and h[n] = {${h.join(', ')}} for n = 0,1 (zero elsewhere). Find y[${k}] = (x*h)[${k}].`,y,`y[${k}] = Σ x[m]h[${k}−m] = <b>${y}</b>.`);},
+ ()=>{const a=P([1,2,4]);return NAT('Signals',2,`Find the energy of x(t) = e<sup>−${a}t</sup>u(t) (3 decimals).`,f(1/(2*a),3),`E = ∫₀^∞ e<sup>−${2*a}t</sup> dt = 1/${2*a} = <b>${f(1/(2*a),3)}</b>.`,0,0.002);},
+ ()=>{const K=R(2,20),a=R(1,5);return NAT('Signals',2,`A system has output transform Y(s) = ${K}/[s(s+${a})]. Find lim<sub>t→∞</sub> y(t) (2 decimals).`,f(K/a,2),`Final value theorem: lim sY(s) = ${K}/${a} = <b>${f(K/a,2)}</b> (pole at −${a} is stable).`,0.01);},
+ ()=>{const fs=P([1000,1200,1500,2000]),k=R(1,2),d=R(1,4)*100;const f0=k*fs+d;return NAT('Signals',2,`A ${f0} Hz sinusoid is sampled at ${fs} Hz. What is the apparent (aliased) frequency in Hz in the baseband 0 to ${fs/2} Hz?`,d,`f<sub>alias</sub> = |f₀ − ${k}·f<sub>s</sub>| = |${f0} − ${k*fs}| = <b>${d} Hz</b>.`);},
+ ()=>MSQ('Signals',2,'Which of the following systems are time-invariant?',['y(t) = x(t − 2)','y(t) = x(2t)','y(t) = t·x(t)','y(t) = x²(t)'],[0,3],'A pure delay and a memoryless nonlinearity are time-invariant. x(2t) scales time and t·x(t) has an explicit time factor, so both are time-varying.')
+]];
+T.Devices=[[
+ ()=>{const k=R(15,17),e=20-k;return MCQ('Devices',1,`p-type silicon has N<sub>a</sub> = 10<sup>${k}</sup> cm⁻³ and n<sub>i</sub> = 1.5×10¹⁰ cm⁻³ at 300 K. The electron concentration (cm⁻³) is approximately`,`2.25×10<sup>${e}</sup>`,[`2.25×10<sup>${e+2}</sup>`,`2.25×10<sup>${e-2}</sup>`,`1.5×10<sup>${e}</sup>`],`n = n<sub>i</sub>²/p = 2.25×10²⁰ / 10<sup>${k}</sup> = <b>2.25×10<sup>${e}</sup></b>.`);},
+ ()=>{const a=P([0.95,0.96,0.98,0.99]);const b=a/(1-a);return NAT('Devices',1,`A BJT has α = ${a}. Find β.`,f(b,1),`β = α/(1−α) = <b>${f(b,1)}</b>.`);},
+ ()=>{const T=R(250,400);return NAT('Devices',1,`Find the thermal voltage kT/q in mV at T = ${T} K (2 decimals).`,f(0.08617*T,2),`kT/q = 0.08617 mV/K × ${T} = <b>${f(0.08617*T,2)} mV</b>.`,0.01);},
+ ()=>{const k=P([50,100,200]),wl=R(2,20),v=P([0.5,1,1.5,2]);const id=0.5*k*wl*v*v/1000;return NAT('Devices',1,`An n-MOSFET in saturation has k′ = ${k} µA/V², W/L = ${wl} and V<sub>GS</sub>−V<sub>T</sub> = ${v} V. Find I<sub>D</sub> in mA.`,f(id,3),`I<sub>D</sub> = ½k′(W/L)V<sub>ov</sub>² = <b>${f(id,3)} mA</b>.`);}
+],[
+ ()=>{const Vin=R(10,20),Vz=P([3.3,5.1,6.8]),Rs=P([100,150,200]),RL=P([1000,2000]);const iz=(Vin-Vz)/Rs*1000-Vz/RL*1000;return NAT('Devices',2,`A Zener regulator has V<sub>in</sub> = ${Vin} V, series resistor ${Rs} Ω, Zener voltage ${Vz} V and load ${RL} Ω. Find the Zener current in mA (1 decimal).`,f(iz,1),`I<sub>R</sub> = (${Vin}−${Vz})/${Rs} = ${f((Vin-Vz)/Rs*1000,1)} mA; I<sub>L</sub> = ${f(Vz/RL*1000,2)} mA ⇒ I<sub>Z</sub> = <b>${f(iz,1)} mA</b>.`,0.01);},
+ ()=>{const ka=R(15,17),kd=R(15,17);const v=0.02585*Math.log(Math.pow(10,ka+kd)/2.25e20);return NAT('Devices',2,`A silicon PN junction at 300 K has N<sub>a</sub> = 10<sup>${ka}</sup> and N<sub>d</sub> = 10<sup>${kd}</sup> cm⁻³ (n<sub>i</sub> = 1.5×10¹⁰ cm⁻³, V<sub>T</sub> = 25.85 mV). Find the built-in potential in V (2 decimals).`,f(v,2),`V<sub>bi</sub> = V<sub>T</sub> ln(N<sub>a</sub>N<sub>d</sub>/n<sub>i</sub>²) = <b>${f(v,2)} V</b>.`,0,0.011);},
+ ()=>{const Vcc=P([10,12,15]),Rb=P([200,300,400,500]),b=P([50,100,150]);const ic=b*(Vcc-0.7)/Rb;return NAT('Devices',2,`A BJT in fixed-bias has V<sub>CC</sub> = ${Vcc} V, R<sub>B</sub> = ${Rb} kΩ, β = ${b}, V<sub>BE</sub> = 0.7 V (active region). Find I<sub>C</sub> in mA (2 decimals).`,f(ic,2),`I<sub>B</sub> = (${Vcc}−0.7)/${Rb}k = ${f((Vcc-0.7)/Rb*1000,1)} µA ⇒ I<sub>C</sub> = βI<sub>B</sub> = <b>${f(ic,2)} mA</b>.`,0.01);},
+ ()=>{const id=P([0.5,1,2]),v=P([0.2,0.25,0.5]);return NAT('Devices',2,`A MOSFET in saturation has I<sub>D</sub> = ${id} mA and V<sub>GS</sub>−V<sub>T</sub> = ${v} V. Find g<sub>m</sub> in mS.`,f(2*id/v,2),`g<sub>m</sub> = 2I<sub>D</sub>/V<sub>ov</sub> = 2×${id}/${v} = <b>${f(2*id/v,2)} mS</b>.`);}
+]];
+T.Analog=[[
+ ()=>{const rf=P([20,47,50,100,220]),ri=P([1,2,5,10]);return NAT('Analog',1,`An ideal inverting op-amp amplifier has R<sub>f</sub> = ${rf} kΩ and R<sub>in</sub> = ${ri} kΩ. Find the voltage gain (include the sign).`,f(-rf/ri,2),`A<sub>v</sub> = −R<sub>f</sub>/R<sub>in</sub> = <b>${f(-rf/ri,2)}</b>.`);},
+ ()=>{const r1=P([1,2]),rf=P([4,9,19,49]);return NAT('Analog',1,`An ideal non-inverting amplifier has R₁ = ${r1} kΩ (to ground) and R<sub>f</sub> = ${rf} kΩ. Find the gain.`,f(1+rf/r1,2),`A<sub>v</sub> = 1 + R<sub>f</sub>/R₁ = <b>${f(1+rf/r1,2)}</b>.`);},
+ ()=>{const A=P([500,1000,2000,5000]),b=P([0.01,0.02,0.05,0.1]);return NAT('Analog',1,`An amplifier with open-loop gain A = ${A} uses negative feedback with β = ${b}. Find the closed-loop gain (2 decimals).`,f(A/(1+A*b),2),`A<sub>f</sub> = A/(1+Aβ) = <b>${f(A/(1+A*b),2)}</b>.`);},
+ ()=>{const r=P([1,2,5,10,16]),c=P([10,16,22,47,100]);const fr=1/(2*Math.PI*r*1e3*c*1e-9);return NAT('Analog',1,`A Wien-bridge oscillator uses R = ${r} kΩ and C = ${c} nF. Find the oscillation frequency in Hz (nearest integer).`,fr,`f = 1/(2πRC) = <b>${f(fr,0)} Hz</b>.`);}
+],[
+ ()=>{const v=R(1,5),r=P([10,20,50,100]),c=P([0.1,0.2,0.5,1]);const s=v/(r*1e3*c*1e-6);return NAT('Analog',2,`An ideal inverting integrator has R = ${r} kΩ and C = ${c} µF. A constant input of ${v} V is applied. Find the magnitude of the output slope in V/s.`,f(s,2),`|dV<sub>o</sub>/dt| = V<sub>in</sub>/(RC) = ${v}/${f(r*1e3*c*1e-6,4)} = <b>${f(s,2)} V/s</b>.`);},
+ ()=>{const ic=P([0.5,1,2,2.5]),rc=P([2,4,5,10]);const g=ic/0.025*rc;return NAT('Analog',2,`A CE amplifier is biased at I<sub>C</sub> = ${ic} mA with R<sub>C</sub> = ${rc} kΩ (V<sub>T</sub> = 25 mV, r<sub>o</sub> ignored). Find the magnitude of the voltage gain.`,f(g,1),`g<sub>m</sub> = I<sub>C</sub>/V<sub>T</sub> = ${f(ic/0.025,1)} mS ⇒ |A<sub>v</sub>| = g<sub>m</sub>R<sub>C</sub> = <b>${f(g,1)}</b>.`);},
+ ()=>{const rf=P([10,20,50]),r1=P([10,20]),r2=P([10,20]),v1=R(1,3),v2=R(1,3);const vo=-rf*(v1/r1+v2/r2);return NAT('Analog',2,`An ideal inverting summing amplifier has R<sub>f</sub> = ${rf} kΩ, R₁ = ${r1} kΩ (input V₁ = ${v1} V) and R₂ = ${r2} kΩ (input V₂ = ${v2} V). Find V<sub>o</sub> (include the sign, 2 decimals).`,f(vo,2),`V<sub>o</sub> = −R<sub>f</sub>(V₁/R₁ + V₂/R₂) = <b>${f(vo,2)} V</b>.`);},
+ ()=>{const vs=P([10,12,13]),r1=P([1,2,5]),r2=P([10,20]);const v=vs*r1/(r1+r2);return NAT('Analog',2,`A comparator with positive feedback has output saturation ±${vs} V. The non-inverting input is connected to ground through R₁ = ${r1} kΩ and to the output through R₂ = ${r2} kΩ. Find the upper trip voltage in V (2 decimals).`,f(v,2),`V<sub>UT</sub> = V<sub>sat</sub>·R₁/(R₁+R₂) = <b>${f(v,2)} V</b>.`,0.01);}
+]];
+T.Digital=[[
+ ()=>{const N=R(5,100);return NAT('Digital',1,`What is the minimum number of flip-flops needed to build a modulo-${N} counter?`,Math.ceil(Math.log2(N)),`2<sup>n</sup> ≥ ${N} ⇒ n = <b>${Math.ceil(Math.log2(N))}</b>.`);},
+ ()=>{const k=R(1,100);return NAT('Digital',1,`Represent −${k} in 8-bit two's complement. What is the decimal value of this bit pattern when read as an unsigned number?`,256-k,`Two's complement of ${k} in 8 bits = 256 − ${k} = <b>${256-k}</b>.`);},
+ ()=>{const D=R(5,15),g=(D^(D>>1)).toString(2).padStart(4,'0');const w=new Set();while(w.size<3){const x=R(0,15).toString(2).padStart(4,'0');if(x!==g)w.add(x);}return MCQ('Digital',1,`The 4-bit Gray code for decimal ${D} is`,g,[...w],`Binary ${D.toString(2).padStart(4,'0')}; Gray = B ⊕ (B>>1) = <b>${g}</b>.`);},
+ ()=>{const k=R(2,5),N=1<<k;return NAT('Digital',1,`How many 2:1 multiplexers are required to build a ${N}:1 multiplexer?`,N-1,`N − 1 = <b>${N-1}</b>.`);},
+ ()=>{const k=R(8,12),w=P([4,8,16]);return NAT('Digital',1,`A ROM has ${k} address lines and ${w}-bit words. Find its capacity in kilobits (1 Kb = 1024 bits).`,Math.pow(2,k)*w/1024,`Capacity = 2<sup>${k}</sup> × ${w} bits = <b>${Math.pow(2,k)*w/1024} Kb</b>.`);}
+],[
+ ()=>{const tp=R(1,3),tc=R(3,10),ts=R(1,2);return NAT('Digital',2,`In a synchronous circuit, flip-flop clock-to-Q delay = ${tp} ns, combinational delay = ${tc} ns and setup time = ${ts} ns (ignore skew and hold). Find the maximum clock frequency in MHz (1 decimal).`,f(1000/(tp+tc+ts),1),`T<sub>min</sub> = ${tp}+${tc}+${ts} = ${tp+tc+ts} ns ⇒ f<sub>max</sub> = <b>${f(1000/(tp+tc+ts),1)} MHz</b>.`);},
+ ()=>{const n=R(3,6),fm=P([16,24,32,48,64]);return NAT('Digital',2,`An ${n}-bit Johnson counter is clocked at ${fm} MHz. Find the frequency (MHz, 2 decimals) of each flip-flop output.`,f(fm/(2*n),2),`Johnson counter modulus = 2n = ${2*n} ⇒ output frequency = ${fm}/${2*n} = <b>${f(fm/(2*n),2)} MHz</b>.`);},
+ ()=>{const n=R(3,6);const letters='ABCDEF'.slice(0,n);return NAT('Digital',2,`How many minterms does F = ${letters[0]} + ${letters.slice(1).split('').join('·')} have in an ${n}-variable truth table?`,Math.pow(2,n-1)+1,`${letters[0]}=1 gives 2<sup>${n-1}</sup> = ${Math.pow(2,n-1)} minterms; ${letters[0]}=0 with all others 1 adds 1 ⇒ <b>${Math.pow(2,n-1)+1}</b>.`);},
+ ()=>MSQ('Digital',2,'Which of the following are universal gates?',['NAND','NOR','XOR','AND'],[0,1],'NAND and NOR can each realise every Boolean function. XOR and AND cannot.')
+]];
+T.Control=[[
+ ()=>{const K=P([10,20,40,50]),a=P([2,4,5,10]);return NAT('Control',1,`A unity-feedback system has G(s) = ${K}/[s(s+${a})]. Find the steady-state error for a unit-ramp input (3 decimals).`,f(a/K,3),`K<sub>v</sub> = ${K}/${a} ⇒ e<sub>ss</sub> = 1/K<sub>v</sub> = <b>${f(a/K,3)}</b>.`,0,0.002);},
+ ()=>{const a=R(2,6),b=R(2,6);return NAT('Control',1,`The characteristic equation is s³ + ${a}s² + ${b}s + K = 0. Find the maximum value of K for stability (K > 0).`,a*b,`Routh: stable for 0 < K < ab = ${a}×${b} ⇒ <b>${a*b}</b>.`);},
+ ()=>{const b=R(2,6),c=P([4,9,16,25,36,49,64,100]);return NAT('Control',1,`A second-order system has characteristic equation s² + ${b}s + ${c} = 0. Find its natural frequency ωₙ in rad/s.`,Math.sqrt(c),`ωₙ² = ${c} ⇒ ωₙ = <b>${Math.sqrt(c)} rad/s</b>.`);}
+],[
+ ()=>{const z=P([0.2,0.3,0.4,0.5,0.6,0.7]);const os=100*Math.exp(-Math.PI*z/Math.sqrt(1-z*z));return NAT('Control',2,`An underdamped second-order system has damping ratio ζ = ${z}. Find the percentage peak overshoot (1 decimal).`,f(os,1),`%OS = 100·exp(−πζ/√(1−ζ²)) = <b>${f(os,1)}%</b>.`,0,0.6);},
+ ()=>{const a=R(1,4),b=R(a+1,6);return NAT('Control',2,`The open-loop transfer function is G(s) = K/[s(s+${a})(s+${b})]. Find the centroid of the root-locus asymptotes (2 decimals, include the sign).`,f(-(a+b)/3,2),`Centroid = Σpoles/(P−Z) = −(${a}+${b})/3 = <b>${f(-(a+b)/3,2)}</b>.`,0,0.011);},
+ ()=>{const a=R(1,3);return NAT('Control',2,`G(s)H(s) = K/(s+${a})³ in a unity negative feedback loop. Find the maximum K for closed-loop stability.`,8*a*a*a,`Phase crossover at ω = √3·${a}; |GH| = K/(8·${a}³) = 1 ⇒ K<sub>max</sub> = <b>${8*a*a*a}</b>.`);},
+ ()=>{const K=P([10,20,30,40]),a=R(1,4),b=R(1,4);const e=1/(1+K/(a*b));return NAT('Control',2,`A unity-feedback system has G(s) = ${K}/[(s+${a})(s+${b})]. Find the steady-state error for a unit-step input (3 decimals).`,f(e,3),`K<sub>p</sub> = ${K}/${a*b} ⇒ e<sub>ss</sub> = 1/(1+K<sub>p</sub>) = <b>${f(e,3)}</b>.`,0,0.002);}
+]];
+T.Communications=[[
+ ()=>{const pc=P([100,200,400,500]),m=P([0.4,0.5,0.6,0.8,1]);return NAT('Communications',1,`A single-tone AM wave has carrier power ${pc} W and modulation index ${m}. Find the total transmitted power in W.`,f(pc*(1+m*m/2),2),`P<sub>t</sub> = P<sub>c</sub>(1 + m²/2) = <b>${f(pc*(1+m*m/2),2)} W</b>.`);},
+ ()=>{const d=P([25,50,75,100]),fm=P([5,10,15]);return NAT('Communications',1,`An FM signal has frequency deviation ${d} kHz and message bandwidth ${fm} kHz. Use Carson's rule to find the bandwidth in kHz.`,2*(d+fm),`BW = 2(Δf + f<sub>m</sub>) = <b>${2*(d+fm)} kHz</b>.`);},
+ ()=>{const B=R(1,5),k=R(3,8);return NAT('Communications',1,`A channel has bandwidth ${B} kHz and SNR = ${Math.pow(2,k)-1} (linear). Find the Shannon capacity in kbps.`,B*k,`C = B log₂(1+SNR) = ${B} × log₂(${Math.pow(2,k)}) = <b>${B*k} kbps</b>.`);},
+ ()=>{const n=R(6,12);return NAT('Communications',1,`Find the SNR (dB, 2 decimals) of an ${n}-bit uniform PCM quantizer for a full-scale sine input using SNR = 6.02n + 1.76.`,f(6.02*n+1.76,2),`SNR = 6.02×${n} + 1.76 = <b>${f(6.02*n+1.76,2)} dB</b>.`,0.005);},
+ ()=>{const M=P([8,16,32,64,128,256]);return NAT('Communications',1,`A source emits ${M} equiprobable symbols. Find its entropy in bits/symbol.`,Math.log2(M),`H = log₂${M} = <b>${Math.log2(M)}</b>.`);}
+],[
+ ()=>{const a=P([0.25,0.5,0.75,1]),Rs=P([1000,2000,4000,5000]);return NAT('Communications',2,`A raised-cosine pulse with roll-off ${a} carries ${Rs} symbols/s. Find the minimum bandwidth in Hz.`,(1+a)*Rs/2,`B = (1+α)R<sub>s</sub>/2 = <b>${(1+a)*Rs/2} Hz</b>.`);},
+ ()=>{const Rs=P([1,2,4,5]),M=P([4,8,16,64]);return NAT('Communications',2,`A ${M}-PSK system sends ${Rs} ksymbols/s. Find the bit rate in kbps.`,Rs*Math.log2(M),`R<sub>b</sub> = R<sub>s</sub> log₂M = ${Rs} × ${Math.log2(M)} = <b>${Rs*Math.log2(M)} kbps</b>.`);},
+ ()=>{const r=P([3,4,5]),n=Math.pow(2,r)-1,k=n-r;return NAT('Communications',2,`Find the code rate of the (${n}, ${k}) Hamming code (3 decimals).`,f(k/n,3),`Rate = k/n = ${k}/${n} = <b>${f(k/n,3)}</b>.`,0,0.002);},
+ ()=>{const A=P([1,2,3]),T=P([1,2]),N=P([1,2,4]);const s=2*A*A*(T*1e-3)/(N*1e-3);return NAT('Communications',2,`A rectangular pulse of amplitude ${A} V and duration ${T} ms is detected by a matched filter in white noise with N₀ = ${N}×10⁻³ W/Hz (1 Ω load). Find the peak output SNR (2E/N₀).`,f(s,2),`E = A²T = ${f(A*A*T*1e-3,4)} J ⇒ SNR = 2E/N₀ = <b>${f(s,2)}</b>.`);},
+ ()=>{const Vm=P([1,2,4,5]),n=P([6,8,10,12]);const d=2*Vm/Math.pow(2,n)*1000;return NAT('Communications',2,`A ${n}-bit uniform quantizer covers −${Vm} V to +${Vm} V. Find the step size in mV (3 decimals).`,f(d,3),`Δ = 2V<sub>m</sub>/2<sup>n</sup> = <b>${f(d,3)} mV</b>.`);}
+]];
+T.EM=[[
+ ()=>{const fg=P([0.5,1,2,3,5,10]);return NAT('EM',1,`Find the free-space wavelength in cm at ${fg} GHz.`,f(30/fg,2),`λ = c/f = 30/${fg} = <b>${f(30/fg,2)} cm</b>.`);},
+ ()=>{const a=P([2.286,3,4,5,7.2]);return NAT('EM',1,`Find the TE₁₀ cutoff frequency (GHz, 2 decimals) of an air-filled rectangular waveguide with broad dimension a = ${a} cm.`,f(15/a,2),`f<sub>c</sub> = c/(2a) = 15/${a} = <b>${f(15/a,2)} GHz</b>.`,0.01);},
+ ()=>{const e=P([2,4,9,16,25]);return NAT('EM',1,`Find the intrinsic impedance (Ω) of a lossless dielectric with ε<sub>r</sub> = ${e}, µ<sub>r</sub> = 1 (use η₀ = 377 Ω).`,f(377/Math.sqrt(e),1),`η = η₀/√ε<sub>r</sub> = <b>${f(377/Math.sqrt(e),1)} Ω</b>.`);}
+],[
+ ()=>{const z0=P([50,75]),zl=z0*P([0.5,2,3,4]);return NAT('EM',2,`A ${z0} Ω lossless line is terminated in a resistive load of ${zl} Ω. Find the VSWR (2 decimals).`,f(Math.max(zl/z0,z0/zl),2),`Γ = (Z<sub>L</sub>−Z₀)/(Z<sub>L</sub>+Z₀); VSWR = (1+|Γ|)/(1−|Γ|) = <b>${f(Math.max(zl/z0,z0/zl),2)}</b>.`);},
+ ()=>{const z0=P([50,75]),zl=P([100,150,200,300]);return NAT('EM',2,`Find the characteristic impedance (Ω, 2 decimals) of a quarter-wave transformer matching a ${z0} Ω line to a ${zl} Ω load.`,f(Math.sqrt(z0*zl),2),`Z<sub>T</sub> = √(Z₀Z<sub>L</sub>) = √(${z0}×${zl}) = <b>${f(Math.sqrt(z0*zl),2)} Ω</b>.`);},
+ ()=>{const fm=P([1,4,9,16,25,100]);const d=1/Math.sqrt(Math.PI*fm*1e6*4e-7*Math.PI*5.8e7)*1e6;return NAT('EM',2,`Find the skin depth in copper (σ = 5.8×10⁷ S/m, µ = µ₀) at ${fm} MHz, in µm (2 decimals).`,f(d,2),`δ = 1/√(πfµσ) = <b>${f(d,2)} µm</b>.`);},
+ ()=>{const E=P([10,20,50,100]);return NAT('EM',2,`A uniform plane wave in free space has electric field amplitude ${E} V/m. Find the average power density in W/m² (η₀ = 377 Ω, 3 decimals).`,f(0.5*E*E/377,3),`S<sub>avg</sub> = E₀²/(2η₀) = <b>${f(0.5*E*E/377,3)} W/m²</b>.`,0.01);},
+ ()=>{const fg=P([1,2,3,5]),e=P([4,9,16]);return NAT('EM',2,`Find the wavelength (cm, 2 decimals) of a ${fg} GHz plane wave in a lossless non-magnetic dielectric with ε<sub>r</sub> = ${e}.`,f(30/(fg*Math.sqrt(e)),2),`λ = c/(f√ε<sub>r</sub>) = 30/(${fg}×${Math.sqrt(e)}) = <b>${f(30/(fg*Math.sqrt(e)),2)} cm</b>.`);}
+]];
+
+/* ---------- General aptitude ---------- */
+const VERB1=[
+ ['Neither of the candidates ___ selected.','was',['were','are','have been'],'“Neither” takes a singular verb.'],
+ ['Choose the antonym of “candid”.','evasive',['frank','honest','open'],'Candid means frank; the opposite is evasive.'],
+ ['She is allergic ___ dust.','to',['with','from','of'],'The correct preposition is “allergic to”.'],
+ ['Choose the synonym of “ephemeral”.','short-lived',['eternal','fragile','heavy'],'Ephemeral means lasting a very short time.'],
+ ['Mathematics ___ my favourite subject.','is',['are','were','have been'],'Mathematics is singular in form and meaning.'],
+ ['Which spelling is correct?','accommodate',['accomodate','acommodate','accommodete'],'Accommodate has double c and double m.'],
+ ['He insisted ___ paying the bill.','on',['at','to','for'],'“Insist on”.'],
+ ['“To burn the midnight oil” means','to work late into the night',['to waste fuel','to start a fire','to sleep early'],'It is an idiom for working late.']
+];
+const VERB2=[
+ ['All engineers in the team can code. Priya is an engineer in the team. Which statement must be true?','Priya can code.',['Priya is not an engineer.','Only Priya can code.','Nobody else can code.'],'Direct syllogism: engineer ⇒ can code; Priya is an engineer ⇒ Priya can code.'],
+ ['Some analysts are managers. All managers attend the weekly review. Which statement must be true?','Some analysts attend the weekly review.',['All analysts attend the weekly review.','No analyst is a manager.','All who attend the review are managers.'],'The analysts who are managers attend the review, so some analysts attend.'],
+ ['A city cut bus fares and ridership rose 20%. Which statement most weakens the claim that the fare cut caused the rise?','A large new factory opened along the bus routes, bringing thousands of commuters.',['Bus fares had been constant for ten years.','Ridership data was collected monthly.','The buses were repainted last year.'],'An alternative cause (new commuters) explains the rise independent of the fare cut.']
+];
+T.Aptitude=[[
+ 'verbal','verbal',
+ ()=>{const x=P([10,20,25,30]);const v=-(x*x)/100;return NAT('Aptitude',1,`A price is increased by ${x}% and then decreased by ${x}%. What is the net percentage change? (negative for a decrease; 2 decimals)`,f(v,2),`Net factor = (1+${x/100})(1−${x/100}) = ${f(1-x*x/10000,4)} ⇒ <b>${f(v,2)}%</b>.`,0,0.011);},
+ ()=>{const a=P([6,10,12,15,20]),b=P([4,5,8,10,30]);return NAT('Aptitude',1,`A can finish a job in ${a} days and B in ${b} days. Working together, how many days (2 decimals) will they take?`,f(a*b/(a+b),2),`Combined rate = 1/${a} + 1/${b} ⇒ time = ${a}×${b}/${a+b} = <b>${f(a*b/(a+b),2)} days</b>.`,0,0.011);},
+ ()=>{const L=P([100,150,200,250]),t=P([10,15,20]);return NAT('Aptitude',1,`A train ${L} m long crosses a pole in ${t} s. Find its speed in km/h.`,f(L/t*3.6,2),`Speed = ${L}/${t} m/s × 3.6 = <b>${f(L/t*3.6,2)} km/h</b>.`,0.01);},
+ ()=>{const n=[R(10,30),R(10,30),R(10,30),R(10,30)],avg=R(15,25);const x=5*avg-n.reduce((a,b)=>a+b,0);return NAT('Aptitude',1,`The average of five numbers is ${avg}. Four of them are ${n.join(', ')}. Find the fifth number.`,x,`Sum = 5×${avg} = ${5*avg}; fifth = ${5*avg} − ${n.reduce((a,b)=>a+b,0)} = <b>${x}</b>.`);},
+ ()=>{const p=R(2,5),q=R(3,7),m=R(2,9);const tot=(p+q)*m;return NAT('Aptitude',1,`Two numbers are in the ratio ${p}:${q} and their sum is ${tot}. Find the smaller of the two.`,Math.min(p,q)*m,`Each part = ${tot}/${p+q} = ${m}; smaller = ${Math.min(p,q)}×${m} = <b>${Math.min(p,q)*m}</b>.`);}
+],[
+ 'verbal',
+ ()=>{const a=P([4,5,6]),b=P([10,12,15,20,30]);return NAT('Aptitude',2,`An inlet pipe fills a tank in ${a} hours and an outlet empties it in ${b} hours. With both open, how many hours (2 decimals) to fill the empty tank?`,f(a*b/(b-a),2),`Net rate = 1/${a} − 1/${b} ⇒ time = ${a}×${b}/${b-a} = <b>${f(a*b/(b-a),2)} h</b>.`,0,0.011);},
+ ()=>{const r=R(3,6),b=R(2,5);return NAT('Aptitude',2,`A bag has ${r} red and ${b} blue balls. Two balls are drawn without replacement. Find the probability that both are red (3 decimals).`,f(r*(r-1)/((r+b)*(r+b-1)),3),`P = (${r}/${r+b})(${r-1}/${r+b-1}) = <b>${f(r*(r-1)/((r+b)*(r+b-1)),3)}</b>.`,0,0.002);},
+ ()=>{const c=R(0,5);const s=[1,2,3,4,5].map(k=>k*(k+1)+c);return NAT('Aptitude',2,`Find the next term of the series: ${s.join(', ')}, ?`,42+c,`Terms follow k(k+1) + ${c}; for k=6: 42 + ${c} = <b>${42+c}</b>.`);},
+ ()=>{const M=P([1000,2000,2500]),d1=P([10,20]),d2=P([5,10,20]);const v=M*(1-d1/100)*(1-d2/100);return NAT('Aptitude',2,`An item marked at ₹${M} is sold after successive discounts of ${d1}% and ${d2}%. Find the selling price in ₹.`,f(v,2),`${M}×${1-d1/100}×${1-d2/100} = <b>₹${f(v,2)}</b>.`);},
+ ()=>{const s1=P([40,60,30]),s2=P([20,30,45,50]);if(s1===s2)return T.Aptitude[1][5]();return NAT('Aptitude',2,`A car goes from X to Y at ${s1} km/h and returns at ${s2} km/h. Find the average speed for the round trip in km/h (2 decimals).`,f(2*s1*s2/(s1+s2),2),`Average speed = 2s₁s₂/(s₁+s₂) = <b>${f(2*s1*s2/(s1+s2),2)} km/h</b>.`,0.01);},
+ ()=>{const Pn=P([10000,20000]),r=P([5,10,20]);const ci=Pn*(Math.pow(1+r/100,2)-1);return NAT('Aptitude',2,`Find the compound interest in ₹ on ₹${Pn} for 2 years at ${r}% per annum, compounded annually.`,f(ci,2),`CI = P[(1+r)² − 1] = <b>₹${f(ci,2)}</b>.`);}
+]];
+function verbalQ(pool,marks){const [t,c,w,e]=P(pool);return MCQ('Aptitude',marks,t,c,w,e);}
+
+const QUOTA={Maths:[3,3],Networks:[3,3],Signals:[3,4],Devices:[3,3],Analog:[3,3],Digital:[3,3],Control:[2,3],Communications:[3,4],EM:[2,4]};
+const SUBJ_ORDER=['Maths','Networks','Signals','Devices','Analog','Digital','Control','Communications','EM'];
+function pickQs(subj,m,n){
+  let pool=shuf(T[subj][m-1]); const out=[];
+  for(const t of pool){ if(out.length>=n)break;
+    if(t==='verbal') out.push(verbalQ(m===1?VERB1:VERB2,m)); else out.push(t()); }
+  return out;
+}
+function buildPaper(){
+  const qs=[];
+  const ga=(m,nVerbal,pool,nNum)=>{
+    const out=[],seen=new Set();
+    const add=q=>{if(!seen.has(q.text)){seen.add(q.text);out.push(q);return true;}return false;};
+    for(const t of shuf(T.Aptitude[m-1].filter(x=>x!=='verbal')).slice(0,nNum))add(t());
+    let guard=0;
+    while(out.length<5&&guard++<200)add(verbalQ(pool,m));
+    return out.slice(0,5);
+  };
+  qs.push(...ga(1,2,VERB1,3),...ga(2,1,VERB2,4));
+  for(const s of SUBJ_ORDER){
+    const [n1,n2]=QUOTA[s];
+    qs.push(...pickQs(s,1,n1),...pickQs(s,2,n2));
+  }
+  return qs.map((q,i)=>Object.assign(q,{n:i+1}));
+}
+
+
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const TOTAL_SEC=3*3600;
+let paper=[],ans=[],st=[],marked=[],cur=0,sec='GA',deadline=0,tmr=null,startTs=0,active=false,tid='';
+const fmt=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');};
+const hasAns=i=>{const a=ans[i];return a!==null&&a!==undefined&&a!==''&&!(Array.isArray(a)&&a.length===0);};
+function refreshSt(i){ if(st[i]===0) st[i]=1; st[i]=hasAns(i)?(marked[i]?4:2):(marked[i]?3:1); }
+/* ---- history ---- */
+function loadHist(){try{return JSON.parse(localStorage.getItem('gateEceMockHist')||'[]');}catch(e){return [];}}
+function saveHist(r){try{const h=loadHist();h.unshift(r);localStorage.setItem('gateEceMockHist',JSON.stringify(h.slice(0,10)));}catch(e){}}
+function showHist(){const h=loadHist();if(!h.length)return;$('hist').innerHTML='<div class="scroll"><table><tr><th>Date</th><th>Test ID</th><th>Score /100</th><th>Time used</th><th>Accuracy</th></tr>'+h.map(r=>`<tr><td>${r.d}</td><td>${r.id}</td><td><b>${r.s}</b></td><td>${r.t}</td><td>${r.a}%</td></tr>`).join('')+'</table></div>';}
+showHist();
+$('agree').onchange=()=>{$('startBtn').disabled=!$('agree').checked;};
+$('startBtn').onclick=start;
+function start(){
+  paper=buildPaper();ans=paper.map(()=>null);st=paper.map(()=>0);marked=paper.map(()=>false);cur=0;sec='GA';
+  tid=Math.random().toString(36).slice(2,8).toUpperCase();$('tid').textContent='· Test ID '+tid;
+  startTs=Date.now();deadline=startTs+TOTAL_SEC*1000;active=true;
+  document.body.classList.add('testing');
+  $('intro').classList.add('hide');$('result').classList.add('hide');$('exam').classList.remove('hide');
+  window.scrollTo(0,0);
+  buildTabs();go(0);tick();tmr=setInterval(tick,250);
+}
+window.addEventListener('beforeunload',e=>{if(active){e.preventDefault();e.returnValue='';}});
+function tick(){const left=Math.ceil((deadline-Date.now())/1000);$('timer').textContent=fmt(left);$('timer').classList.toggle('low',left<=600);if(left<=0&&active){finish(true);}}
+function buildTabs(){
+  const nGA=paper.filter(q=>q.sec==='GA').length,nC=paper.length-nGA;
+  $('tabs').innerHTML=`<button data-s="GA">General Aptitude (${nGA})</button><button data-s="Core">ECE Core (${nC})</button>`;
+  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const first=paper.findIndex(q=>q.sec===b.dataset.s);go(first);});
+}
+function go(i){
+  if(paper[cur])refreshSt(cur);
+  cur=i;sec=paper[i].sec;if(st[i]===0)st[i]=1;
+  render();
+}
+function render(){
+  const q=paper[cur];
+  $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===sec));
+  const neg=q.type==='MCQ'?('Negative marking: −'+(q.marks===1?'1/3':'2/3')):'No negative marking';
+  let body='';
+  if(q.type==='MCQ'){body=q.opts.map((o,k)=>`<label class="opt ${ans[cur]===k?'sel':''}"><input type="radio" name="o" value="${k}" ${ans[cur]===k?'checked':''}><span>${o}</span></label>`).join('');}
+  else if(q.type==='MSQ'){const a=ans[cur]||[];body=q.opts.map((o,k)=>`<label class="opt ${a.includes(k)?'sel':''}"><input type="checkbox" value="${k}" ${a.includes(k)?'checked':''}><span>${o}</span></label>`).join('');}
+  else{body=`<input id="nat" inputmode="decimal" autocomplete="off" value="${ans[cur]??''}" placeholder="Type your answer"><div class="keypad">${['7','8','9','4','5','6','1','2','3','0','.','−'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button data-k="back" style="grid-column:span 2">⌫ Backspace</button><button data-k="clr">Clear</button></div>`;}
+  $('qcard').innerHTML=`<div class="qhead"><span><b>Question ${q.n} of ${paper.length}</b> · <span class="tag">${q.sec==='GA'?'Aptitude':q.subj}</span><span class="tag">${q.type}</span></span><span>Marks: ${q.marks} · ${neg}</span></div>
+  <div class="qtext">${q.text}</div>${q.type==='MSQ'?'<p style="color:var(--mut);font-size:14px;margin-top:-6px">One or more options may be correct. Select all correct options.</p>':''}${body}
+  <div class="actions"><button class="btn pri" id="bSave">Save &amp; Next</button><button class="btn" id="bSaveMark">Save &amp; Mark for Review</button><button class="btn" id="bMark">Mark for Review &amp; Next</button><button class="btn" id="bClear">Clear Response</button><button class="btn" id="bPrev" ${cur===0?'disabled':''}>← Previous</button></div>`;
+  if(q.type==='MCQ')$('qcard').querySelectorAll('input[name=o]').forEach(r=>r.onchange=()=>{ans[cur]=+r.value;render();});
+  if(q.type==='MSQ')$('qcard').querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{const a=ans[cur]||[];const v=+c.value;ans[cur]=c.checked?[...a,v]:a.filter(x=>x!==v);ans[cur].sort((x,y)=>x-y);if(!ans[cur].length)ans[cur]=null;render();});
+  if(q.type==='NAT'){
+    const inp=$('nat');inp.oninput=()=>{inp.value=inp.value.replace(/[−–]/g,'-').replace(/[^0-9.\-]/g,'');ans[cur]=inp.value===''?null:inp.value;};
+    $('qcard').querySelectorAll('.keypad button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;let v=inp.value;if(k==='back')v=v.slice(0,-1);else if(k==='clr')v='';else v+=(k==='−'?'-':k);inp.value=v;inp.oninput();inp.focus();});
+  }
+  $('bSave').onclick=()=>{marked[cur]=false;next();};
+  $('bSaveMark').onclick=()=>{marked[cur]=true;next();};
+  $('bMark').onclick=()=>{marked[cur]=true;next();};
+  $('bClear').onclick=()=>{ans[cur]=null;render();};
+  $('bPrev').onclick=()=>{if(cur>0)go(cur-1);};
+  palette();
+}
+function next(){refreshSt(cur);if(cur<paper.length-1)go(cur+1);else{render();}}
+function palette(){
+  refreshSt(cur);
+  $('grid').innerHTML='';
+  const list=paper.map((q,i)=>i).filter(i=>paper[i].sec===sec);
+  list.forEach(i=>{const b=document.createElement('button');b.textContent=paper[i].n;b.className='s'+st[i]+(i===cur?' cur':'');b.onclick=()=>go(i);$('grid').appendChild(b);});
+  const c=[0,0,0,0,0];st.forEach(x=>c[x]++);
+  $('counts').innerHTML=`Answered: <b>${c[2]+c[4]}</b> · Not answered: <b>${c[1]}</b> · Not visited: <b>${c[0]}</b> · Marked: <b>${c[3]+c[4]}</b>`;
+}
+/* ---- submit ---- */
+$('submitBtn').onclick=()=>{refreshSt(cur);const c=[0,0,0,0,0];st.forEach(x=>c[x]++);$('sumTxt').innerHTML=`<table><tr><td>Answered</td><td><b>${c[2]+c[4]}</b></td></tr><tr><td>Not answered</td><td><b>${c[1]}</b></td></tr><tr><td>Not visited</td><td><b>${c[0]}</b></td></tr><tr><td>Marked for review</td><td><b>${c[3]+c[4]}</b></td></tr><tr><td>Time left</td><td><b>${fmt(Math.ceil((deadline-Date.now())/1000))}</b></td></tr></table><p style="color:var(--mut);font-size:14px">You cannot return to the test after submitting.</p>`;$('mSubmit').classList.add('on');};
+$('cancelSub').onclick=()=>$('mSubmit').classList.remove('on');
+$('okSub').onclick=()=>{$('mSubmit').classList.remove('on');finish(false);};
+/* ---- scoring ---- */
+function evalQ(q,a){
+  if(a===null||a===undefined||a===''||(Array.isArray(a)&&!a.length))return {att:false,ok:false,m:0};
+  if(q.type==='MCQ'){const ok=a===q.ans;return {att:true,ok,m:ok?q.marks:-q.marks/3};}
+  if(q.type==='MSQ'){const ok=a.length===q.ans.length&&a.every((x,i)=>x===q.ans[i]);return {att:true,ok,m:ok?q.marks:0};}
+  const v=parseFloat(a);const ok=isFinite(v)&&Math.abs(v-q.ans)<=q.tol;return {att:true,ok,m:ok?q.marks:0};
+}
+const ansText=(q,a)=>{if(a===null||a===undefined||a===''||(Array.isArray(a)&&!a.length))return '<i>Not attempted</i>';if(q.type==='MCQ')return q.opts[a];if(q.type==='MSQ')return a.map(i=>q.opts[i]).join('; ');return a;};
+const keyText=q=>q.type==='MCQ'?q.opts[q.ans]:q.type==='MSQ'?q.ans.map(i=>q.opts[i]).join('; '):(+q.ans.toFixed(4))+' (±'+(+q.tol.toPrecision(2))+')';
+function finish(auto){
+  if(!active)return;active=false;clearInterval(tmr);refreshSt(cur);
+  const used=Math.min(TOTAL_SEC,Math.round((Date.now()-startTs)/1000));
+  document.body.classList.remove('testing');$('exam').classList.add('hide');$('mCalc').classList.remove('on');
+  const res=paper.map((q,i)=>Object.assign({q,a:ans[i]},evalQ(q,ans[i])));
+  let score=0,neg=0,att=0,ok=0,wr=0;const bySub={};
+  res.forEach(r=>{const k=r.q.sec==='GA'?'General Aptitude':r.q.subj;bySub[k]=bySub[k]||{max:0,got:0,c:0,w:0,u:0,neg:0};const b=bySub[k];b.max+=r.q.marks;
+    if(r.att){att++;score+=r.m;b.got+=r.m;if(r.ok){ok++;b.c++;}else{wr++;b.w++;if(r.m<0){neg+=-r.m;b.neg+=-r.m;}}}else b.u++;});
+  score=Math.round(score*100)/100;const acc=att?Math.round(ok/att*100):0;
+  saveHist({d:new Date().toLocaleString(),id:tid,s:score,t:fmt(used),a:acc});
+  const verdict=score>=60?'Excellent. Keep revising weak areas.':score>=45?'Good. A little more practice on weak subjects will push you higher.':score>=30?'Decent base. Focus on concepts and the error log.':'Needs work. Revisit fundamentals subject by subject, then retry.';
+  const sRows=Object.entries(bySub).map(([k,b])=>`<tr><td>${k}</td><td><b>${(Math.round(b.got*100)/100)}</b> / ${b.max}</td><td>${b.c}</td><td>${b.w}</td><td>${b.u}</td><td>${Math.round(b.neg*100)/100}</td></tr>`).join('');
+  $('result').classList.remove('hide');
+  $('result').innerHTML=`<span class="pill">Scorecard · Test ${tid}</span><h1>Your Result</h1>${auto?'<div class="note">Time is up. The test was submitted automatically.</div>':''}
+  <div class="kpi"><div><span>Score</span><b class="big">${score}</b><span>out of 100</span></div><div><span>Correct</span><b>${ok}</b></div><div><span>Wrong</span><b>${wr}</b></div><div><span>Not attempted</span><b>${paper.length-att}</b></div><div><span>Accuracy</span><b>${acc}%</b></div><div><span>Negative marks</span><b>−${Math.round(neg*100)/100}</b></div><div><span>Time used</span><b style="font-size:22px">${fmt(used)}</b><span>of 3:00:00</span></div></div>
+  <p class="lead">${verdict}</p>
+  <h2>Subject-wise performance</h2><div class="scroll"><table><tr><th>Subject</th><th>Marks</th><th>Correct</th><th>Wrong</th><th>Unattempted</th><th>Negative lost</th></tr>${sRows}</table></div>
+  <div style="margin:18px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="again">Take another test (new questions)</button><button class="btn" onclick="window.print()">Print / Save scorecard</button></div>
+  <h2>Answer review</h2><div class="tabs" id="flt"><button data-f="all" class="on">All (${paper.length})</button><button data-f="no">Wrong (${wr})</button><button data-f="na">Unattempted (${paper.length-att})</button><button data-f="ok">Correct (${ok})</button></div><div id="rvList"></div>
+  <p class="note">Marks are for practice only. Official cutoffs vary by year, branch and category.</p>`;
+  const draw=f=>{$('rvList').innerHTML=res.filter(r=>f==='all'||(f==='ok'&&r.ok)||(f==='no'&&r.att&&!r.ok)||(f==='na'&&!r.att)).map(r=>{const cls=!r.att?'na':r.ok?'ok':'no';const lbl=!r.att?'Not attempted':r.ok?`Correct (+${r.q.marks})`:`Wrong (${r.m<0?'−'+Math.round(-r.m*100)/100:'0'})`;
+    return `<div class="rv ${cls}"><div style="font-size:13px;color:var(--mut)"><span class="tag">Q${r.q.n}</span><span class="tag">${r.q.sec==='GA'?'Aptitude':r.q.subj}</span><span class="tag">${r.q.type}</span> ${r.q.marks} mark(s) · <b>${lbl}</b></div><div class="qtext" style="font-size:16px">${r.q.text}</div><div><b>Your answer:</b> ${ansText(r.q,r.a)}</div><div><b>Correct answer:</b> ${keyText(r.q)}</div><div style="margin-top:6px;color:var(--mut)">${r.q.expl}</div></div>`;}).join('')||'<p>Nothing here.</p>';};
+  draw('all');
+  $('flt').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('flt').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');draw(b.dataset.f);});
+  $('again').onclick=()=>{$('result').classList.add('hide');$('intro').classList.remove('hide');$('agree').checked=false;$('startBtn').disabled=true;showHist();window.scrollTo(0,0);};
+  window.scrollTo(0,0);
+}
+/* ---- calculator ---- */
+const keys=['sin','cos','tan','(',')','asin','acos','atan','ln','log','x²','√','π','e','^','7','8','9','/','C','4','5','6','*','⌫','1','2','3','-','=','0','.','EXP','+','Ans'];
+let lastAns='';
+$('ck').innerHTML=keys.map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('calcBtn').onclick=()=>$('mCalc').classList.add('on');$('calcClose').onclick=()=>$('mCalc').classList.remove('on');
+function calcEval(s){
+  const deg=document.querySelector('input[name=ang]:checked').value==='deg';
+  let e=s.replace(/e/g,'Math.E').replace(/π/g,'Math.PI').replace(/\^/g,'**').replace(/√/g,'sqrt');
+  const t=e.replace(/Math\.(PI|E)/g,'').replace(/asin|acos|atan|sin|cos|tan|ln|log|sqrt/g,'');
+  if(!/^[0-9+\-*\/().,E\s]*$/.test(t))throw 0;
+  const D=deg?Math.PI/180:1;
+  const env={sin:x=>Math.sin(x*D),cos:x=>Math.cos(x*D),tan:x=>Math.tan(x*D),asin:x=>Math.asin(x)/D,acos:x=>Math.acos(x)/D,atan:x=>Math.atan(x)/D,ln:Math.log,log:Math.log10,sqrt:Math.sqrt};
+  const names=Object.keys(env);
+  const v=Function(...names,'Math','"use strict";return ('+e+')')(...names.map(n=>env[n]),Math);
+  if(!isFinite(v))throw 0;return v;
+}
+function doEq(){const d=$('calcd');try{const v=calcEval(d.value);d.value=String(+(+v).toPrecision(10));lastAns=d.value;}catch(x){d.value='Error';}}
+$('ck').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const k=b.dataset.k,d=$('calcd');
+  if(d.value==='Error')d.value='';
+  if(k==='C')d.value='';else if(k==='⌫')d.value=d.value.slice(0,-1);else if(k==='Ans')d.value+=lastAns;
+  else if(k==='x²')d.value+='^2';else if(k==='EXP')d.value+='E';else if(k==='=')doEq();
+  else d.value+=(['sin','cos','tan','asin','acos','atan','ln','log','√'].includes(k)?k+'(':k);};
+$('calcd').addEventListener('keydown',e=>{if(e.key==='Enter')doEq();});
+})();
+</script>
+<div class="pager"><a href="16-resources.html">← 16 Papers & resources</a><span></span></div><footer>Prepared 26 Dec 2026 for GATE 2027 / GATE 2028 aspirants. Always confirm dates and syllabus on the official site: gate2027.iitm.ac.in. AI makes mistakes, so verify answers against standard textbooks.</footer></main></body></html>
